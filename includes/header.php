@@ -18,15 +18,14 @@ else {
 <html>
 <head>
 	<title>Welcome to ChirpOut!</title>
-
+	<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon_io/favicon-32x32.png">
 	<!-- Javascript -->
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
 	<script src="assets/js/bootstrap.js"></script>
 	<script src="assets/js/bootbox.min.js"></script>
 	<script src="assets/js/demo.js"></script>
-	<script src="assets/js/jquery.jcrop.js"></script>
+	<script src="assets/js/jquery.Jcrop.js"></script>
 	<script src="assets/js/jcrop_bits.js"></script>
-
 
 
 
