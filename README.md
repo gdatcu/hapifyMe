@@ -24,7 +24,7 @@ hapifyMe is a social media platform designed for real-time microblogging. Users 
 
 1. **Clone the repository:**
    ```sh
-   git clone https://github.com/yourusername/chirpout.git
+   git clone https://github.com/yourusername/hapifyMe.git
    cd hapifyMe
 
 2. Install dependencies:
