@@ -5,7 +5,7 @@ require 'includes/form_handlers/login_handler.php';
 ?>
 <html>
     <head>
-        <title>Welcome to ChirpOut</title>
+        <title>Welcome to hapifyMe!</title>
         <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon_io/favicon-32x32.png">
         <link rel="stylesheet" type="text/css" href="assets/css/register_style.css">
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
@@ -38,7 +38,7 @@ require 'includes/form_handlers/login_handler.php';
         
         <div class="login_box">
         <div class="login_header">
-<h1>ChirpOut.</h1>
+<h1>hapifyMe.</h1>
 Login or sign up below!
         </div>
             <div id="first">

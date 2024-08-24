@@ -2,6 +2,7 @@
 require 'config/config.php';
 include("includes/classes/User.php");
 include("includes/classes/Post.php");
+include("includes/classes/Message.php");
 
 
 if (isset($_SESSION['username'])) {
@@ -17,8 +18,8 @@ else {
 
 <html>
 <head>
-	<title>Welcome to ChirpOut!</title>
-	<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon_io/favicon-32x32.png">
+	<title>Welcome to hapifyMe!</title>
+	<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon_io/favicon-128x128.png">
 	<!-- Javascript -->
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
 	<script src="assets/js/bootstrap.js"></script>
@@ -41,7 +42,7 @@ else {
 	<div class="top_bar"> 
 
 		<div class="logo">
-			<a href="index.php">ChirpOut.</a>
+			<a href="index.php">hapifyMe.</a>
 		</div>
 
 		<nav>
