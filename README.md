@@ -1,9 +1,9 @@
-# ChirpOut
-ChirpOut: A Dynamic Social Media App for Sharing Short Messages
-# ChirpOut
+# hapifyMe
+hapifyMe: A Dynamic Social Media App for Sharing Short Messages
+# hapifyMe
 
 ## Overview
-ChirpOut is a social media platform designed for real-time microblogging. Users can connect, share short messages, and engage with their followers in a dynamic and interactive environment.
+hapifyMe is a social media platform designed for real-time microblogging. Users can connect, share short messages, and engage with their followers in a dynamic and interactive environment.
 
 ## Features
 - **User Registration and Login**: Secure user authentication and registration.
@@ -25,7 +25,7 @@ ChirpOut is a social media platform designed for real-time microblogging. Users 
 1. **Clone the repository:**
    ```sh
    git clone https://github.com/yourusername/chirpout.git
-   cd chirpout
+   cd hapifyMe
 
 2. Install dependencies:
 npm install
@@ -37,13 +37,13 @@ npm start
 * Mocha and Mochawesome installed as dev dependencies.
 * Running Selenium Tests
   1. Navigate to the project directory:
-    cd chirpout-automation
+    cd hapifyMe-automation
   2. Run the tests with Mocha:
      npm test
   3. View the test report: After running the tests, you can find the test report in the mochawesome-report directory.
  
 5.1. Project Structure: Social Media App
-chirpout/
+hapifyMe/
 ├── src/
 │   ├── components/
 │   ├── pages/
@@ -58,7 +58,7 @@ chirpout/
 ├── README.md
 └── ...
 5.2. Selenium Automation
-chirpout-automation/
+hapifyMe-automation/
 ├── pages/
 │   ├── BasePage.js
 │   └── LoginPage.js
