@@ -32,8 +32,11 @@ class Post {
 			$query = mysqli_query($this->con, "INSERT INTO posts VALUES(default, '$body', '$added_by', '$user_to', '$date_added', 'no', 'no', '0')");
 			$returned_id = mysqli_insert_id($this->con);
 
-			//Insert notification 
-
+			//Insert notification
+			if($user_to != 'none') {
+				$notification = new Notification($this->con, $userLoggedIn);
+				$notification->insertNotification($returned_id, $user_to, "profile_post");
+			}
 			//Update post count for user 
 			$num_posts = $this->user_obj->getNumPosts();
 			$num_posts++;
