@@ -38,7 +38,7 @@ if($query != "") {
 						<div class='liveSearchText'>
 							".$row['first_name'] . " " . $row['last_name']. "
 							<p style='margin: 0;'>". $row['username'] . "</p>
-							<p id='gray'>".$mutual_friends . "</p>
+							<p id='grey'>".$mutual_friends . "</p>
 						</div>
 					</a>
 				</div>";
