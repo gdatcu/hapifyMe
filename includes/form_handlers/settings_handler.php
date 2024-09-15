@@ -15,7 +15,7 @@ if(isset($_POST['update_details'])) {
 		$query = mysqli_query($con, "UPDATE users SET first_name='$first_name', last_name='$last_name', email='$email' WHERE username='$userLoggedIn'");
 	}
 	else 
-		$message = "That email is already in use!<br><br>";
+		$message = "<h4><p style='color: red;'>That email is already in use!</p></h4><br><br>";
 }
 else 
 	$message = "";
@@ -40,23 +40,23 @@ if(isset($_POST['update_password'])) {
 
 
 			if(strlen($new_password_1) <= 4) {
-				$password_message = "Sorry, your password must be greater than 4 characters<br><br>";
+				$password_message = "<h4><p style='color: red;'>Sorry, your password must be greater than 4 characters</p></h4><br><br>";
 			}	
 			else {
 				$new_password_md5 = md5($new_password_1);
 				$password_query = mysqli_query($con, "UPDATE users SET password='$new_password_md5' WHERE username='$userLoggedIn'");
-				$password_message = "Password has been changed!<br><br>";
+				$password_message = "<h4><p style='color: green;'>Password has been changed!</p></h4><br><br>";
 			}
 
 
 		}
 		else {
-			$password_message = "Your two new passwords need to match!<br><br>";
+			$password_message = "<h4><p style='color: red;'>Your two new passwords need to match!</p><h4><br><br>";
 		}
 
 	}
 	else {
-			$password_message = "The old password is incorrect! <br><br>";
+			$password_message = "<h4><p style='color: red;'>The old password is incorrect!</p></h4> <br><br>";
 	}
 
 }

@@ -40,8 +40,13 @@ else {
 	<div class="top_bar"> 
 
 		<div class="logo">
-			<a href="index.php">hapifyMe.</a>
+			
+		<a href="index.php">
+        	<img src="assets/images/logo_1.png" alt="hapifyMe Logo" class="logo-img">
+        	hapifyMe.
+    	</a>
 		</div>
+
 
 		<div class="search">
 			<form action="search.php" method="GET" name="search_form">

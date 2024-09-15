@@ -34,9 +34,19 @@ a {
 	margin-left: 10px;
 	font-size: 30;
 	position: relative;
-	top: 9px;
+	top: 5px;
 	text-shadow: #73B6E2 0.5px 0.5px 0px;
-	color: #1086BA;
+	color: #ffffee;
+
+	display: flex;
+    align-items: center; /* Centers items vertically */
+    text-decoration: none; /* Removes underline from the link */
+}
+
+.logo-img {
+    height: 25px; /* Adjust the height of the logo */
+    margin-right: 10px; /* Space between the image and text */
+    vertical-align: middle; /* Vertical alignment for older browsers */
 }
 
 a:hover {
@@ -131,7 +141,7 @@ textarea:focus {
 	border-radius: 3px;
 	background-color: #3498db;
 	font-family: 'Bellota-BoldItalic', sans-serif;
-	color: #1E75CA;
+	color: #ffffee;
 	text-shadow: #73B6E2 0.5px 0.5px 0px;
 	font-size: 90%;
 	position: absolute;
@@ -581,3 +591,23 @@ textarea:focus {
     border-radius: 5px;
     color: #fff;
 }
+
+.message .deleteButton {
+	color: #fff;
+	margin: 0 5px 5px 0;
+	cursor: pointer;
+ }
+ 
+ .postedImage img {
+	 max-height: 300px;
+	 max-width: 100%;
+	 display: block;
+	 margin: 5px auto;
+ }
+ 
+ img.profilePicSmall {
+	 height: 40px;
+	 width: 40px;
+	 border-radius: 25px;
+	 margin: 5px; 
+ }
