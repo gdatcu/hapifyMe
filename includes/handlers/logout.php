@@ -1,6 +1,6 @@
 <?php 
 session_start();
 session_destroy();
-header("Location: ../../register.php");
+header("Location: ../../login_register.php");
 
 ?>
