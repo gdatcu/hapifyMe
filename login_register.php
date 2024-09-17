@@ -99,7 +99,7 @@ Login or sign up below!
                     ?>" required>
                     <br>
                     <?php if(in_array("Email already in use.<br>", $error_array)) 
-                                echo "Email already in use.<br>";
+                                echo "<h3 class='log_err'><p id='em_in_use'>Email already in use.</p></h3><br>"; //<h3 class='log_err'><p id='log_inv'>Email or password was incorrect</p></h3><br>
                     else if(in_array("Invalid email format.<br>", $error_array)) 
                                 echo "Invalid email format.<br>";
                     else if(in_array("Emails don't match.<br>", $error_array)) 
@@ -113,8 +113,8 @@ Login or sign up below!
                                 echo "Your passwords do not match.<br>";
                     else if(in_array("Your password can only contain english characters or numbers.<br>", $error_array)) 
                                 echo "Your password can only contain english characters or numbers.<br>";
-                    else if(in_array("Your password must be between 5 and 30 characters.", $error_array)) 
-                                echo "Your password must be between 5 and 30 characters."; ?>
+                    else if(in_array("Your password must be between 5 and 30 characters.<br>", $error_array)) 
+                                echo "Your password must be between 5 and 30 characters.<br>"; ?>
 
 
                     <input type="submit" name="register_button" value="Register">

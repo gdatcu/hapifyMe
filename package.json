@@ -1,5 +1,9 @@
 {
   "devDependencies": {
-    "cypress": "^13.14.2"
+    "cypress": "^13.14.2",
+    "cypress-xpath": "^2.0.1"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.3"
   }
 }

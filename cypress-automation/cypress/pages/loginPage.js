@@ -16,7 +16,7 @@ class LoginPage {
     }
   
     getErrorMessage() {
-      return cy.get('#log_inv'); // Adjust selector as needed
+      return cy.get('#log_inv');
     }
   }
   
