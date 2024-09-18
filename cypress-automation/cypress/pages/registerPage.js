@@ -40,10 +40,38 @@ class RegisterPage {
       return cy.xpath('//span[@style="color: #14C800" and contains(text(), "re all set! Go ahead and login!")]');
     }
 
+    getErrorFnLength() {
+      return cy.get('#fn_len');
+    }
+
+    getErrorLnLength() {
+      return cy.get('#ln_len');
+    }
+
+    getErrorInvEmail() {
+      return cy.get('#inv_em');
+    }
+
     getErrorEmailInUseMessage() {
       return cy.get('#em_in_use');
     }
 
+    getErrorEmailMatch() {
+      return cy.get('#em_match');
+    }
+
+    getErrorPasswordMatch() {
+      return cy.get('#pass_match');
+    }
+
+    getErrorPasswordLen() {
+      return cy.get('#pass_len');
+    }
+
+    getErrorPasswordCharCheck() {
+      return cy.get('#pass_char_check');
+    }    
+  
   }
   
   export default RegisterPage;

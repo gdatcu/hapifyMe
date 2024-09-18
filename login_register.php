@@ -74,7 +74,7 @@ Login or sign up below!
                     ?>" required>
                     <br>
                     <?php if(in_array("Your first name must be between 2 and 25 characters.<br>", $error_array)) 
-                                echo "Your first name must be between 2 and 25 characters.<br>"; ?>
+                                echo "<h3 class='log_err'><p id='fn_len'>Your first name must be between 2 and 25 characters.</p></h3><br>"; ?>
                     <input type="text" name="reg_lname" placeholder="Last Name" value="<?php 
                     if(isset($_SESSION['reg_lname']))
                     {
@@ -83,7 +83,7 @@ Login or sign up below!
                     ?>" required>
                     <br>
                     <?php if(in_array("Your last name must be between 2 and 25 characters.<br>", $error_array)) 
-                                echo "Your last name must be between 2 and 25 characters.<br>"; ?>      
+                                echo "<h3 class='log_err'><p id='ln_len'>Your last name must be between 2 and 25 characters.</p></h3><br>"; ?>      
                     <input type="email" name="reg_email" placeholder="Email" value="<?php 
                     if(isset($_SESSION['reg_email']))
                     {
@@ -101,20 +101,20 @@ Login or sign up below!
                     <?php if(in_array("Email already in use.<br>", $error_array)) 
                                 echo "<h3 class='log_err'><p id='em_in_use'>Email already in use.</p></h3><br>"; //<h3 class='log_err'><p id='log_inv'>Email or password was incorrect</p></h3><br>
                     else if(in_array("Invalid email format.<br>", $error_array)) 
-                                echo "Invalid email format.<br>";
+                                echo "<h3 class='log_err'><p id='inv_em'>Invalid email format.</p></h3><br>";
                     else if(in_array("Emails don't match.<br>", $error_array)) 
-                                echo "Emails don't match.<br>"; ?>
+                                echo "<h3 class='log_err'><p id='em_match'>Emails don't match.</p></h3><br>"; ?>
 
                     <input type="password" name="reg_password" placeholder="Password" required>
                     <br>
                     <input type="password" name="reg_password2" placeholder="Confirm Password" required>
                     <br>
                     <?php if(in_array("Your passwords do not match.<br>", $error_array)) 
-                                echo "Your passwords do not match.<br>";
+                                echo "<h3 class='log_err'><p id='pass_match'>Your passwords do not match.</p><h3><br>";
                     else if(in_array("Your password can only contain english characters or numbers.<br>", $error_array)) 
-                                echo "Your password can only contain english characters or numbers.<br>";
+                                echo "<h3 class='log_err'><p id='pass_char_check'>Your password can only contain english characters or numbers.</p><h3><br/>";
                     else if(in_array("Your password must be between 5 and 30 characters.<br>", $error_array)) 
-                                echo "Your password must be between 5 and 30 characters.<br>"; ?>
+                                echo "<h3 class='log_err'><p id='pass_len'>Your password must be between 5 and 30 characters.</p></h3><br>"; ?>
 
 
                     <input type="submit" name="register_button" value="Register">
