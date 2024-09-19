@@ -1,37 +1,17 @@
 name: Cypress Tests
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+on: push
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
+  cypress-run:
+    runs-on: ubuntu-22.04
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Install Cypress
-        uses: cypress-io/github-action@v7
+      - name: Checkout
+        uses: actions/checkout@v4
+      # Install npm dependencies, cache them correctly
+      # and run all Cypress tests
+      - name: Cypress run
+        uses: cypress-io/github-action@v6
         with:
-          cypress-version: ^12.0.0  # Replace with your desired Cypress version
-
-      - name: Run Cypress tests
-        uses: cypress-io/github-action@v7
-        with:
-          record: true  # Enable video recording of test runs (optional)
-
-      - name: Upload test results
-        uses: actions/upload-artifact@v3
-        with:
-          name: Cypress-test-results
-          path: cypress-results/
-
-      - name: Check for failed tests
-        if: ${{ steps.run-cypress-tests.outputs.status == 'failed' }}
-        run: |
-          echo "Cypress tests failed. See test results for details."
-          exit 1  # Fail the workflow if tests fail
+          build: npm run build
+          start: npm start
