@@ -35,4 +35,10 @@ describe('Login Page Tests', function() {
     // Take a screenshot after invalid login validation
     cy.screenshot('LoginPageTest_after_interaction_invalid_login');
   });
+
+  it('should fail intentionally', () => {
+    cy.visit('http://localhost:8080/hapifyMe/non_existent_page'); // Invalid URL
+    cy.get('non-existent-element').should('be.visible'); // Non-existent element
+  });
+  
 });
