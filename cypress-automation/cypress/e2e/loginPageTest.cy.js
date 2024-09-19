@@ -16,7 +16,7 @@ describe('Login Page Tests', function() {
     cy.title().should('eq', 'Welcome to hapifyMe!');
 
     // Use the custom command with valid credentials
-    cy.login();
+    cy.login11();
 
     // Take a screenshot after login validation
     cy.screenshot('LoginPageTest_after_interaction_valid_login');
