@@ -1,5 +1,6 @@
 import { getCurrentDate, getRandomString } from '../utils/helpers';
 import { BASE_URL } from '../constants/constants';
+import { insertUser } from '../support/commands';
 
 describe('User Retrieval and Registration - Database Tests', () => {
   it('should retrieve a user from the MySQL database', () => {

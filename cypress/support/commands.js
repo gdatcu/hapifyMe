@@ -119,6 +119,8 @@ Cypress.Commands.add('registerUser', ({
 });
 
 import { VALID_USERNAME, VALID_PASSWORD, BASE_URL } from '../constants/constants';
+import LoginPage from '../pages/loginPage';
+import HomePage from '../pages/homePage';
 
 // Custom command to log in with default or custom credentials
 Cypress.Commands.add('login', ({

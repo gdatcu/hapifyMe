@@ -1,6 +1,6 @@
 import LoginPage from '../pages/loginPage';
-import HomePage from '../pages/homePage';
 import { BASE_URL } from '../constants/constants';
+import { login } from '../support/commands';
 
 describe('Login Page Tests', function() {
   beforeEach(function() {
@@ -12,11 +12,11 @@ describe('Login Page Tests', function() {
     cy.screenshot('LoginPageTest_before_interaction_valid_login');
 
     // Assert that the URL and Page title are correct
-    cy.url().should('eq', BASE_URL);
+    cy.url().should('eq', `${BASE_URL}/login_register.php`);
     cy.title().should('eq', 'Welcome to hapifyMe!');
 
     // Use the custom command with valid credentials
-    cy.login1();
+    cy.login();
 
     // Take a screenshot after login validation
     cy.screenshot('LoginPageTest_after_interaction_valid_login');
@@ -26,7 +26,7 @@ describe('Login Page Tests', function() {
     cy.screenshot('LoginPageTest_before_interaction_invalid_login');
 
     // Use the custom command with invalid credentials
-    cy.login12({
+    cy.login({
       username: 'invalid@example.com',
       password: 'invalidPassword',
       expectFailure: true
