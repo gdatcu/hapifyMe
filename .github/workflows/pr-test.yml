@@ -8,6 +8,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      ACTIONS_STEP_DEBUG: true  # Enable debug logging
 
     steps:
       # Checkout the repository
@@ -23,7 +25,7 @@ jobs:
       - name: Install Dependencies
         run: npm install
 
-      # Cache Cypress binary directory to avoid redownloading
+      # Cache Cypress binary directory
       - name: Cache Cypress Binary
         uses: actions/cache@v3
         with:
@@ -32,7 +34,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cypress-
 
-      # Cache node_modules directory to avoid reinstalling
+      # Cache node_modules directory
       - name: Cache node_modules
         uses: actions/cache@v3
         with:
@@ -41,17 +43,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node_modules-
 
-      # Install Cypress binary with sudo
-      - name: Install Cypress
-        run: sudo npx cypress install --force
-
-      # Grant execute permissions to Cypress binary
-      - name: Fix Cypress Binary Permissions
-        run: sudo chmod +x ~/.cache/Cypress/*/Cypress/Cypress
-
       # Run Cypress tests
       - name: Run Cypress Tests
-        run: npx cypress run --spec "cypress-automation/cypress/e2e/loginPageTest.cy.js"
+        run: npx cypress run --spec "cypress-automation/cypress/e2e/loginPageTest.cy.js" --headed --no-sandbox
 
       # Upload Cypress screenshots (if any test fails)
       - name: Upload Cypress Screenshots (if any test fails)
