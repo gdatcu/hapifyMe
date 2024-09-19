@@ -39,8 +39,8 @@ jobs:
       - name: Install Cypress
         run: npx cypress install
 
-      - name: Fix Cypress Permissions
-        run: chmod +x ~/.cache/Cypress/*/Cypress/Cypress
+      - name: Fix Cypress Permissions in node_modules
+        run: chmod +x ./node_modules/.bin/cypress
 
       - name: Run Cypress Tests
         run: npx cypress run --spec "cypress-automation/cypress/e2e/loginPageTest.cy.js"
