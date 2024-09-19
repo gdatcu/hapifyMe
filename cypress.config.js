@@ -10,9 +10,9 @@ module.exports = defineConfig({
         queryDatabase({ query, values }) {
           const connection = mysql.createConnection({
             host: 'localhost',
-            user: 'root',
-            password: 'qazXSW@13',
-            database: 'social'
+            user: 'ggehgokt_adm',
+            password: 'qazXSW@1393',
+            database: 'ggehgokt_testsocial'
           });
 
           return connection.then(conn => {
@@ -25,6 +25,6 @@ module.exports = defineConfig({
       });
     },
     // Specify your base URL if needed
-    baseUrl: 'http://localhost:8080/hapifyMe/',  // Change this to match your web app's URL
+    baseUrl: 'https://test.hapifyme.com/',  // Change this to match your web app's URL
   }
 });

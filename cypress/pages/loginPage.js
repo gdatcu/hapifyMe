@@ -1,6 +1,6 @@
 class LoginPage {
     visit() {
-      cy.visit('http://localhost:8080/hapifyMe/login_register.php');
+      cy.visit('https://test.hapifyme.com/login_register.php');
     }
   
     getEmailInput() {
