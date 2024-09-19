@@ -36,8 +36,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node_modules-
 
-      - name: Install Cypress
-        run: npx cypress install
+      - name: Install Cypress with sudo
+        run: sudo npm install cypress --unsafe-perm=true
 
       - name: Fix Cypress Permissions in node_modules
         run: chmod +x ./node_modules/.bin/cypress
