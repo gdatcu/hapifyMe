@@ -12,17 +12,7 @@ jobs:
       - name: Cypress install
         uses: cypress-io/github-action@v6
         with:
-          # Disable running of tests within install job
           runTests: false
-          supportFile: false # Disable the support file
-          build: npm run build
-
-      - name: Save build folder
-        uses: actions/upload-artifact@v4
-        with:
-          name: build
-          if-no-files-found: error
-          path: build
 
   cypress-run:
     runs-on: ubuntu-22.04
@@ -31,15 +21,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download the build folder
-        uses: actions/download-artifact@v4
-        with:
-          name: build
-          path: build
-
       - name: Cypress run
         uses: cypress-io/github-action@v6
         with:
-          start: echo 'No server running.'
+          start: npm start # Keep this if you have a server
           browser: chrome
-          supportFile: false # Disable the support file
