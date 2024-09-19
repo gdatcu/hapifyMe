@@ -1,64 +1,37 @@
-name: CI
+name: Cypress Tests
 
 on:
+  push:
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
-    env:
-      ACTIONS_STEP_DEBUG: true  # Enable debug logging
 
     steps:
-      # Checkout the repository
-      - uses: actions/checkout@v2
+      - name: Checkout code
+        uses: actions/checkout@v3
 
-      # Set up Node.js environment
-      - name: Set up Node.js
-        uses: actions/setup-node@v2
+      - name: Install Cypress
+        uses: cypress-io/github-action@v7
         with:
-          node-version: '20'
+          cypress-version: ^12.0.0  # Replace with your desired Cypress version
 
-      # Install dependencies from package.json
-      - name: Install Dependencies
-        run: npm install
-
-      # Cache Cypress binary directory
-      - name: Cache Cypress Binary
-        uses: actions/cache@v3
+      - name: Run Cypress tests
+        uses: cypress-io/github-action@v7
         with:
-          path: ~/.cache/Cypress
-          key: ${{ runner.os }}-cypress-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-cypress-
+          record: true  # Enable video recording of test runs (optional)
 
-      # Cache node_modules directory
-      - name: Cache node_modules
-        uses: actions/cache@v3
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node_modules-${{ hashFiles('package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node_modules-
-
-      # Run Cypress tests
-      - name: Run Cypress Tests
-        run: npx cypress run --spec "cypress-automation/cypress/e2e/loginPageTest.cy.js" --headed --no-sandbox
-
-      # Upload Cypress screenshots (if any test fails)
-      - name: Upload Cypress Screenshots (if any test fails)
-        if: failure()
+      - name: Upload test results
         uses: actions/upload-artifact@v3
         with:
-          name: cypress-screenshots
-          path: cypress/screenshots
+          name: Cypress-test-results
+          path: cypress-results/
 
-      # Upload Cypress videos (if any test fails)
-      - name: Upload Cypress Videos (if any test fails)
-        if: failure()
-        uses: actions/upload-artifact@v3
-        with:
-          name: cypress-videos
-          path: cypress/videos
+      - name: Check for failed tests
+        if: ${{ steps.run-cypress-tests.outputs.status == 'failed' }}
+        run: |
+          echo "Cypress tests failed. See test results for details."
+          exit 1  # Fail the workflow if tests fail
