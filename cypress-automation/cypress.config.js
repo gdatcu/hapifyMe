@@ -25,5 +25,6 @@ module.exports = defineConfig({
     },
     // Specify your base URL if needed
     baseUrl: 'http://localhost:8080/hapifyMe/',  // Change this to match your web app's URL
+    supportFile: false,  // Disable the support file
   }
 });
