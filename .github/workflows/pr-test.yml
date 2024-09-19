@@ -20,10 +20,7 @@ jobs:
       - name: Install Dependencies
         run: npm install
 
-      - name: Install Cypress
-        run: npx cypress install
-
-      - name: Cache Cypress
+      - name: Cache Cypress Binary
         uses: actions/cache@v3
         with:
           path: ~/.cache/Cypress
@@ -31,7 +28,18 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cypress-
 
-      - name: Grant execute permissions to Cypress
+      - name: Cache node_modules
+        uses: actions/cache@v3
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node_modules-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node_modules-
+
+      - name: Install Cypress
+        run: npx cypress install
+
+      - name: Fix Cypress Permissions in node_modules
         run: chmod +x ./node_modules/.bin/cypress
 
       - name: Run Cypress Tests
