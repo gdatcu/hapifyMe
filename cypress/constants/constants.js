@@ -1,5 +1,5 @@
 module.exports = {
-  BASE_URL: 'http://localhost:8080/hapifyMe',
+  BASE_URL: 'https://test.hapifyme.com',
   LOGIN_PAGE_URL: 'http://localhost:8080/hapifyMe/login_register.php',
   TIMEOUT: 10000,
   VALID_USERNAME: 'george.datcu@abc.com',
