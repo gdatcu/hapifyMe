@@ -41,13 +41,13 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node_modules-
 
-      # Install Cypress binary
+      # Install Cypress binary with sudo
       - name: Install Cypress
-        run: npx cypress install --force
+        run: sudo npx cypress install --force
 
       # Grant execute permissions to Cypress binary
       - name: Fix Cypress Binary Permissions
-        run: chmod +x ~/.cache/Cypress/*/Cypress/Cypress
+        run: sudo chmod +x ~/.cache/Cypress/*/Cypress/Cypress
 
       # Run Cypress tests
       - name: Run Cypress Tests
