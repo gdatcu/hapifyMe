@@ -1,4 +1,4 @@
-name: CI
+name: CI Cypress test
 
 on:
   pull_request:
@@ -10,42 +10,35 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v2
+      - uses: actions/checkout@v2
 
-    - name: Set up Node.js
-      uses: actions/setup-node@v2
-      with:
-        node-version: '20'
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '20'
 
-    - name: Install Dependencies
-      run: npm install
+      - name: Install Dependencies
+        run: npm install
 
-    - name: Cache Cypress
-      uses: actions/cache@v3
-      with:
-        path: |
-          ~/.cache/Cypress
-          node_modules/.bin/cypress
-        key: ${{ runner.os }}-cypress-${{ hashFiles('**/package-lock.json') }}
-        restore-keys: |
-          ${{ runner.os }}-cypress-
+      - name: Install Cypress
+        run: npm install cypress
 
-    - name: Install Cypress
-      run: npm install cypress
+      - name: Grant execute permissions to Cypress
+        run: chmod +x ./node_modules/.bin/cypress
 
-    - name: Run Cypress Tests
-      run: npx cypress run --spec "cypress-automation/cypress/e2e/loginPageTest.cy.js"
+      - name: Run Cypress Tests
+        run: npx cypress run --spec "cypress-automation/cypress/e2e/loginPageTest.cy.js"
 
-    - name: Upload Cypress Screenshots (if any test fails)
-      if: failure()
-      uses: actions/upload-artifact@v3
-      with:
-        name: cypress-screenshots
-        path: cypress/screenshots
+      - name: Upload Cypress Screenshots (if any test fails)
+        if: failure()
+        uses: actions/upload-artifact@v3
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
 
-    - name: Upload Cypress Videos (if any test fails)
-      if: failure()
-      uses: actions/upload-artifact@v3
-      with:
-        name: cypress-videos
-        path: cypress/videos
+      - name: Upload Cypress Videos (if any test fails)
+        if: failure()
+        uses: actions/upload-artifact@v3
+        with:
+          name: cypress-videos
+          path: cypress/videos
