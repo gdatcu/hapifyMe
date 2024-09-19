@@ -31,6 +31,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cypress-
 
+      - name: Grant execute permissions to Cypress
+        run: chmod +x ./node_modules/.bin/cypress
+
       - name: Run Cypress Tests
         run: npx cypress run --spec "cypress-automation/cypress/e2e/loginPageTest.cy.js"
 
