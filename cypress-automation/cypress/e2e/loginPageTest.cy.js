@@ -26,7 +26,7 @@ describe('Login Page Tests', function() {
     cy.screenshot('LoginPageTest_before_interaction_invalid_login');
 
     // Use the custom command with invalid credentials
-    cy.login({
+    cy.login12({
       username: 'invalid@example.com',
       password: 'invalidPassword',
       expectFailure: true
