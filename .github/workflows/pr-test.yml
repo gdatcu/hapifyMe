@@ -10,27 +10,29 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Checkout the repository
       - uses: actions/checkout@v2
 
+      # Set up Node.js environment
       - name: Set up Node.js
         uses: actions/setup-node@v2
         with:
           node-version: '20'
 
-      # Install dependencies
+      # Install dependencies from package.json
       - name: Install Dependencies
         run: npm install
 
-      # Cache Cypress Binary
+      # Cache Cypress binary directory to avoid redownloading
       - name: Cache Cypress Binary
         uses: actions/cache@v3
         with:
           path: ~/.cache/Cypress
-          key: ${{ runner.os }}-cypress-${{ hashFiles('package-lock.json') }}
+          key: ${{ runner.os }}-cypress-${{ hashFiles('**/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-cypress-
 
-      # Cache node_modules
+      # Cache node_modules directory to avoid reinstalling
       - name: Cache node_modules
         uses: actions/cache@v3
         with:
@@ -39,19 +41,19 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node_modules-
 
-      # Install Cypress Binary
-      - name: Install Cypress Binary
-        run: npx cypress install
+      # Install Cypress binary
+      - name: Install Cypress
+        run: npx cypress install --force
 
-      # Grant execute permission for Cypress binary
-      - name: Fix Cypress Permissions
+      # Grant execute permissions to Cypress binary
+      - name: Fix Cypress Binary Permissions
         run: chmod +x ~/.cache/Cypress/*/Cypress/Cypress
 
       # Run Cypress tests
       - name: Run Cypress Tests
         run: npx cypress run --spec "cypress-automation/cypress/e2e/loginPageTest.cy.js"
 
-      # Upload Cypress Screenshots (if any test fails)
+      # Upload Cypress screenshots (if any test fails)
       - name: Upload Cypress Screenshots (if any test fails)
         if: failure()
         uses: actions/upload-artifact@v3
@@ -59,7 +61,7 @@ jobs:
           name: cypress-screenshots
           path: cypress/screenshots
 
-      # Upload Cypress Videos (if any test fails)
+      # Upload Cypress videos (if any test fails)
       - name: Upload Cypress Videos (if any test fails)
         if: failure()
         uses: actions/upload-artifact@v3
