@@ -17,17 +17,20 @@ jobs:
         with:
           node-version: '20'
 
+      # Install dependencies
       - name: Install Dependencies
         run: npm install
 
+      # Cache Cypress Binary
       - name: Cache Cypress Binary
         uses: actions/cache@v3
         with:
           path: ~/.cache/Cypress
-          key: ${{ runner.os }}-cypress-${{ hashFiles('**/package-lock.json') }}
+          key: ${{ runner.os }}-cypress-${{ hashFiles('package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-cypress-
 
+      # Cache node_modules
       - name: Cache node_modules
         uses: actions/cache@v3
         with:
@@ -36,15 +39,19 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-node_modules-
 
-      - name: Install Cypress with sudo
-        run: sudo npm install cypress --unsafe-perm=true
+      # Install Cypress Binary
+      - name: Install Cypress Binary
+        run: npx cypress install
 
-      - name: Fix Cypress Permissions in node_modules
-        run: chmod +x ./node_modules/.bin/cypress
+      # Grant execute permission for Cypress binary
+      - name: Fix Cypress Permissions
+        run: chmod +x ~/.cache/Cypress/*/Cypress/Cypress
 
+      # Run Cypress tests
       - name: Run Cypress Tests
         run: npx cypress run --spec "cypress-automation/cypress/e2e/loginPageTest.cy.js"
 
+      # Upload Cypress Screenshots (if any test fails)
       - name: Upload Cypress Screenshots (if any test fails)
         if: failure()
         uses: actions/upload-artifact@v3
@@ -52,6 +59,7 @@ jobs:
           name: cypress-screenshots
           path: cypress/screenshots
 
+      # Upload Cypress Videos (if any test fails)
       - name: Upload Cypress Videos (if any test fails)
         if: failure()
         uses: actions/upload-artifact@v3
