@@ -38,7 +38,7 @@ require 'includes/form_handlers/login_handler.php';
         
         <div class="login_box">
         <div class="login_header">
-<h1>hapifyMe.</h1>
+<h1>hapifyMe   <img src="assets/images/white_slim_png.png" alt="ITF Logo" class="logo-img"/></h1>
 Login or sign up below!
         </div>
             <div id="first">

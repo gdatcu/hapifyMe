@@ -78,7 +78,7 @@ input[type="submit"]{
     border-radius: 3px;
     margin: 5px 0 5px 0;
     padding: 5px 10px 5px 10px;
-    color: #2C6C96;
+    color: #ffe;
     text-shadow: #73B6E2 0.5px 0.5px 0px;
     font-family: 'Bellota-BoldItalic', sans-serif;
     font-size: 100%;
@@ -99,4 +99,10 @@ input[type="text"]:hover, input[type="email"]:hover, input[type="password"]:hove
 
 #second {
     display: none;
+}
+
+.logo-img {
+    height: 25px; /* Adjust the height of the logo */
+    margin-right: 10px; /* Space between the image and text */
+    vertical-align: middle; /* Vertical alignment for older browsers */
 }

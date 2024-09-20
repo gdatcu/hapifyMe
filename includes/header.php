@@ -43,7 +43,7 @@ else {
 			
 		<a href="index.php">
         	<img src="assets/images/logo_1.png" alt="hapifyMe Logo" class="logo-img">
-        	hapifyMe.
+        	hapifyMe<img src="assets/images/white_slim_png.png" alt="ITF Logo" class="logo-img-itf">
     	</a>
 		</div>
 

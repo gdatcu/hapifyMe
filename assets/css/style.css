@@ -45,7 +45,13 @@ a {
 
 .logo-img {
     height: 25px; /* Adjust the height of the logo */
-    margin-right: 10px; /* Space between the image and text */
+    margin-right: 5px; /* Space between the image and text */
+    vertical-align: middle; /* Vertical alignment for older browsers */
+}
+
+.logo-img-itf {
+	height: 25px; /* Adjust the height of the logo */
+    margin-left: 5px; /* Space between the image and text */
     vertical-align: middle; /* Vertical alignment for older browsers */
 }
 
