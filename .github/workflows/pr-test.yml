@@ -1,6 +1,6 @@
 name: Cypress Tests with Dependency and Artifact Caching
 
-on: push
+#on: push
 
 jobs:
   install:
@@ -26,3 +26,11 @@ jobs:
         with:
           start: npm start # Keep this if you have a server
           browser: chrome
+
+      # Step to upload Cypress screenshots as artifacts
+      - name: Upload Cypress Screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore  # This ignores if no screenshots exist
