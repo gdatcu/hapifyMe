@@ -3,6 +3,7 @@ const { defineConfig } = require('cypress');
 
 module.exports = defineConfig({
   e2e: {
+    video: true, // Enable video recording for all tests
     supportFile: 'cypress/support/e2e.js',
     reporter: 'mochawesome',
     reporterOptions: {
