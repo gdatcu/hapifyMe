@@ -8,7 +8,7 @@ module.exports = defineConfig({
     reporter: 'mochawesome',
     reporterOptions: {
       reportDir: 'cypress/reports',
-      overwrite: false,
+      overwrite: yes,
       html: true,
       json: true
     },
