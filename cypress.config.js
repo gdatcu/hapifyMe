@@ -3,7 +3,14 @@ const { defineConfig } = require('cypress');
 
 module.exports = defineConfig({
   e2e: {
-    supportFile: 'cypress/support/e2e.js', // Disable support file
+    supportFile: 'cypress/support/e2e.js',
+    reporter: 'mochawesome',
+    reporterOptions: {
+      reportDir: 'cypress/reports',
+      overwrite: false,
+      html: true,
+      json: true
+    },
     setupNodeEvents(on, config) {
       // Implementing the task for querying the MySQL database
       on('task', {
