@@ -615,3 +615,10 @@ fatal: cannot exec '.git/hooks/post-commit': No such file or directory
 /home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
 To https://github.com/gdatcu/hapifyMe.git
    2e859df..d1607c4  demo-hapifyme -> demo-hapifyme
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 4473018] Automatic commit
+ 1 file changed, 8 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+To https://github.com/gdatcu/hapifyMe.git
+   d1607c4..4473018  demo-hapifyme -> demo-hapifyme
