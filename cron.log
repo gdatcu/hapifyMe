@@ -586,3 +586,11 @@ Untracked files:
 
 nothing added to commit but untracked files present (use "git add" to track)
 Everything up-to-date
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme c44d651] Automatic commit
+ 1 file changed, 589 insertions(+)
+ create mode 100644 cron.log
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+To https://github.com/gdatcu/hapifyMe.git
+   f34affa..c44d651  demo-hapifyme -> demo-hapifyme
