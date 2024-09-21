@@ -372,3 +372,17 @@ hint: Updates were rejected because a pushed branch tip is behind its remote
 hint: counterpart. If you want to integrate the remote changes, use 'git pull'
 hint: before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme a702a55] Automatic commit
+ 1 file changed, 15 insertions(+)
+git: 'pull' is not a git command. See 'git --help'.
+
+The most similar command is
+	pull
+To https://github.com/gdatcu/hapifyMe.git
+ ! [rejected]        main -> main (non-fast-forward)
+error: failed to push some refs to 'https://github.com/gdatcu/hapifyMe.git'
+hint: Updates were rejected because a pushed branch tip is behind its remote
+hint: counterpart. If you want to integrate the remote changes, use 'git pull'
+hint: before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
