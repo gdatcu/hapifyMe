@@ -1,0 +1,500 @@
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 3068092] Automatic commit
+ 1 file changed, 852 deletions(-)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+fatal: 'origin?' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+fatal: 'origin?' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 11: $'\r': command not found
+To https://github.com/gdatcu/hapifyMe.git
+   7b30530..3068092  demo-hapifyme -> demo-hapifyme
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 71edad5] Automatic commit
+ 1 file changed, 18 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+fatal: 'origin?' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+fatal: 'origin?' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 11: $'\r': command not found
+To https://github.com/gdatcu/hapifyMe.git
+   3068092..71edad5  demo-hapifyme -> demo-hapifyme
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 9343964] Automatic commit
+ 1 file changed, 18 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+error: unknown option `rebase?'
+usage: git pull [<options>] [<repository> [<refspec>...]]
+
+    -v, --[no-]verbose    be more verbose
+    -q, --[no-]quiet      be more quiet
+    --[no-]progress       force progress reporting
+    --[no-]recurse-submodules[=<on-demand>]
+                          control for recursive fetching of submodules
+
+Options related to merging
+    -r, --[no-]rebase[=(false|true|merges|interactive)]
+                          incorporate changes by rebasing rather than merging
+    -n                    do not show a diffstat at the end of the merge
+    --[no-]stat           show a diffstat at the end of the merge
+    --[no-]log[=<n>]      add (at most <n>) entries from shortlog to merge commit message
+    --[no-]signoff[=...]  add a Signed-off-by trailer
+    --[no-]squash         create a single commit instead of doing a merge
+    --[no-]commit         perform a commit if the merge succeeds (default)
+    --[no-]edit           edit message before committing
+    --[no-]cleanup <mode> how to strip spaces and #comments from message
+    --[no-]ff             allow fast-forward
+    --ff-only             abort if fast-forward is not possible
+    --[no-]verify         control use of pre-merge-commit and commit-msg hooks
+    --[no-]verify-signatures
+                          verify that the named commit has a valid GPG signature
+    --[no-]autostash      automatically stash/stash pop before and after
+    -s, --[no-]strategy <strategy>
+                          merge strategy to use
+    -X, --[no-]strategy-option <option=value>
+                          option for selected merge strategy
+    -S, --[no-]gpg-sign[=<key-id>]
+                          GPG sign commit
+    --[no-]allow-unrelated-histories
+                          allow merging unrelated histories
+
+Options related to fetching
+    --[no-]all            fetch from all remotes
+    -a, --[no-]append     append to .git/FETCH_HEAD instead of overwriting
+    --[no-]upload-pack <path>
+                          path to upload pack on remote end
+    -f, --[no-]force      force overwrite of local branch
+    -t, --[no-]tags       fetch all tags and associated objects
+    -p, --[no-]prune      prune remote-tracking branches no longer on remote
+    -j, --[no-]jobs[=<n>] number of submodules pulled in parallel
+    --[no-]dry-run        dry run
+    -k, --[no-]keep       keep downloaded pack
+    --[no-]depth <depth>  deepen history of shallow clone
+    --[no-]shallow-since <time>
+                          deepen history of shallow repository based on time
+    --[no-]shallow-exclude <revision>
+                          deepen history of shallow clone, excluding rev
+    --[no-]deepen <n>     deepen history of shallow clone
+    --unshallow           convert to a complete repository
+    --[no-]update-shallow accept refs that update .git/shallow
+    --refmap <refmap>     specify fetch refmap
+    -o, --[no-]server-option <server-specific>
+                          option to transmit
+    -4, --[no-]ipv4       use IPv4 addresses only
+    -6, --[no-]ipv6       use IPv6 addresses only
+    --[no-]negotiation-tip <revision>
+                          report that we have only objects reachable from this object
+    --[no-]show-forced-updates
+                          check for forced-updates on all updated branches
+    --[no-]set-upstream   set upstream for git pull/fetch
+
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+fatal: invalid refspec 'demo-hapifyme?'
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 258ce6e] Automatic commit
+ 1 file changed, 72 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+error: unknown option `rebase?'
+usage: git pull [<options>] [<repository> [<refspec>...]]
+
+    -v, --[no-]verbose    be more verbose
+    -q, --[no-]quiet      be more quiet
+    --[no-]progress       force progress reporting
+    --[no-]recurse-submodules[=<on-demand>]
+                          control for recursive fetching of submodules
+
+Options related to merging
+    -r, --[no-]rebase[=(false|true|merges|interactive)]
+                          incorporate changes by rebasing rather than merging
+    -n                    do not show a diffstat at the end of the merge
+    --[no-]stat           show a diffstat at the end of the merge
+    --[no-]log[=<n>]      add (at most <n>) entries from shortlog to merge commit message
+    --[no-]signoff[=...]  add a Signed-off-by trailer
+    --[no-]squash         create a single commit instead of doing a merge
+    --[no-]commit         perform a commit if the merge succeeds (default)
+    --[no-]edit           edit message before committing
+    --[no-]cleanup <mode> how to strip spaces and #comments from message
+    --[no-]ff             allow fast-forward
+    --ff-only             abort if fast-forward is not possible
+    --[no-]verify         control use of pre-merge-commit and commit-msg hooks
+    --[no-]verify-signatures
+                          verify that the named commit has a valid GPG signature
+    --[no-]autostash      automatically stash/stash pop before and after
+    -s, --[no-]strategy <strategy>
+                          merge strategy to use
+    -X, --[no-]strategy-option <option=value>
+                          option for selected merge strategy
+    -S, --[no-]gpg-sign[=<key-id>]
+                          GPG sign commit
+    --[no-]allow-unrelated-histories
+                          allow merging unrelated histories
+
+Options related to fetching
+    --[no-]all            fetch from all remotes
+    -a, --[no-]append     append to .git/FETCH_HEAD instead of overwriting
+    --[no-]upload-pack <path>
+                          path to upload pack on remote end
+    -f, --[no-]force      force overwrite of local branch
+    -t, --[no-]tags       fetch all tags and associated objects
+    -p, --[no-]prune      prune remote-tracking branches no longer on remote
+    -j, --[no-]jobs[=<n>] number of submodules pulled in parallel
+    --[no-]dry-run        dry run
+    -k, --[no-]keep       keep downloaded pack
+    --[no-]depth <depth>  deepen history of shallow clone
+    --[no-]shallow-since <time>
+                          deepen history of shallow repository based on time
+    --[no-]shallow-exclude <revision>
+                          deepen history of shallow clone, excluding rev
+    --[no-]deepen <n>     deepen history of shallow clone
+    --unshallow           convert to a complete repository
+    --[no-]update-shallow accept refs that update .git/shallow
+    --refmap <refmap>     specify fetch refmap
+    -o, --[no-]server-option <server-specific>
+                          option to transmit
+    -4, --[no-]ipv4       use IPv4 addresses only
+    -6, --[no-]ipv6       use IPv6 addresses only
+    --[no-]negotiation-tip <revision>
+                          report that we have only objects reachable from this object
+    --[no-]show-forced-updates
+                          check for forced-updates on all updated branches
+    --[no-]set-upstream   set upstream for git pull/fetch
+
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+fatal: invalid refspec 'demo-hapifyme?'
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 10e93fb] Automatic commit
+ 1 file changed, 72 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+error: unknown option `rebase?'
+usage: git pull [<options>] [<repository> [<refspec>...]]
+
+    -v, --[no-]verbose    be more verbose
+    -q, --[no-]quiet      be more quiet
+    --[no-]progress       force progress reporting
+    --[no-]recurse-submodules[=<on-demand>]
+                          control for recursive fetching of submodules
+
+Options related to merging
+    -r, --[no-]rebase[=(false|true|merges|interactive)]
+                          incorporate changes by rebasing rather than merging
+    -n                    do not show a diffstat at the end of the merge
+    --[no-]stat           show a diffstat at the end of the merge
+    --[no-]log[=<n>]      add (at most <n>) entries from shortlog to merge commit message
+    --[no-]signoff[=...]  add a Signed-off-by trailer
+    --[no-]squash         create a single commit instead of doing a merge
+    --[no-]commit         perform a commit if the merge succeeds (default)
+    --[no-]edit           edit message before committing
+    --[no-]cleanup <mode> how to strip spaces and #comments from message
+    --[no-]ff             allow fast-forward
+    --ff-only             abort if fast-forward is not possible
+    --[no-]verify         control use of pre-merge-commit and commit-msg hooks
+    --[no-]verify-signatures
+                          verify that the named commit has a valid GPG signature
+    --[no-]autostash      automatically stash/stash pop before and after
+    -s, --[no-]strategy <strategy>
+                          merge strategy to use
+    -X, --[no-]strategy-option <option=value>
+                          option for selected merge strategy
+    -S, --[no-]gpg-sign[=<key-id>]
+                          GPG sign commit
+    --[no-]allow-unrelated-histories
+                          allow merging unrelated histories
+
+Options related to fetching
+    --[no-]all            fetch from all remotes
+    -a, --[no-]append     append to .git/FETCH_HEAD instead of overwriting
+    --[no-]upload-pack <path>
+                          path to upload pack on remote end
+    -f, --[no-]force      force overwrite of local branch
+    -t, --[no-]tags       fetch all tags and associated objects
+    -p, --[no-]prune      prune remote-tracking branches no longer on remote
+    -j, --[no-]jobs[=<n>] number of submodules pulled in parallel
+    --[no-]dry-run        dry run
+    -k, --[no-]keep       keep downloaded pack
+    --[no-]depth <depth>  deepen history of shallow clone
+    --[no-]shallow-since <time>
+                          deepen history of shallow repository based on time
+    --[no-]shallow-exclude <revision>
+                          deepen history of shallow clone, excluding rev
+    --[no-]deepen <n>     deepen history of shallow clone
+    --unshallow           convert to a complete repository
+    --[no-]update-shallow accept refs that update .git/shallow
+    --refmap <refmap>     specify fetch refmap
+    -o, --[no-]server-option <server-specific>
+                          option to transmit
+    -4, --[no-]ipv4       use IPv4 addresses only
+    -6, --[no-]ipv6       use IPv6 addresses only
+    --[no-]negotiation-tip <revision>
+                          report that we have only objects reachable from this object
+    --[no-]show-forced-updates
+                          check for forced-updates on all updated branches
+    --[no-]set-upstream   set upstream for git pull/fetch
+
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+fatal: invalid refspec 'demo-hapifyme?'
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme b3babba] Automatic commit
+ 1 file changed, 72 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+error: unknown option `rebase?'
+usage: git pull [<options>] [<repository> [<refspec>...]]
+
+    -v, --[no-]verbose    be more verbose
+    -q, --[no-]quiet      be more quiet
+    --[no-]progress       force progress reporting
+    --[no-]recurse-submodules[=<on-demand>]
+                          control for recursive fetching of submodules
+
+Options related to merging
+    -r, --[no-]rebase[=(false|true|merges|interactive)]
+                          incorporate changes by rebasing rather than merging
+    -n                    do not show a diffstat at the end of the merge
+    --[no-]stat           show a diffstat at the end of the merge
+    --[no-]log[=<n>]      add (at most <n>) entries from shortlog to merge commit message
+    --[no-]signoff[=...]  add a Signed-off-by trailer
+    --[no-]squash         create a single commit instead of doing a merge
+    --[no-]commit         perform a commit if the merge succeeds (default)
+    --[no-]edit           edit message before committing
+    --[no-]cleanup <mode> how to strip spaces and #comments from message
+    --[no-]ff             allow fast-forward
+    --ff-only             abort if fast-forward is not possible
+    --[no-]verify         control use of pre-merge-commit and commit-msg hooks
+    --[no-]verify-signatures
+                          verify that the named commit has a valid GPG signature
+    --[no-]autostash      automatically stash/stash pop before and after
+    -s, --[no-]strategy <strategy>
+                          merge strategy to use
+    -X, --[no-]strategy-option <option=value>
+                          option for selected merge strategy
+    -S, --[no-]gpg-sign[=<key-id>]
+                          GPG sign commit
+    --[no-]allow-unrelated-histories
+                          allow merging unrelated histories
+
+Options related to fetching
+    --[no-]all            fetch from all remotes
+    -a, --[no-]append     append to .git/FETCH_HEAD instead of overwriting
+    --[no-]upload-pack <path>
+                          path to upload pack on remote end
+    -f, --[no-]force      force overwrite of local branch
+    -t, --[no-]tags       fetch all tags and associated objects
+    -p, --[no-]prune      prune remote-tracking branches no longer on remote
+    -j, --[no-]jobs[=<n>] number of submodules pulled in parallel
+    --[no-]dry-run        dry run
+    -k, --[no-]keep       keep downloaded pack
+    --[no-]depth <depth>  deepen history of shallow clone
+    --[no-]shallow-since <time>
+                          deepen history of shallow repository based on time
+    --[no-]shallow-exclude <revision>
+                          deepen history of shallow clone, excluding rev
+    --[no-]deepen <n>     deepen history of shallow clone
+    --unshallow           convert to a complete repository
+    --[no-]update-shallow accept refs that update .git/shallow
+    --refmap <refmap>     specify fetch refmap
+    -o, --[no-]server-option <server-specific>
+                          option to transmit
+    -4, --[no-]ipv4       use IPv4 addresses only
+    -6, --[no-]ipv6       use IPv6 addresses only
+    --[no-]negotiation-tip <revision>
+                          report that we have only objects reachable from this object
+    --[no-]show-forced-updates
+                          check for forced-updates on all updated branches
+    --[no-]set-upstream   set upstream for git pull/fetch
+
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+fatal: invalid refspec 'demo-hapifyme?'
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 1af1e5a] Automatic commit
+ 1 file changed, 72 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+error: unknown option `rebase?'
+usage: git pull [<options>] [<repository> [<refspec>...]]
+
+    -v, --[no-]verbose    be more verbose
+    -q, --[no-]quiet      be more quiet
+    --[no-]progress       force progress reporting
+    --[no-]recurse-submodules[=<on-demand>]
+                          control for recursive fetching of submodules
+
+Options related to merging
+    -r, --[no-]rebase[=(false|true|merges|interactive)]
+                          incorporate changes by rebasing rather than merging
+    -n                    do not show a diffstat at the end of the merge
+    --[no-]stat           show a diffstat at the end of the merge
+    --[no-]log[=<n>]      add (at most <n>) entries from shortlog to merge commit message
+    --[no-]signoff[=...]  add a Signed-off-by trailer
+    --[no-]squash         create a single commit instead of doing a merge
+    --[no-]commit         perform a commit if the merge succeeds (default)
+    --[no-]edit           edit message before committing
+    --[no-]cleanup <mode> how to strip spaces and #comments from message
+    --[no-]ff             allow fast-forward
+    --ff-only             abort if fast-forward is not possible
+    --[no-]verify         control use of pre-merge-commit and commit-msg hooks
+    --[no-]verify-signatures
+                          verify that the named commit has a valid GPG signature
+    --[no-]autostash      automatically stash/stash pop before and after
+    -s, --[no-]strategy <strategy>
+                          merge strategy to use
+    -X, --[no-]strategy-option <option=value>
+                          option for selected merge strategy
+    -S, --[no-]gpg-sign[=<key-id>]
+                          GPG sign commit
+    --[no-]allow-unrelated-histories
+                          allow merging unrelated histories
+
+Options related to fetching
+    --[no-]all            fetch from all remotes
+    -a, --[no-]append     append to .git/FETCH_HEAD instead of overwriting
+    --[no-]upload-pack <path>
+                          path to upload pack on remote end
+    -f, --[no-]force      force overwrite of local branch
+    -t, --[no-]tags       fetch all tags and associated objects
+    -p, --[no-]prune      prune remote-tracking branches no longer on remote
+    -j, --[no-]jobs[=<n>] number of submodules pulled in parallel
+    --[no-]dry-run        dry run
+    -k, --[no-]keep       keep downloaded pack
+    --[no-]depth <depth>  deepen history of shallow clone
+    --[no-]shallow-since <time>
+                          deepen history of shallow repository based on time
+    --[no-]shallow-exclude <revision>
+                          deepen history of shallow clone, excluding rev
+    --[no-]deepen <n>     deepen history of shallow clone
+    --unshallow           convert to a complete repository
+    --[no-]update-shallow accept refs that update .git/shallow
+    --refmap <refmap>     specify fetch refmap
+    -o, --[no-]server-option <server-specific>
+                          option to transmit
+    -4, --[no-]ipv4       use IPv4 addresses only
+    -6, --[no-]ipv6       use IPv6 addresses only
+    --[no-]negotiation-tip <revision>
+                          report that we have only objects reachable from this object
+    --[no-]show-forced-updates
+                          check for forced-updates on all updated branches
+    --[no-]set-upstream   set upstream for git pull/fetch
+
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+fatal: invalid refspec 'demo-hapifyme?'
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme aa32018] Automatic commit
+ 1 file changed, 72 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+To https://github.com/gdatcu/hapifyMe.git
+   71edad5..aa32018  demo-hapifyme -> demo-hapifyme
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 8a8ae99] Automatic commit
+ 1 file changed, 8 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+To https://github.com/gdatcu/hapifyMe.git
+   aa32018..8a8ae99  demo-hapifyme -> demo-hapifyme
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 38885e3] Automatic commit
+ 1 file changed, 8 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+To https://github.com/gdatcu/hapifyMe.git
+   8a8ae99..38885e3  demo-hapifyme -> demo-hapifyme
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 9625672] Automatic commit
+ 2 files changed, 32 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+To https://github.com/gdatcu/hapifyMe.git
+   38885e3..9625672  demo-hapifyme -> demo-hapifyme
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme fad4927] Automatic commit
+ 2 files changed, 56 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+To https://github.com/gdatcu/hapifyMe.git
+   9625672..fad4927  demo-hapifyme -> demo-hapifyme
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 30a8c82] Automatic commit
+ 2 files changed, 42 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+To https://github.com/gdatcu/hapifyMe.git
+   fad4927..30a8c82  demo-hapifyme -> demo-hapifyme
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 9e29d41] Automatic commit
+ 1 file changed, 8 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+To https://github.com/gdatcu/hapifyMe.git
+   30a8c82..9e29d41  demo-hapifyme -> demo-hapifyme
+rm 'cron.log'
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme a43f745] Stop tracking cron.log
+ 1 file changed, 431 deletions(-)
+ delete mode 100644 cron.log
+fatal: pathspec 'cron.log' did not match any files
+fatal: Unable to create '/home/ggehgokt/demo.hapifyme.com/.git/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git commit'. Please make sure all processes
+are terminated then try again. If it still fails, a git process
+may have crashed in this repository earlier:
+remove the file manually to continue.
+On branch demo-hapifyme
+Your branch is ahead of 'origin/demo-hapifyme' by 1 commit.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   error_log
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	cron.log
+	git-commands.php
+
+no changes added to commit (use "git add" and/or "git commit -a")
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+On branch demo-hapifyme
+Your branch is ahead of 'origin/demo-hapifyme' by 1 commit.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   error_log
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	cron.log
+	git-commands.php
+
+no changes added to commit (use "git add" and/or "git commit -a")
+To https://github.com/gdatcu/hapifyMe.git
+   9e29d41..a43f745  demo-hapifyme -> demo-hapifyme
+fatal: pathspec 'cron.log' did not match any files
+fatal: Unable to create '/home/ggehgokt/demo.hapifyme.com/.git/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git commit'. Please make sure all processes
+are terminated then try again. If it still fails, a git process
+may have crashed in this repository earlier:
+remove the file manually to continue.
+fatal: Unable to create '/home/ggehgokt/demo.hapifyme.com/.git/index.lock': File exists.
+
+Another git process seems to be running in this repository, e.g.
+an editor opened by 'git commit'. Please make sure all processes
+are terminated then try again. If it still fails, a git process
+may have crashed in this repository earlier:
+remove the file manually to continue.
