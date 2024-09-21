@@ -731,3 +731,15 @@ hint: Updates were rejected because the tip of your current branch is behind
 hint: its remote counterpart. If you want to integrate the remote changes,
 hint: use 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme 2e7182f] Automatic commit
+ 1 file changed, 13 insertions(+)
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 7: $'\r': command not found
+/home/ggehgokt/demo.hapifyme.com/.git/commit-script.sh: line 10: $'\r': command not found
+To https://github.com/gdatcu/hapifyMe.git
+ ! [rejected]        demo-hapifyme -> demo-hapifyme (non-fast-forward)
+error: failed to push some refs to 'https://github.com/gdatcu/hapifyMe.git'
+hint: Updates were rejected because the tip of your current branch is behind
+hint: its remote counterpart. If you want to integrate the remote changes,
+hint: use 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
