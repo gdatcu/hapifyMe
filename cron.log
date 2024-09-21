@@ -283,3 +283,36 @@ Untracked files:
 
 no changes added to commit (use "git add" and/or "git commit -a")
 fatal: invalid refspec 'demo-hapifyme?'
+fatal: cannot exec '.git/hooks/post-commit': No such file or directory
+[demo-hapifyme f809f2f] Automatic commit
+ 25 files changed, 496 insertions(+), 2 deletions(-)
+ create mode 100644 assets/images/posts/66ee013ded6ddIMG-20240920-WA0034.jpg
+ create mode 100644 assets/images/posts/66ee01a8507f8IMG-20240920-WA0034.jpg
+ create mode 100644 assets/images/posts/66ee01bcbbbe5IMG-20240920-WA0018.jpg
+ create mode 100644 assets/images/posts/66ee651ad9b34profile_photo.jpg
+ create mode 100644 assets/images/posts/66ee6546244baprofile_photo.jpg
+ create mode 100644 assets/images/posts/66ee65728358fprofile_photo.jpg
+ create mode 100644 assets/images/posts/66ee67550e1faprofile_photo.jpg
+ create mode 100644 assets/images/posts/66ee6761ddf5eprofile_photo.jpg
+ create mode 100644 assets/images/posts/66ee6767a1f54profile_photo.jpg
+ create mode 100644 assets/images/posts/66ee676a95131profile_photo.jpg
+ create mode 100644 assets/images/posts/66ee676e2765aprofile_photo.jpg
+ create mode 100644 assets/images/posts/66ee67784f313profile_photo.jpg
+ create mode 100644 assets/images/posts/66ee677b8ce39profile_photo.jpg
+ create mode 100644 assets/images/posts/66ee678081836profile_photo.jpg
+ create mode 100644 assets/images/posts/66ee67865d847profile_photo.jpg
+ create mode 100644 assets/images/posts/66ee678f3fdefprofile_photo.jpg
+ create mode 100644 assets/images/posts/66ee679797ecfprofile_photo.jpg
+ create mode 100644 assets/images/posts/66ee679ca68e9profile_photo.jpg
+ create mode 100644 assets/images/posts/66ee67b0406b7profile_photo.jpg
+ create mode 100644 assets/images/posts/66ee67b8c95fbprofile_photo.jpg
+ delete mode 100644 assets/images/posts/tests.txt
+ create mode 100644 cron.log
+ create mode 100644 error_log
+To https://github.com/gdatcu/hapifyMe.git
+ ! [rejected]        main -> main (non-fast-forward)
+error: failed to push some refs to 'https://github.com/gdatcu/hapifyMe.git'
+hint: Updates were rejected because a pushed branch tip is behind its remote
+hint: counterpart. If you want to integrate the remote changes, use 'git pull'
+hint: before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
