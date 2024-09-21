@@ -1,6 +1,6 @@
 <?php 
 include("includes/header.php");
-
+// comments
 if(isset($_POST['post'])){
 
 	$uploadOk = 1;
