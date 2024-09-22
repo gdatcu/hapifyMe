@@ -1,6 +1,6 @@
-name: Cypress Tests with Dependency and Artifact Caching
+name: Cypress Tests with Dependency, Artifact Caching, and Test Reports
 
-###on: push
+on: push
 
 jobs:
   install:
@@ -9,10 +9,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Cypress install
-        uses: cypress-io/github-action@v6
-        with:
-          runTests: false
+      - name: Install dependencies
+        run: npm install
 
   cypress-run:
     runs-on: ubuntu-22.04
@@ -21,16 +19,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Cypress run
+      - name: Cypress run with Mochawesome report
         uses: cypress-io/github-action@v6
         with:
-          start: npm start # Keep this if you have a server
           browser: chrome
+          headless: true
 
-      # Step to upload Cypress screenshots as artifacts
+      #### Step to upload Cypress screenshots as artifacts
       - name: Upload Cypress Screenshots
         uses: actions/upload-artifact@v4
         with:
           name: cypress-screenshots
           path: cypress/screenshots
-          if-no-files-found: ignore  # This ignores if no screenshots exist
+          if-no-files-found: ignore
+
+      # Step to upload Cypress videos as artifacts
+      - name: Upload Cypress Videos
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-videos
+          path: cypress/videos
+          if-no-files-found: ignore
+
+      # Step to upload Mochawesome test reports as artifacts
+      - name: Upload Cypress Test Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-test-report
+          path: cypress/reports
+          if-no-files-found: error  # Ensures reports are present
