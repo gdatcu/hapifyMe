@@ -4998,3 +4998,18 @@ Rebase failed due to conflict. Attempting to resolve automatically.
 fatal: No rebase in progress?
 Already up to date.
 Merge completed successfully after rebase failure.
+[releases 3c4c9e7] Automatic commit to release branch
+ 1 file changed, 11 insertions(+)
+To https://github.com/gdatcu/hapifyMe.git
+   37b41fe..3c4c9e7  releases -> releases
+Changes committed and pushed successfully.
+From https://github.com/gdatcu/hapifyMe
+   3c4c9e7..52feac4  releases   -> origin/releases
+error: cannot rebase: You have unstaged changes.
+error: Please commit or stash them.
+Rebase failed due to conflict. Attempting to resolve automatically.
+fatal: No rebase in progress?
+Merge made by the 'ort' strategy.
+ .gitignore | Bin 90 -> 66 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+Merge completed successfully after rebase failure.
