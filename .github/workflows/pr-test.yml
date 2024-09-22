@@ -25,7 +25,7 @@ jobs:
           browser: chrome
           headless: true
 
-      #### Step to upload Cypress screenshots as artifacts
+      # Step to upload Cypress screenshots as artifacts
       - name: Upload Cypress Screenshots
         uses: actions/upload-artifact@v4
         with:
@@ -33,7 +33,7 @@ jobs:
           path: cypress/screenshots
           if-no-files-found: ignore
 
-      # Step to upload Cypress videos as artifacts
+      ### Step to upload Cypress videos as artifacts
       - name: Upload Cypress Videos
         uses: actions/upload-artifact@v4
         with:
