@@ -146,6 +146,19 @@ Cypress.Commands.add('login', ({
   }
 });
 
+// Custom command to log in with default or custom credentials
+Cypress.Commands.add('logout', ({
+} = {}) => {
+  const homePage = new HomePage();
+  const registerPage = new RegisterPage();
+  
+  // Perform logout action
+  homePage.getLogoutButton().click();
+  cy.url().should('eq', `${BASE_URL}/login_register.php`);
+  registerPage.getRegisterPageHeader().should('be.visible');
+  
+});
+
 // Custom command to query the database
 Cypress.Commands.add('queryDatabase', (query, values) => {
   cy.task('queryDatabase', { query, values });
