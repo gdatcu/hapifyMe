@@ -4,7 +4,7 @@ class HomePage {
     }
 
     getLogoutButton() {
-      return cy.get('#logout_button');
+      return cy.xpath('//i[contains(@class, "fa-sign-out")]');
     }
   }
   
