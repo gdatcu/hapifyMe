@@ -1,6 +1,8 @@
+import { LOGIN_PAGE_URL } from '../constants/constants';
 class LoginPage {
     visit() {
-      cy.visit('https://test.hapifyme.com/login_register.php');
+      cy.visit(LOGIN_PAGE_URL);
+      cy.viewport(1085, 660);
     }
   
     getEmailInput() {
