@@ -1,6 +1,5 @@
 import LoginPage from '../pages/loginPage';
 import { BASE_URL } from '../constants/constants';
-import { login } from '../support/commands';
 
 describe('Login Page Tests', function() {
   beforeEach(function() {
