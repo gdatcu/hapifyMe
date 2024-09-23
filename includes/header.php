@@ -109,7 +109,7 @@ else {
 			<a href="settings.php">
 				<i class="fa fa-cog fa-lg"></i>
 			</a>
-			<a href="includes/handlers/logout.php">
+			<a id="logout_button" href="includes/handlers/logout.php">
 				<i class="fa fa-sign-out fa-lg"></i>
 			</a>
 

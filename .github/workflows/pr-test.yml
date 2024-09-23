@@ -31,20 +31,4 @@ jobs:
         with:
           name: cypress-screenshots
           path: cypress/screenshots
-          if-no-files-found: ignore
-
-      ### Step to upload Cypress videos as artifacts
-      - name: Upload Cypress Videos
-        uses: actions/upload-artifact@v4
-        with:
-          name: cypress-videos
-          path: cypress/videos
-          if-no-files-found: ignore
-
-      # Step to upload Mochawesome test reports as artifacts
-      - name: Upload Cypress Test Reports
-        uses: actions/upload-artifact@v4
-        with:
-          name: cypress-test-report
-          path: cypress/reports
-          if-no-files-found: error  # Ensures reports are present
+          if-no-files-found: ignore  # This ignores if no screenshots exist
