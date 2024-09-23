@@ -7732,3 +7732,42 @@ Rebase failed due to conflict. Attempting to resolve automatically.
 fatal: No rebase in progress?
 Already up to date.
 Merge completed successfully after rebase failure.
+[releases c0c99ca] Automatic commit to release branch
+ 2 files changed, 131 insertions(+)
+To https://github.com/gdatcu/hapifyMe.git
+   c024661..c0c99ca  releases -> releases
+Changes committed and pushed successfully.
+From https://github.com/gdatcu/hapifyMe
+   c0c99ca..5b633ad  releases      -> origin/releases
+   117d311..4e5d206  demo-hapifyme -> origin/demo-hapifyme
+   f698674..bbb5b86  itf-hapifyme  -> origin/itf-hapifyme
+   64ea60f..f04ee3c  main          -> origin/main
+   ba0dd9a..8052cf4  test-hapifyme -> origin/test-hapifyme
+error: cannot rebase: You have unstaged changes.
+error: Please commit or stash them.
+Rebase failed due to conflict. Attempting to resolve automatically.
+fatal: No rebase in progress?
+Merge made by the 'ort' strategy.
+ .github/workflows/pr-test.yml             |   2 +-
+ config/config.php                         |   3 +-
+ cypress/e2e/loginPageTest.cy.js           |   1 -
+ cypress/e2e/logoutTest.cy.js              |  30 ++++
+ cypress/e2e/registerPageTest.cy.js        |   1 +
+ cypress/pages/homePage.js                 |   6 +-
+ cypress/pages/loginPage.js                |   4 +-
+ cypress/pages/registerPage.js             |   7 +-
+ cypress/reports/mochawesome.html          |   2 +
+ cypress/reports/mochawesome.json          | 257 ++++++++++++++++++++++++++++++
+ cypress/support/commands.js               |  13 ++
+ cypress/videos/loginPageTest.cy.js.mp4    | Bin 0 -> 1494995 bytes
+ cypress/videos/logoutTest.cy.js.mp4       | Bin 0 -> 1322959 bytes
+ cypress/videos/registerPageTest.cy.js.mp4 | Bin 0 -> 7967725 bytes
+ includes/header.php                       |   2 +-
+ 15 files changed, 320 insertions(+), 8 deletions(-)
+ create mode 100644 cypress/e2e/logoutTest.cy.js
+ create mode 100644 cypress/reports/mochawesome.html
+ create mode 100644 cypress/reports/mochawesome.json
+ create mode 100644 cypress/videos/loginPageTest.cy.js.mp4
+ create mode 100644 cypress/videos/logoutTest.cy.js.mp4
+ create mode 100644 cypress/videos/registerPageTest.cy.js.mp4
+Merge completed successfully after rebase failure.
