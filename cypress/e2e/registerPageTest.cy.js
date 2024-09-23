@@ -6,6 +6,7 @@ describe('Register Page Tests', function() {
   beforeEach(function() {
     const loginPage = new LoginPage();
     loginPage.visit(); // Navigate to the login page
+    cy.viewport(1085, 660);
   });
 
   it('should register with valid credentials', function() {
