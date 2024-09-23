@@ -70,8 +70,11 @@ class RegisterPage {
 
     getErrorPasswordCharCheck() {
       return cy.get('#pass_char_check');
-    }    
-  
+    }
+
+    getRegisterPageHeader() {
+      return cy.xpath('//h1[contains(., "hapifyMe.")]');
+    }
   }
   
   export default RegisterPage;
