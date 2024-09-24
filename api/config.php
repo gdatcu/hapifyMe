@@ -4,18 +4,40 @@
 $con = mysqli_connect("localhost", "ggehgokt_adm", "qazXSW@1393", "ggehgokt_social");
 
 // For local setup
+$host = 'localhost';
+$db   = 'social';
+$user = 'root';
+$pass = 'qazXSW@13';
+$charset = 'utf8mb4';
+
+// // For hosted app (prod)
 // $host = 'localhost';
-// $db   = 'social';
-// $user = 'root';
-// $pass = 'qazXSW@13';
+// $db   = 'ggehgokt_social';
+// $user = 'ggehgokt_adm';
+// $pass = 'qazXSW@1393';
 // $charset = 'utf8mb4';
 
-// For hosted app
-$host = 'localhost';
-$db   = 'ggehgokt_social';
-$user = 'ggehgokt_adm';
-$pass = 'qazXSW@1393';
-$charset = 'utf8mb4';
+// // For hosted app (demo)
+// $host = 'localhost';
+// $db   = 'ggehgokt_demosocial';
+// $user = 'ggehgokt_adm';
+// $pass = 'qazXSW@1393';
+// $charset = 'utf8mb4';
+
+// // For hosted app (itf)
+// $host = 'localhost';
+// $db   = 'ggehgokt_itfsocial';
+// $user = 'ggehgokt_adm';
+// $pass = 'qazXSW@1393';
+// $charset = 'utf8mb4';
+
+// // For hosted app (test)
+// $host = 'localhost';
+// $db   = 'ggehgokt_testsocial';
+// $user = 'ggehgokt_adm';
+// $pass = 'qazXSW@1393';
+// $charset = 'utf8mb4';
+
 
 $options = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
