@@ -1,0 +1,92 @@
+{
+	"info": {
+		"_postman_id": "e815d2e1-5ab7-4f0c-9884-7ff17f2ef634",
+		"name": "hapifyMe!",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "29855880",
+		"_collection_link": "https://gold-comet-199449.postman.co/workspace/New-Team-Workspace~75ae811c-f4a6-46a7-8662-6052c68d599e/collection/29855880-e815d2e1-5ab7-4f0c-9884-7ff17f2ef634?action=share&source=collection_link&creator=29855880"
+	},
+	"item": [
+		{
+			"name": "Register a new user",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"first_name\": \"John\",\r\n    \"last_name\": \"Doe007\",\r\n    \"username\": \"johndoe007\",\r\n    \"email\": \"john.doe007@example.com\",\r\n    \"password\": \"SecurePass123!\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/register.php",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"register.php"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "User Login",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"username\": \"johndoe007\",\r\n    \"password\": \"SecurePass123!\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/login.php",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"login.php"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080/hapifyMe/api",
+			"type": "string"
+		}
+	]
+}
