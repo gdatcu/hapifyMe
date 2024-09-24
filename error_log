@@ -1123,3 +1123,17 @@
 [23-Sep-2024 16:14:46 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/index.php on line 63
 [23-Sep-2024 16:14:46 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/index.php on line 63
 [23-Sep-2024 16:14:46 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/index.php on line 115
+[24-Sep-2024 05:36:17 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: YES) in /home/ggehgokt/public_html/config/config.php:8
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(8): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 8
+[24-Sep-2024 10:24:56 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: YES) in /home/ggehgokt/public_html/config/config.php:8
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(8): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 8
