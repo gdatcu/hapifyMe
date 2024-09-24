@@ -1,0 +1,191 @@
+openapi: 3.0.1
+info:
+  title: User Management API
+  description: API for user registration and login
+  version: 1.0.0
+servers:
+- url: https://virtserver.swaggerhub.com/hapifyMe/hapifyMe/1.0.0
+  description: SwaggerHub API Auto Mocking
+- url: http://localhost:8080/hapifyMe/api
+paths:
+  /register.php:
+    post:
+      summary: Register a new user
+      description: This API endpoint allows a new user to register.
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/register_php_body'
+        required: true
+      responses:
+        "200":
+          description: User registration successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200'
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_400'
+        "409":
+          description: Conflict - Email or Username already taken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_409'
+  /login.php:
+    post:
+      summary: User Login
+      description: This API endpoint allows an existing user to log in.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/login_php_body'
+        required: true
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_1'
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_400'
+        "401":
+          description: Unauthorized - Invalid username or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_401'
+        "405":
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_405'
+components:
+  schemas:
+    register_php_body:
+      required:
+      - email
+      - first_name
+      - last_name
+      - password
+      - username
+      type: object
+      properties:
+        first_name:
+          type: string
+          description: First name of the user
+        last_name:
+          type: string
+          description: Last name of the user
+        username:
+          type: string
+          description: Unique username for the user
+        email:
+          type: string
+          description: Email address of the user
+        password:
+          type: string
+          description: Password for the user account
+    inline_response_200:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: User registered successfully.
+    inline_response_400:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: All fields are required.
+    inline_response_409:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Email or Username already taken.
+    login_php_body:
+      required:
+      - password
+      - username
+      type: object
+      properties:
+        username:
+          type: string
+          description: Unique username of the user
+        password:
+          type: string
+          description: Password for the user account
+    inline_response_200_1:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Login successful.
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            first_name:
+              type: string
+              example: George
+            last_name:
+              type: string
+              example: Datcu
+            username:
+              type: string
+              example: george.datcu
+            email:
+              type: string
+              example: george.datcu@hotmail.com
+            signup_date:
+              type: string
+              format: date
+              example: 2024-09-24
+            profile_pic:
+              type: string
+              example: /images/profile_pics/default.jpg
+    inline_response_401:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Invalid username or password.
+    inline_response_405:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Method not allowed.
