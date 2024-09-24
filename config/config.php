@@ -13,11 +13,11 @@ $timezone = date_default_timezone_set("Europe/Bucharest");
 // // ift setup
 // $con = mysqli_connect("localhost", "ggehgokt_adm", "qazXSW@1393", "ggehgokt_itfsocial");
 
-// // test setup
-// $con = mysqli_connect("localhost", "ggehgokt_adm", "qazXSW@1393", "ggehgokt_testsocial");
+// test setup
+$con = mysqli_connect("localhost", "ggehgokt_adm", "qazXSW@1393", "ggehgokt_testsocial");
 
-// local setup
-$con = mysqli_connect("localhost", "root", "qazXSW@13", "social");
+// // local setup
+// $con = mysqli_connect("localhost", "root", "qazXSW@13", "social");
 
 if(mysqli_connect_errno()) {
     echo "Failed to connect: " . mysqli_connect_errno();
