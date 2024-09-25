@@ -1,4 +1,4 @@
-name: Unit Test CI for hapifyMe
+name: CI for hapifyMe
 
 on:
   push:
@@ -41,6 +41,9 @@ jobs:
     - name: Import database schema
       run: |
         mysql -h 127.0.0.1 -P 3306 -uroot -proot_password test_db < database/db_schema.sql
+
+    - name: Make PHPUnit executable
+      run: chmod +x ./vendor/bin/phpunit
 
     - name: Run tests
       run: ./vendor/bin/phpunit
