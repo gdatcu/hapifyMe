@@ -6,10 +6,14 @@ class UserTest extends TestCase {
     private $user;
 
     protected function setUp(): void {
+        // Use environment variables to configure the database connection
+        $dbHost = getenv('DB_HOST') ?: '127.0.0.1';
+        $dbUser = getenv('DB_USER') ?: 'root';
+        $dbPass = getenv('DB_PASS') ?: 'qazXSW@13';
+        $dbName = getenv('DB_NAME') ?: 'test_social';
+
         // Connect to the test database
-        $this->con = new mysqli('localhost', 'root', 'qazXSW@13', 'test_social');
-        // $this->con = new mysqli('localhost', 'ggehgokt_adm', 'qazXSW@1393', 'ggehgokt_testsocial');
-        // $this->con = new mysqli('glc43.hostico.ro', 'ggehgokt_adm', 'qazXSW@1393', 'ggehgokt_testsocial');
+        $this->con = new mysqli($dbHost, $dbUser, $dbPass, $dbName);
 
         // Check the connection
         if ($this->con->connect_error) {
