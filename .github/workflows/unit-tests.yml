@@ -1,0 +1,46 @@
+name: Unit Test CI for hapifyMe
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root_password
+          MYSQL_DATABASE: test_db
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+        ports:
+          - 3306:3306
+        volumes:
+          - /home/runner/mysql-data:/var/lib/mysql
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2'
+        extensions: mysqli
+
+    - name: Install dependencies
+      run: composer install
+
+    - name: Wait for MySQL to be ready
+      run: sleep 30
+
+    - name: Import database schema
+      run: |
+        mysql -h 127.0.0.1 -P 3306 -uroot -proot_password test_db < database/db_schema.sql
+
+    - name: Run tests
+      run: ./vendor/bin/phpunit
