@@ -47,4 +47,6 @@ jobs:
           mysql -h 127.0.0.1 -uroot -pqazXSW@13 test_social < database/db_schema.sql
 
       - name: Run PHPUnit tests
-        run: ./vendor/bin/phpunit tests/UserTest.php
+        run: |
+          chmod +x ./vendor/bin/phpunit
+          ./vendor/bin/phpunit tests/UserTest.php
