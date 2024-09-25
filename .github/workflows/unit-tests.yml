@@ -1,49 +1,46 @@
-name: CI for hapifyMe
-
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-
 jobs:
-  build:
+  phpunit-tests:
     runs-on: ubuntu-latest
-
     services:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: root_password
-          MYSQL_DATABASE: test_db
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+          MYSQL_ROOT_PASSWORD: qazXSW@13
+          MYSQL_DATABASE: test_social
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
         ports:
           - 3306:3306
-        volumes:
-          - /home/runner/mysql-data:/var/lib/mysql
-
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USER: root
+      DB_PASS: qazXSW@13
+      DB_NAME: test_social
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v2
 
-    - name: Set up PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: '8.2'
-        extensions: mysqli
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
 
-    - name: Install dependencies
-      run: composer install
+      - name: Install dependencies
+        run: composer install
 
-    - name: Wait for MySQL to be ready
-      run: sleep 30
+      - name: Wait for MySQL to be ready
+        run: |
+          until mysqladmin ping -h127.0.0.1 -uroot -pqazXSW@13 --silent; do
+            echo "Waiting for MySQL...";
+            sleep 5;
+          done
 
-    - name: Import database schema
-      run: |
-        mysql -h 127.0.0.1 -P 3306 -uroot -proot_password test_db < database/db_schema.sql
+      - name: Import database schema
+        run: |
+          mysql -h 127.0.0.1 -uroot -pqazXSW@13 test_social < database/db_schema.sql
 
-    - name: Make PHPUnit executable
-      run: chmod +x ./vendor/bin/phpunit
-
-    - name: Run tests
-      run: ./vendor/bin/phpunit tests/UserTest.php
+      - name: Run PHPUnit tests
+        run: ./vendor/bin/phpunit tests/UserTest.php
