@@ -39,7 +39,7 @@ jobs:
 
       - name: Import database schema
         run: |
-          mysql -h 127.0.0.1 -uroot -p${{ secrets.DB_PASS }} ${{ secrets.DB_NAME }} < database/schema.sql
+          mysql -h 127.0.0.1 -uroot -p${{ secrets.DB_PASS }} ${{ secrets.DB_NAME }} < database/db_schema.sql
 
       - name: Run PHPUnit tests
         run: |
