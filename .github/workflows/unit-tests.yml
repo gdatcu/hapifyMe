@@ -33,7 +33,7 @@ jobs:
 
       - name: Wait for MySQL to be ready
         run: |
-          until mysqladmin ping -h127.0.0.1 -uroot -p${{ secrets.DB_PASS }} --silent; do
+          until mysqladmin ping -h${{ secrets.DB_HOST }} -uroot -p${{ secrets.DB_PASS }} --silent; do
             echo "Waiting for MySQL...";
             sleep 5;
           done
@@ -43,6 +43,11 @@ jobs:
           mysql -h ${{ secrets.DB_HOST }} -uroot -p${{ secrets.DB_PASS }} ${{ secrets.DB_NAME }} < database/db_schema.sql
 
       - name: Run PHPUnit tests
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+          DB_NAME: ${{ secrets.DB_NAME }}
         run: |
           chmod +x ./vendor/bin/phpunit
           ./vendor/bin/phpunit tests/UserTest.php
