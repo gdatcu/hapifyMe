@@ -1,4 +1,5 @@
 <?php
+
 use PHPUnit\Framework\TestCase;
 
 class UserTest extends TestCase {
@@ -7,10 +8,21 @@ class UserTest extends TestCase {
 
     protected function setUp(): void {
         // Use environment variables to configure the database connection
-        $dbHost = getenv('DB_HOST') ?: '127.0.0.1';
-        $dbUser = getenv('DB_USER') ?: 'root';
-        $dbPass = getenv('DB_PASS') ?: 'qazXSW@13';
-        $dbName = getenv('DB_NAME') ?: 'test_social';
+        $dbHost = getenv('DB_HOST');
+        $dbUser = getenv('DB_USER');
+        $dbPass = getenv('DB_PASS');
+        $dbName = getenv('DB_NAME');
+
+        // Debugging output (optional)
+        echo "DB_HOST: " . var_export($dbHost, true) . "\n";
+        echo "DB_USER: " . var_export($dbUser, true) . "\n";
+        echo "DB_PASS: " . var_export($dbPass, true) . "\n";
+        echo "DB_NAME: " . var_export($dbName, true) . "\n";
+
+        // Check if any required variable is empty
+        if (empty($dbUser) || empty($dbPass) || empty($dbName)) {
+            throw new Exception("Database credentials are not set properly in the environment variables.");
+        }
 
         // Connect to the test database
         $this->con = new mysqli($dbHost, $dbUser, $dbPass, $dbName);
@@ -20,8 +32,9 @@ class UserTest extends TestCase {
             $this->fail("Connection failed: " . $this->con->connect_error);
         }
 
-        // Insert a test user
-        $this->con->query("INSERT INTO users (first_name, last_name, username, email, password, signup_date, profile_pic, num_posts, num_likes, user_closed, friend_array) VALUES ('Test', 'User', 'test_username', 'test@abc.com', 'qazXSW13', CURDATE(), 'assets/images/profile_pics/defaults/head_emerald', 5, 5, 'no', 'friend1,friend2')");
+        // Insert a test user with hashed password
+        $hashedPassword = password_hash('qazXSW13', PASSWORD_DEFAULT);
+        $this->con->query("INSERT INTO users (first_name, last_name, username, email, password, signup_date, profile_pic, num_posts, num_likes, user_closed, friend_array) VALUES ('Test', 'User', 'test_username', 'test@abc.com', '$hashedPassword', CURDATE(), 'assets/images/profile_pics/defaults/head_emerald', 5, 5, 'no', 'friend1,friend2')");
 
         // Create the User instance with the real connection
         $this->user = new User($this->con, 'test_username');
@@ -66,6 +79,4 @@ class UserTest extends TestCase {
     public function testGetNumberOfFriendRequest() {
         $this->assertEquals(0, $this->user->getNumberOfFriendRequest(), "User should have 0 friend requests.");
     }
-
-    // More tests can be added to check friend-related functionalities
 }
