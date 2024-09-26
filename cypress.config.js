@@ -18,6 +18,9 @@ module.exports = defineConfig({
         queryDatabase({ query, values }) {
           const connection = mysql.createConnection({
             host: 'localhost',
+            // host: 'glc43.hostico.ro'
+            // host: '188.241.222.114'
+            // host: 'glc43.hostico.ro',
             user: 'ggehgokt_adm',
             password: 'qazXSW@1393',
             database: 'ggehgokt_testsocial'
