@@ -1,6 +1,6 @@
 <?php
 
-include 'config.php';
+include '../config.php';
 header("Content-Type: application/json");
 
 // Function to sanitize input data
