@@ -1,6 +1,6 @@
 <?php
 session_start();
-include_once '../config/config.php'; // Database connection
+include_once '../config.php'; // Database connection
 
 header('Content-Type: application/json');
 
