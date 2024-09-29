@@ -1,47 +1,71 @@
 <?php
-session_start();
-include_once '../config.php'; // Database connection
+// api/user/update_profile.php
 
-header('Content-Type: application/json');
+// Include your database connection
+require_once('../config.php');
 
-if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
-    if (!isset($_SESSION['user_id'])) {
-        echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
-        http_response_code(401);
-        exit();
-    }
-
-    // Get the user ID from the session
-    $userId = $_SESSION['user_id'];
-
-    // Parse the incoming JSON request
-    $inputData = json_decode(file_get_contents('php://input'), true);
-
-    // Validate required fields
-    if (!isset($inputData['first_name']) || !isset($inputData['last_name']) || !isset($inputData['email']) || !isset($inputData['username'])) {
-        echo json_encode(['status' => 'error', 'message' => 'All fields are required']);
-        http_response_code(400);
-        exit();
-    }
-
-    // Prepare SQL statement to update user data
-    $stmt = $pdo->prepare("UPDATE users SET first_name = ?, last_name = ?, email = ?, username = ? WHERE id = ?");
-    $updated = $stmt->execute([
-        $inputData['first_name'], 
-        $inputData['last_name'], 
-        $inputData['email'], 
-        $inputData['username'], 
-        $userId
+// Check if the Authorization header is present
+if (!isset($_SERVER['PHP_AUTH_USER']) || !isset($_SERVER['PHP_AUTH_PW'])) {
+    header('HTTP/1.1 401 Unauthorized');
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Unauthorized - Missing credentials'
     ]);
+    exit;
+}
 
-    if ($updated) {
-        echo json_encode(['status' => 'success', 'message' => 'Profile updated successfully']);
+// Retrieve the username and password from the Authorization header
+$username = $_SERVER['PHP_AUTH_USER'];
+$password = $_SERVER['PHP_AUTH_PW'];
+
+// Validate the username and password against the database
+$stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
+$stmt->execute([$username]);
+$user = $stmt->fetch();
+
+if (!$user || !password_verify($password, $user['password'])) {
+    // Invalid credentials
+    header('HTTP/1.1 401 Unauthorized');
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Invalid username or password'
+    ]);
+    exit;
+}
+
+// If the user is authenticated, proceed to update the profile
+if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
+    parse_str(file_get_contents("php://input"), $data); // Parse the incoming data
+
+    // Validate input data
+    if (empty($data['first_name']) || empty($data['last_name']) || empty($data['email'])) {
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'First name, last name, and email are required.'
+        ]);
+        exit;
+    }
+
+    // Prepare the SQL update statement
+    $stmt = $pdo->prepare("UPDATE users SET first_name = ?, last_name = ?, email = ?, profile_pic = ? WHERE id = ?");
+    $profilePic = isset($data['profile_pic']) ? $data['profile_pic'] : $user['profile_pic']; // Retain the old profile picture if not updated
+    $stmt->execute([$data['first_name'], $data['last_name'], $data['email'], $profilePic, $user['id']]);
+
+    // Check if the update was successful
+    if ($stmt->rowCount() > 0) {
+        echo json_encode([
+            'status' => 'success',
+            'message' => 'Profile updated successfully.'
+        ]);
     } else {
-        echo json_encode(['status' => 'error', 'message' => 'Failed to update profile']);
-        http_response_code(500);
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'No changes made to the profile.'
+        ]);
     }
 } else {
-    echo json_encode(['status' => 'error', 'message' => 'Invalid request method']);
-    http_response_code(405);
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Invalid request method. Use PUT to update the profile.'
+    ]);
 }
-?>
