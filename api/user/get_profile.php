@@ -1,31 +1,62 @@
 <?php
-session_start();
-include_once '../config.php'; // Database connection
+// api/user/get_profile.php
 
-header('Content-Type: application/json');
+// Include your database connection
+require_once('../config.php');
 
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    if (!isset($_SESSION['user_id'])) {
-        echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
-        http_response_code(401);
-        exit();
-    }
+// Check if the Authorization header is present
+if (!isset($_SERVER['PHP_AUTH_USER']) || !isset($_SERVER['PHP_AUTH_PW'])) {
+    header('HTTP/1.1 401 Unauthorized');
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Unauthorized - Missing credentials'
+    ]);
+    exit;
+}
 
-    $userId = $_SESSION['user_id']; // Assuming the user ID is stored in session
+// Retrieve the username and password from the Authorization header
+$username = $_SERVER['PHP_AUTH_USER'];
+$password = $_SERVER['PHP_AUTH_PW'];
 
-    // Prepare the SQL statement to fetch user data
-    $stmt = $pdo->prepare("SELECT id, first_name, last_name, username, email, profile_pic FROM users WHERE id = ?");
+// Validate the username and password against the database
+$stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
+$stmt->execute([$username]);
+$user = $stmt->fetch();
+
+if (!$user || !password_verify($password, $user['password'])) {
+    // Invalid credentials
+    header('HTTP/1.1 401 Unauthorized');
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Invalid username or password'
+    ]);
+    exit;
+}
+
+// If the user is authenticated, proceed to get the requested profile
+if (isset($_GET['user_id'])) {
+    $userId = $_GET['user_id'];
+
+    // Fetch the user's profile from the database
+    $stmt = $pdo->prepare("SELECT id, first_name, last_name, username, email, signup_date, profile_pic FROM users WHERE id = ?");
     $stmt->execute([$userId]);
-    $user = $stmt->fetch();
+    $profile = $stmt->fetch();
 
-    if ($user) {
-        echo json_encode(['status' => 'success', 'user' => $user]);
+    if ($profile) {
+        echo json_encode([
+            'status' => 'success',
+            'message' => 'Profile retrieved successfully.',
+            'user' => $profile
+        ]);
     } else {
-        echo json_encode(['status' => 'error', 'message' => 'User not found']);
-        http_response_code(404);
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'User not found.'
+        ]);
     }
 } else {
-    echo json_encode(['status' => 'error', 'message' => 'Invalid request method']);
-    http_response_code(405);
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'User ID is required.'
+    ]);
 }
-?>
