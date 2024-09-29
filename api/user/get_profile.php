@@ -37,8 +37,8 @@ if (!$user || !password_verify($password, $user['password'])) {
 if (isset($_GET['user_id'])) {
     $userId = $_GET['user_id'];
 
-    // Fetch the user's profile from the database
-    $stmt = $pdo->prepare("SELECT id, first_name, last_name, username, email, signup_date, profile_pic FROM users WHERE id = ?");
+    // Fetch the user's profile from the database, including all necessary fields
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
     $stmt->execute([$userId]);
     $profile = $stmt->fetch();
 
