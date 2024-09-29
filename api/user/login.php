@@ -1,6 +1,6 @@
 <?php
 // Include the config file
-require 'config.php';
+require '../config.php';
 
 // Set the header to return JSON
 header('Content-Type: application/json');
