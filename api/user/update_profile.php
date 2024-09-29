@@ -2,7 +2,7 @@
 // api/user/update_profile.php
 
 // Include your database connection
-require_once('../config.php');
+require_once('../config/config.php');
 
 // Check if the Authorization header is present
 if (!isset($_SERVER['PHP_AUTH_USER']) || !isset($_SERVER['PHP_AUTH_PW'])) {
@@ -35,7 +35,8 @@ if (!$user || !password_verify($password, $user['password'])) {
 
 // If the user is authenticated, proceed to update the profile
 if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
-    parse_str(file_get_contents("php://input"), $data); // Parse the incoming data
+    // Parse incoming JSON data
+    $data = json_decode(file_get_contents("php://input"), true);
 
     // Validate input data
     if (empty($data['first_name']) || empty($data['last_name']) || empty($data['email'])) {
