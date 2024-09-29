@@ -2,7 +2,7 @@
 // api/user/update_profile.php
 
 // Include your database connection
-require_once('../config/config.php');
+require_once('../config.php');
 
 // Check if the Authorization header is present
 if (!isset($_SERVER['PHP_AUTH_USER']) || !isset($_SERVER['PHP_AUTH_PW'])) {
