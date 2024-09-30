@@ -1,6 +1,6 @@
 <?php
 // Include your database connection and any necessary configuration
-require_once('../config/config.php');
+require_once('../config.php');
 
 // Check if the API key is present in the Authorization header
 $headers = getallheaders();
