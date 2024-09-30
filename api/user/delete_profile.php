@@ -1,60 +1,42 @@
 <?php
-// api/user/delete_profile.php
+// api/user/delete_user.php
 
-// Include your database connection
 require_once('../config.php');
 
-// Check if the Authorization header is present
-if (!isset($_SERVER['PHP_AUTH_USER']) || !isset($_SERVER['PHP_AUTH_PW'])) {
+// Check for API key in headers
+$apiKey = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+
+if (!$apiKey) {
     header('HTTP/1.1 401 Unauthorized');
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Unauthorized - Missing credentials'
-    ]);
+    echo json_encode(['status' => 'error', 'message' => 'API key is required.']);
     exit;
 }
 
-// Retrieve the username and password from the Authorization header
-$username = $_SERVER['PHP_AUTH_USER'];
-$password = $_SERVER['PHP_AUTH_PW'];
+// Validate the API key
+$stmt = $pdo->prepare("SELECT * FROM api_keys WHERE api_key = ? AND is_active = 1");
+$stmt->execute([$apiKey]);
+$client = $stmt->fetch();
 
-// Validate the username and password against the database
-$stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
-$stmt->execute([$username]);
-$user = $stmt->fetch();
-
-if (!$user || !password_verify($password, $user['password'])) {
-    // Invalid credentials
+if (!$client) {
     header('HTTP/1.1 401 Unauthorized');
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Invalid username or password'
-    ]);
+    echo json_encode(['status' => 'error', 'message' => 'Invalid or inactive API key.']);
     exit;
 }
 
-// Proceed to delete the profile if the user is authenticated
-if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
-    // Prepare the SQL delete statement
-    $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
-    $stmt->execute([$user['id']]);
+// Check if user_id is provided
+if (!isset($_GET['user_id'])) {
+    echo json_encode(['status' => 'error', 'message' => 'User ID is required.']);
+    exit;
+}
 
-    // Check if the deletion was successful
-    if ($stmt->rowCount() > 0) {
-        echo json_encode([
-            'status' => 'success',
-            'message' => 'User profile deleted successfully.'
-        ]);
-    } else {
-        echo json_encode([
-            'status' => 'error',
-            'message' => 'Error deleting the profile or profile not found.'
-        ]);
-    }
+$userId = $_GET['user_id'];
+
+// Delete the user
+$stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
+$stmt->execute([$userId]);
+
+if ($stmt->rowCount() > 0) {
+    echo json_encode(['status' => 'success', 'message' => 'User deleted successfully.']);
 } else {
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Invalid request method. Use DELETE to remove the profile.'
-    ]);
+    echo json_encode(['status' => 'error', 'message' => 'User not found or could not be deleted.']);
 }
-?>
