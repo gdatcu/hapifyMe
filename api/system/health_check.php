@@ -44,15 +44,8 @@ $healthStatus = [
     'database' => 'up',
     'cache' => 'up',
     'disk_space' => 'healthy',
+    'uptime' => 'not available', // Set a default value since we're not using shell_exec
 ];
-
-// Get system uptime and handle potential issues
-$uptime = shell_exec("uptime");
-if ($uptime === null) {
-    $healthStatus['uptime'] = 'unavailable';
-} else {
-    $healthStatus['uptime'] = $uptime;
-}
 
 // Return the health check status
 echo json_encode([
