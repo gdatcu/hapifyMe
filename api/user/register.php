@@ -1,5 +1,5 @@
 <?php
-require_once('../config/config.php');
+require_once('../config.php');
 
 // Check if required fields are provided
 if (!isset($_POST['username']) || !isset($_POST['password']) || !isset($_POST['email'])) {
