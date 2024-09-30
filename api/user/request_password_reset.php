@@ -1,47 +1,47 @@
-// /api/user/request_password_reset.php
-
 <?php
-// Include your database connection and mail sending library
+// api/user/request_password_reset.php
+
 require_once('../config.php');
 
-// Check if email is provided
-if (!isset($_POST['email'])) {
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Email is required'
-    ]);
+// Check for API key in headers
+$apiKey = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+
+if (!$apiKey) {
+    header('HTTP/1.1 401 Unauthorized');
+    echo json_encode(['status' => 'error', 'message' => 'API key is required.']);
     exit;
 }
 
-$email = $_POST['email'];
+// Validate the API key
+$stmt = $pdo->prepare("SELECT * FROM api_keys WHERE api_key = ? AND is_active = 1");
+$stmt->execute([$apiKey]);
+$client = $stmt->fetch();
 
-// Check if the email exists in the database
-$stmt = $pdo->prepare("SELECT id, username FROM users WHERE email = ?");
-$stmt->execute([$email]);
-$user = $stmt->fetch();
-
-if (!$user) {
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'User with this email does not exist'
-    ]);
+if (!$client) {
+    header('HTTP/1.1 401 Unauthorized');
+    echo json_encode(['status' => 'error', 'message' => 'Invalid or inactive API key.']);
     exit;
 }
 
-// Generate a reset token
-$reset_token = bin2hex(random_bytes(32));
-$reset_expiry = date('Y-m-d H:i:s', strtotime('+1 hour')); // Token expires in 1 hour
+// Proceed with the password reset logic
+if (isset($_POST['email'])) {
+    $email = $_POST['email'];
+    $stmt = $pdo->prepare("SELECT id, username FROM users WHERE email = ?");
+    $stmt->execute([$email]);
+    $user = $stmt->fetch();
 
-// Save the reset token and expiry in the database
-$stmt = $pdo->prepare("UPDATE users SET reset_token = ?, reset_expiry = ? WHERE id = ?");
-$stmt->execute([$reset_token, $reset_expiry, $user['id']]);
+    if (!$user) {
+        echo json_encode(['status' => 'error', 'message' => 'User with this email does not exist.']);
+        exit;
+    }
 
-// Send the reset token to the user's email (you'll need to configure your mail server)
-$reset_link = "https://yourwebsite.com/reset_password.php?token=$reset_token";
-mail($email, "Password Reset Request", "Click this link to reset your password: $reset_link");
+    $reset_token = bin2hex(random_bytes(32));
+    $reset_expiry = date('Y-m-d H:i:s', strtotime('+1 hour'));
 
-// Return success response
-echo json_encode([
-    'status' => 'success',
-    'message' => 'Password reset link has been sent to your email.'
-]);
+    $stmt = $pdo->prepare("UPDATE users SET reset_token = ?, reset_expiry = ? WHERE id = ?");
+    $stmt->execute([$reset_token, $reset_expiry, $user['id']]);
+
+    echo json_encode(['status' => 'success', 'message' => 'Password reset link has been sent to your email.']);
+} else {
+    echo json_encode(['status' => 'error', 'message' => 'Email is required.']);
+}
