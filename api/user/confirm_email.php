@@ -1,9 +1,14 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 require_once('../config.php');
 
-// Check if the token is provided
+header("Content-Type: application/json");
+
+// Check if token is provided
 if (!isset($_GET['token'])) {
-    header('HTTP/1.1 400 Bad Request');
+    http_response_code(400); // Bad Request
     echo json_encode([
         'status' => 'error',
         'message' => 'Confirmation token is required.'
@@ -13,24 +18,27 @@ if (!isset($_GET['token'])) {
 
 $token = $_GET['token'];
 
-// Verify the token
+// Check if the token exists in the database and get the associated user
 $stmt = $pdo->prepare("SELECT * FROM users WHERE confirmation_token = ? AND confirmed = 0");
 $stmt->execute([$token]);
 $user = $stmt->fetch();
 
 if (!$user) {
-    header('HTTP/1.1 400 Bad Request');
+    // If no user is found or already confirmed
+    http_response_code(400); // Bad Request
     echo json_encode([
         'status' => 'error',
-        'message' => 'Invalid or expired token.'
+        'message' => 'Invalid or expired confirmation token.'
     ]);
     exit;
 }
 
-// Confirm the user
-$stmt = $pdo->prepare("UPDATE users SET confirmed = 1, confirmation_token = NULL WHERE confirmation_token = ?");
+// Update the user to mark them as confirmed and activated
+$stmt = $pdo->prepare("UPDATE users SET confirmed = 1, is_activated = 1 WHERE confirmation_token = ?");
 $stmt->execute([$token]);
 
+// Return success response
+http_response_code(200); // OK
 echo json_encode([
     'status' => 'success',
     'message' => 'Email confirmed successfully. You can now log in.'
