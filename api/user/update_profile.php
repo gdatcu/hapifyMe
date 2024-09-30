@@ -25,16 +25,25 @@ if (!$client) {
 
 // Proceed with the update profile logic
 if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
-    parse_str(file_get_contents("php://input"), $data); // Parse the incoming data
+    // Read and decode the incoming JSON data
+    $data = json_decode(file_get_contents("php://input"), true);
 
+    // Ensure we have the user ID, which should ideally be part of the payload
+    if (!isset($data['user_id'])) {
+        echo json_encode(['status' => 'error', 'message' => 'User ID is required.']);
+        exit;
+    }
+
+    // Validate required fields
     if (empty($data['first_name']) || empty($data['last_name']) || empty($data['email'])) {
         echo json_encode(['status' => 'error', 'message' => 'First name, last name, and email are required.']);
         exit;
     }
 
+    // Update the user profile in the database
     $stmt = $pdo->prepare("UPDATE users SET first_name = ?, last_name = ?, email = ?, profile_pic = ? WHERE id = ?");
-    $profilePic = isset($data['profile_pic']) ? $data['profile_pic'] : $user['profile_pic'];
-    $stmt->execute([$data['first_name'], $data['last_name'], $data['email'], $profilePic, $user['id']]);
+    $profilePic = isset($data['profile_pic']) ? $data['profile_pic'] : null; // Allow null if no profile pic is provided
+    $stmt->execute([$data['first_name'], $data['last_name'], $data['email'], $profilePic, $data['user_id']]);
 
     if ($stmt->rowCount() > 0) {
         echo json_encode(['status' => 'success', 'message' => 'Profile updated successfully.']);
