@@ -1,4 +1,4 @@
-<? php
+<?php
 // api/user/get_profile.php
 
 require_once('../config.php');
