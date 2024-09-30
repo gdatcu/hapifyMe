@@ -1,7 +1,7 @@
 <?php
 // api/user/update_profile.php
 
-require_once('../config/config.php');
+require_once('../config.php');
 
 // Check for API key in headers
 $apiKey = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
