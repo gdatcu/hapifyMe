@@ -20,7 +20,7 @@ $password = password_hash($_POST['password'], PASSWORD_BCRYPT);
 $email = $_POST['email'];
 $firstName = $_POST['first_name'];
 $lastName = $_POST['last_name'];
-$profilePic = isset($_POST['profile_pic']) ? $_POST['profile_pic'] : null; // Optional field
+$profilePic = isset($_POST['profile_pic']) ? $_POST['profile_pic'] : 'default_profile_pic.png'; // Default value
 
 // Check if username or email already exists
 $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ? OR email = ?");
