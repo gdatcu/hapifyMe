@@ -119,7 +119,7 @@ if(isset($_POST['register_button'])) {
             else if($rand == 2)
                 $profile_pic = "assets/images/profile_pics/defaults/head_emerald.png";
 
-                $query = mysqli_query($con, "INSERT INTO users VALUES (default,'$fname', '$lname', '$username', '$em', '$password', '$date', '$profile_pic', '0', '0', 'no', ',') ");
+                $query = mysqli_query($con, "INSERT INTO users VALUES (default,'$fname', '$lname', '$username', '$em', '$password', '$date', '$profile_pic', '0', '0', 'no', ',', '0', '0', 'null') ");
 
                 array_push($error_array, "<span style='color: #14C800'>You're all set! Go ahead and login!</span><br>");
 
