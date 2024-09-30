@@ -1,40 +1,49 @@
-// /api/user/reset_password.php
-
 <?php
-// Include your database connection
-require_once('../config/config.php');
+// api/user/reset_password.php
 
-// Check if the reset token and new password are provided
+require_once('../config.php');
+
+// Check for API key in headers
+$apiKey = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+
+if (!$apiKey) {
+    header('HTTP/1.1 401 Unauthorized');
+    echo json_encode(['status' => 'error', 'message' => 'API key is required.']);
+    exit;
+}
+
+// Validate the API key
+$stmt = $pdo->prepare("SELECT * FROM api_keys WHERE api_key = ? AND is_active = 1");
+$stmt->execute([$apiKey]);
+$client = $stmt->fetch();
+
+if (!$client) {
+    header('HTTP/1.1 401 Unauthorized');
+    echo json_encode(['status' => 'error', 'message' => 'Invalid or inactive API key.']);
+    exit;
+}
+
+// Validate input
 if (!isset($_POST['token']) || !isset($_POST['new_password'])) {
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Token and new password are required'
-    ]);
+    echo json_encode(['status' => 'error', 'message' => 'Token and new password are required.']);
     exit;
 }
 
 $token = $_POST['token'];
-$new_password = password_hash($_POST['new_password'], PASSWORD_BCRYPT);
+$newPassword = password_hash($_POST['new_password'], PASSWORD_DEFAULT);
 
-// Find the user by the reset token
-$stmt = $pdo->prepare("SELECT id, reset_expiry FROM users WHERE reset_token = ?");
+// Check if token is valid and not expired
+$stmt = $pdo->prepare("SELECT id FROM users WHERE reset_token = ? AND reset_expiry > NOW()");
 $stmt->execute([$token]);
 $user = $stmt->fetch();
 
-if (!$user || strtotime($user['reset_expiry']) < time()) {
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Invalid or expired reset token'
-    ]);
+if (!$user) {
+    echo json_encode(['status' => 'error', 'message' => 'Invalid or expired reset token.']);
     exit;
 }
 
-// Update the user's password and clear the reset token
+// Update the password
 $stmt = $pdo->prepare("UPDATE users SET password = ?, reset_token = NULL, reset_expiry = NULL WHERE id = ?");
-$stmt->execute([$new_password, $user['id']]);
+$stmt->execute([$newPassword, $user['id']]);
 
-// Return success response
-echo json_encode([
-    'status' => 'success',
-    'message' => 'Password has been successfully reset'
-]);
+echo json_encode(['status' => 'success', 'message' => 'Password updated successfully.']);
