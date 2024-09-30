@@ -13,11 +13,13 @@ if (!isset($headers['Authorization'])) {
     exit;
 }
 
-// Validate the API key (you might want to store valid keys in a database or config file)
+// Validate the API key from the database
 $apiKey = $headers['Authorization'];
-$validApiKey = 'your_predefined_api_key';  // Replace with your logic to validate API keys
+$stmt = $pdo->prepare("SELECT * FROM api_keys WHERE api_key = ? AND is_active = 1");
+$stmt->execute([$apiKey]);
+$client = $stmt->fetch();
 
-if ($apiKey !== $validApiKey) {
+if (!$client) {
     header('HTTP/1.1 401 Unauthorized');
     echo json_encode([
         'status' => 'error',
@@ -28,8 +30,11 @@ if ($apiKey !== $validApiKey) {
 
 // If the API key is valid, proceed with login logic
 
+// Read the JSON input
+$data = json_decode(file_get_contents('php://input'), true);
+
 // Check if required fields are provided
-if (!isset($_POST['username']) || !isset($_POST['password'])) {
+if (!isset($data['username']) || !isset($data['password'])) {
     header('HTTP/1.1 400 Bad Request');
     echo json_encode([
         'status' => 'error',
@@ -38,8 +43,8 @@ if (!isset($_POST['username']) || !isset($_POST['password'])) {
     exit;
 }
 
-$username = $_POST['username'];
-$password = $_POST['password'];
+$username = $data['username'];
+$password = $data['password'];
 
 // Validate the username and password against the database
 $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
