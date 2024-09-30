@@ -12,24 +12,19 @@ if (!$apiKey) {
     exit;
 }
 
-// Validate the API key
-$stmt = $pdo->prepare("SELECT * FROM api_keys WHERE api_key = ? AND is_active = 1");
+// Validate the API key and get the associated user_id
+$stmt = $pdo->prepare("SELECT user_id FROM api_keys WHERE api_key = ? AND is_active = 1");
 $stmt->execute([$apiKey]);
-$client = $stmt->fetch();
+$user = $stmt->fetch();
 
-if (!$client) {
+if (!$user) {
     header('HTTP/1.1 401 Unauthorized');
     echo json_encode(['status' => 'error', 'message' => 'Invalid or inactive API key.']);
     exit;
 }
 
-// Check if user_id is provided in the URL
-if (!isset($_GET['user_id'])) {
-    echo json_encode(['status' => 'error', 'message' => 'User ID is required.']);
-    exit;
-}
-
-$userId = $_GET['user_id'];
+// Get the user_id from the query result
+$userId = $user['user_id'];
 
 // Delete the user
 $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
