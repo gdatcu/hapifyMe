@@ -1,44 +1,32 @@
-<?php
+<? php
 // api/user/get_profile.php
 
-// Include your database connection
 require_once('../config.php');
 
-// Check if the Authorization header is present
-if (!isset($_SERVER['PHP_AUTH_USER']) || !isset($_SERVER['PHP_AUTH_PW'])) {
+// Check for API key in headers
+$apiKey = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+
+if (!$apiKey) {
     header('HTTP/1.1 401 Unauthorized');
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Unauthorized - Missing credentials'
-    ]);
+    echo json_encode(['status' => 'error', 'message' => 'API key is required.']);
     exit;
 }
 
-// Retrieve the username and password from the Authorization header
-$username = $_SERVER['PHP_AUTH_USER'];
-$password = $_SERVER['PHP_AUTH_PW'];
+// Validate the API key
+$stmt = $pdo->prepare("SELECT * FROM api_keys WHERE api_key = ? AND is_active = 1");
+$stmt->execute([$apiKey]);
+$client = $stmt->fetch();
 
-// Validate the username and password against the database
-$stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
-$stmt->execute([$username]);
-$user = $stmt->fetch();
-
-if (!$user || !password_verify($password, $user['password'])) {
-    // Invalid credentials
+if (!$client) {
     header('HTTP/1.1 401 Unauthorized');
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Invalid username or password'
-    ]);
+    echo json_encode(['status' => 'error', 'message' => 'Invalid or inactive API key.']);
     exit;
 }
 
-// If the user is authenticated, proceed to get the requested profile
+// Proceed to get the profile
 if (isset($_GET['user_id'])) {
     $userId = $_GET['user_id'];
-
-    // Fetch the user's profile from the database, including all necessary fields
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
+    $stmt = $pdo->prepare("SELECT id, first_name, last_name, username, email, signup_date, profile_pic FROM users WHERE id = ?");
     $stmt->execute([$userId]);
     $profile = $stmt->fetch();
 
