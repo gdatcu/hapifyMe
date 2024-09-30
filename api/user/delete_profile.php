@@ -1,5 +1,5 @@
 <?php
-// api/user/delete_user.php
+// api/user/delete_profile.php
 
 require_once('../config.php');
 
@@ -23,7 +23,7 @@ if (!$client) {
     exit;
 }
 
-// Check if user_id is provided
+// Check if user_id is provided in the URL
 if (!isset($_GET['user_id'])) {
     echo json_encode(['status' => 'error', 'message' => 'User ID is required.']);
     exit;
