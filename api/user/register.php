@@ -2,18 +2,22 @@
 require_once('../config.php');
 
 // Check if required fields are provided
-if (!isset($_POST['username']) || !isset($_POST['password']) || !isset($_POST['email'])) {
+if (!isset($_POST['username']) || !isset($_POST['password']) || !isset($_POST['email']) || !isset($_POST['first_name']) || !isset($_POST['last_name'])) {
     header('HTTP/1.1 400 Bad Request');
     echo json_encode([
         'status' => 'error',
-        'message' => 'Username, password, and email are required.'
+        'message' => 'Username, password, email, first name, and last name are required.'
     ]);
     exit;
 }
 
+// Collect input data
 $username = $_POST['username'];
 $password = password_hash($_POST['password'], PASSWORD_BCRYPT);
 $email = $_POST['email'];
+$firstName = $_POST['first_name'];
+$lastName = $_POST['last_name'];
+$profilePic = isset($_POST['profile_pic']) ? $_POST['profile_pic'] : null; // Optional field
 
 // Check if username or email already exists
 $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ? OR email = ?");
@@ -27,8 +31,8 @@ if ($stmt->fetch()) {
 }
 
 // Register the user in the database
-$stmt = $pdo->prepare("INSERT INTO users (username, password, email, signup_date) VALUES (?, ?, ?, NOW())");
-$stmt->execute([$username, $password, $email]);
+$stmt = $pdo->prepare("INSERT INTO users (username, password, email, first_name, last_name, profile_pic, signup_date) VALUES (?, ?, ?, ?, ?, ?, NOW())");
+$stmt->execute([$username, $password, $email, $firstName, $lastName, $profilePic]);
 
 // Get the newly created user's ID
 $userId = $pdo->lastInsertId();
