@@ -116,7 +116,7 @@ if (isset($_POST['register_button'])) {
             //                <a href='$confirmation_link'>Account confirmation link</a><br><br>
             //                Alternatively, you can visit this page <a href=' $confirmation_page'>Account confirmation page</a> and confirm the email address by using this confirmation token: $confirmationToken";
 
-    $mail->Body = "
+   $mail->Body = "
 <html>
 <head>
     <style>
@@ -165,10 +165,6 @@ if (isset($_POST['register_button'])) {
         .content p {
             margin-bottom: 20px;
         }
-        
-        .button:hover {
-            background-color: #2c6c96;
-        }
         .content a {
             color: #3498db;
             text-decoration: none;
@@ -194,36 +190,37 @@ if (isset($_POST['register_button'])) {
             text-decoration: underline;
         }
         .button {
-    display: inline-block;
-    padding: 14px 24px; /* Default padding */
-    background-color: #3498db; /* Button background color */
-    color: #ffffff; /* Ensure text color is white */
-    text-decoration: none;
-    border-radius: 5px;
-    font-family: 'Bellota-BoldItalic', sans-serif;
-    font-size: 18px; /* Default font size */
-    text-align: center;
-    border: none;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    margin: 20px 0;
-    cursor: pointer; /* Pointer cursor on hover */
-}
-
-/* Responsive Styles for Smaller Screens */
-@media only screen and (max-width: 600px) {
-    .button {
-        font-size: 16px; /* Smaller font size for mobile */
-        padding: 12px 20px; /* Smaller padding for mobile */
-    }
-}
-       
+            display: inline-block;
+            padding: 14px 24px; /* Default padding */
+            background-color: #3498db; /* Button background color */
+            color: #ffffff; /* Ensure text color is white */
+            text-decoration: none;
+            border-radius: 5px;
+            font-family: 'Bellota-BoldItalic', sans-serif;
+            font-size: 18px; /* Default font size */
+            text-align: center;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            cursor: pointer; /* Pointer cursor on hover */
+        }
+        .button:hover {
+            background-color: #2c6c96; /* Darker blue on hover */
+        }
+        /* Responsive Styles for Smaller Screens */
+        @media only screen and (max-width: 600px) {
+            .button {
+                font-size: 16px; /* Smaller font size for mobile */
+                padding: 12px 20px; /* Smaller padding for mobile */
+            }
+        }
     </style>
 </head>
 <body>
     <div class='container'>
         <!-- Email Header with Logo -->
         <div class='header'>
-            <img src='https://hapifyme.com/assets/images/logo_3.png' alt='hapifyMe Logo'>
+            <img src='https://hapifyme.com/public_ftp/logo_3.png' alt='hapifyMe Logo'>
             <h1>Welcome to hapifyMe!</h1>
         </div>
 
@@ -253,6 +250,7 @@ if (isset($_POST['register_button'])) {
 </body>
 </html>
 ";
+
 
             $mail->send();
             array_push($error_array, "<span style='color: #14C800'>A confirmation email has been sent!</span><br>");
