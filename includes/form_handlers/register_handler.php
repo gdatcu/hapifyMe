@@ -27,47 +27,27 @@ $error_array = array(); // Holds error messages
 
 if (isset($_POST['register_button'])) {
     // Registration form values
-
-    // First Name
-    $fname = strip_tags($_POST['reg_fname']); // Remove HTML tags
-    $fname = str_replace(' ', '', $fname); // Remove spaces
-    $fname = ucfirst(strtolower($fname)); // Uppercase first letter
-    $_SESSION['reg_fname'] = $fname; // Stores first name into session variable
-
-    // Last Name
-    $lname = strip_tags($_POST['reg_lname']); // Remove HTML tags
-    $lname = str_replace(' ', '', $lname); // Remove spaces
-    $lname = ucfirst(strtolower($lname)); // Uppercase first letter
-    $_SESSION['reg_lname'] = $lname; // Stores last name into session variable
-
-    // Email
-    $em = strip_tags($_POST['reg_email']); // Remove HTML tags
-    $em = str_replace(' ', '', $em); // Remove spaces
-    $em = ucfirst(strtolower($em)); // Uppercase first letter
-    $_SESSION['reg_email'] = $em; // Stores email into session variable
-
-    // Email2
-    $em2 = strip_tags($_POST['reg_email2']); // Remove HTML tags
-    $em2 = str_replace(' ', '', $em2); // Remove spaces
-    $em2 = ucfirst(strtolower($em2)); // Uppercase first letter
-    $_SESSION['reg_email2'] = $em2; // Stores email2 into session variable
-
-    // Password
-    $password = strip_tags($_POST['reg_password']); // Remove HTML tags
-    $password2 = strip_tags($_POST['reg_password2']); // Remove HTML tags
+    $fname = ucfirst(strtolower(str_replace(' ', '', strip_tags($_POST['reg_fname'])))); // First name
+    $lname = ucfirst(strtolower(str_replace(' ', '', strip_tags($_POST['reg_lname'])))); // Last name
+    $em = strtolower(str_replace(' ', '', strip_tags($_POST['reg_email']))); // Email
+    $em2 = strtolower(str_replace(' ', '', strip_tags($_POST['reg_email2']))); // Email2
+    $password = strip_tags($_POST['reg_password']); // Password
+    $password2 = strip_tags($_POST['reg_password2']); // Password2
     $date = date("Y-m-d"); // Current date
 
-    if ($em == $em2) {
-        // Check if email is in valid format
-        if (filter_var($em, FILTER_VALIDATE_EMAIL)) {
-            $em = filter_var($em, FILTER_VALIDATE_EMAIL);
+    // Store form data in session
+    $_SESSION['reg_fname'] = $fname;
+    $_SESSION['reg_lname'] = $lname;
+    $_SESSION['reg_email'] = $em;
+    $_SESSION['reg_email2'] = $em2;
 
+    // Validate emails
+    if ($em == $em2) {
+        if (filter_var($em, FILTER_VALIDATE_EMAIL)) {
             // Check if email already exists
             $e_check = $pdo->prepare("SELECT email FROM users WHERE email = ?");
             $e_check->execute([$em]);
-            $num_rows = $e_check->rowCount();
-
-            if ($num_rows > 0) {
+            if ($e_check->rowCount() > 0) {
                 array_push($error_array, "Email already in use.<br>");
             }
         } else {
@@ -77,94 +57,78 @@ if (isset($_POST['register_button'])) {
         array_push($error_array, "Emails don't match.<br>");
     }
 
-    if (strlen($fname) > 25 || strlen($fname) < 2) {
-        array_push($error_array, "Your first name must be between 2 and 25 characters.<br>");
-    }
+    // Validate first and last name length
+    if (strlen($fname) > 25 || strlen($fname) < 2) array_push($error_array, "Your first name must be between 2 and 25 characters.<br>");
+    if (strlen($lname) > 25 || strlen($lname) < 2) array_push($error_array, "Your last name must be between 2 and 25 characters.<br>");
 
-    if (strlen($lname) > 25 || strlen($lname) < 2) {
-        array_push($error_array, "Your last name must be between 2 and 25 characters.<br>");
-    }
-
+    // Validate passwords
     if ($password != $password2) {
         array_push($error_array, "Your passwords do not match.<br>");
-    } else {
-        if (preg_match('/[^A-Za-z0-9]/', $password)) {
-            array_push($error_array, "Your password can only contain English characters or numbers.<br>");
-        }
-    }
-
-    if (strlen($password) > 30 || strlen($password) < 5 || strlen($password2) > 30 || strlen($password2) < 5) {
+    } elseif (preg_match('/[^A-Za-z0-9]/', $password)) {
+        array_push($error_array, "Your password can only contain English characters or numbers.<br>");
+    } elseif (strlen($password) > 30 || strlen($password) < 5) {
         array_push($error_array, "Your password must be between 5 and 30 characters.<br>");
     }
 
+    // No errors - proceed with registration
     if (empty($error_array)) {
-        $password = password_hash($password, PASSWORD_BCRYPT); // Encrypt the password
+        $password = password_hash($password, PASSWORD_BCRYPT); // Hash password
+        $username = strtolower($fname . "_" . $lname); // Generate username
 
-        // Generate username by concatenating first name and last name
-        $username = strtolower($fname . "_" . $lname);
+        // Check if username already exists, append a number if it does
         $check_username_query = $pdo->prepare("SELECT username FROM users WHERE username = ?");
-        $check_username_query->execute([$username]);
-
         $i = 0;
-        // If username exists, add number to username
-        while ($check_username_query->rowCount() != 0) {
-            $i++; // Add 1 to i
-            $username = $username . "_" . $i;
+        do {
             $check_username_query->execute([$username]);
-        }
+            if ($check_username_query->rowCount() != 0) {
+                $i++;
+                $username = strtolower($fname . "_" . $lname) . "_" . $i;
+            }
+        } while ($check_username_query->rowCount() != 0);
 
         // Profile picture assignment
-        $profile_pic = "assets/images/profile_pics/defaults/head_deep_blue.png"; // Default profile picture
+        $profile_pic = "assets/images/profile_pics/defaults/head_deep_blue.png";
 
-        // Generate a confirmation token
-        $confirmationToken = bin2hex(random_bytes(16));  // Token for email confirmation
+        // Generate confirmation token
+        $confirmationToken = bin2hex(random_bytes(16));
 
-        // Insert user into the database
+        // Insert user into database
         $stmt = $pdo->prepare("INSERT INTO users (first_name, last_name, username, email, password, signup_date, profile_pic, confirmed, confirmation_token) 
                                 VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)");
         $stmt->execute([$fname, $lname, $username, $em, $password, $date, $profile_pic, $confirmationToken]);
 
-        // Get the newly created user's ID
-        $userId = $pdo->lastInsertId();
-
-        // Generate a secure random API key (32 bytes = 64 characters in hex)
-        $apiKey = bin2hex(random_bytes(32));
-
-        // Store the API key in the database
-        $stmt = $pdo->prepare("INSERT INTO api_keys (api_key, user_id) VALUES (?, ?)");
-        $stmt->execute([$apiKey, $userId]);
-
-        // Prepare and send confirmation email
+        // Send confirmation email
         $mail = new PHPMailer(true);
         try {
-            // Server settings
+            // Email server settings
             $mail->isSMTP();
-            $mail->Host = 'mail.hapifyme.com'; // Your SMTP server
+            $mail->Host = 'mail.hapifyme.com';
             $mail->SMTPAuth = true;
-            $mail->Username = 'contact@hapifyme.com'; // Your SMTP username (full email)
-            $mail->Password = 'qazXSW@1393'; // Your SMTP password
-            $mail->SMTPSecure = 'tls'; // Enable TLS encryption
-            $mail->Port = 587; // TCP port to connect to (587 for TLS)
+            $mail->Username = 'contact@hapifyme.com';
+            $mail->Password = 'qazXSW@1393'; 
+            $mail->SMTPSecure = 'tls';
+            $mail->Port = 587;
 
-            // Recipients
+            // Email content
             $mail->setFrom('contact@hapifyme.com', 'hapifyMe');
-            $mail->addAddress($em, $fname . ' ' . $lname); // Add a recipient
+            $mail->addAddress($em, $fname . ' ' . $lname);
+            $mail->isHTML(true);
+            $mail->Subject = 'Confirm your account';
+            $confirmation_link = "https://test.hapifyme.com/confirm_account.php?token=$confirmationToken";
+            $mail->Body = "Thank you for registering, $fname!<br><br>
+                           Please confirm your account using the following link:<br>
+                           <a href='$confirmation_link'>$confirmation_link</a><br><br>
+                           Alternatively, you can use this confirmation token: $confirmationToken";
 
-            // Content
-            $mail->isHTML(true); // Set email format to HTML
-            $mail->Subject = 'Confirmation Email';
-            $mail->Body = 'Thank you for registering, ' . $fname . '! Please confirm your account using the following token: ' . $confirmationToken;
-
-            // Send email
             $mail->send();
-            array_push($error_array, "<span style='color: #14C800'>Confirmation email sent!</span><br>");
+            array_push($error_array, "<span style='color: #14C800'>A confirmation email has been sent!</span><br>");
         } catch (Exception $e) {
             array_push($error_array, "Message could not be sent. Mailer Error: {$mail->ErrorInfo}<br>");
-            echo "Mailer Error: " . $mail->ErrorInfo; // Print the error message for debugging
         }
 
         // Success message
         array_push($error_array, "<span style='color: #14C800'>You're all set! Go ahead and login!</span><br>");
+        array_push($error_array, "<span style='color: #14C800'>Please check your email to activate your account.</span><br>");
     }
 }
 ?>
