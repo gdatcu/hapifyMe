@@ -63,7 +63,8 @@ if (isset($_POST['email'])) {
         'status' => 'success',
         'message' => 'Password reset token generated successfully.',
         'reset_token' => $resetToken,
-        'reset_token_expiry' => $resetExpiry
+        'reset_token_expiry' => $resetExpiry,
+        'user_affected' => $user['username']
     ]);
 } else {
     http_response_code(400);
