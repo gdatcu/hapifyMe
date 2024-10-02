@@ -13,7 +13,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
 // Include your database config
-require_once('../../config/config.php'); // Ensure this path is correct
+require '../../config/config.php';
 
 // Debugging line to check if $pdo is set
 if (!isset($pdo)) {
