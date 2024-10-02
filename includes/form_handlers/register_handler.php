@@ -171,7 +171,7 @@ if (isset($_POST['register_button'])) {
     <div class='container'>
         <!-- Email Header with Logo -->
         <div class='header'>
-            <img src='https://hapifyme.com/public_ftp/logo_3.png' alt='hapifyMe Logo'>
+            <img src='https://hapifyme.com/assets/images/logo_3.png' alt='hapifyMe Logo'>
         </div>
 
         <!-- Action Button -->
