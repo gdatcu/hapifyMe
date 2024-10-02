@@ -188,7 +188,7 @@ $mail->Body = "
     <div class='container'>
         <!-- Email Header with Logo -->
         <div class='header'>
-            <img src='https://hapifyme.com/assets/images/logo_3.png' alt='hapifyMe Logo'>
+            <img src='https://test.hapifyme.com/media/logo_3.png' alt='hapifyMe Logo'>
         </div>
 
         <!-- Email Content -->
@@ -210,7 +210,7 @@ $mail->Body = "
 
         <!-- Footer -->
         <div class='footer'>
-            <p>Need assistance? <a href='mailto:support@hapifyme.com'>Contact Support</a></p>
+            <p>Need assistance? <a href='mailto:contact@hapifyme.com'>Contact Support</a></p>
             <p>&copy; " . date('Y') . " hapifyMe. All rights reserved.</p>
         </div>
     </div>
