@@ -10,11 +10,6 @@ use PHPMailer\PHPMailer\Exception;
 // Include your database config
 require $_SERVER['DOCUMENT_ROOT'] . '/config/config.php'; // Absolute path
 
-// Debugging line to check if the $mysqli connection is set
-if (!$mysqli) {
-    die("MySQLi connection is not set. Please check the config.php file.");
-}
-
 // Declaring variables to prevent errors
 $fname = ""; // First name
 $lname = ""; // Last name
@@ -45,14 +40,14 @@ if (isset($_POST['register_button'])) {
     if ($em == $em2) {
         if (filter_var($em, FILTER_VALIDATE_EMAIL)) {
             // Check if email already exists
-            $e_check = $mysqli->prepare("SELECT email FROM users WHERE email = ?");
-            $e_check->bind_param("s", $em);
-            $e_check->execute();
-            $e_check->store_result();
-            if ($e_check->num_rows > 0) {
+            $stmt = $con->prepare("SELECT email FROM users WHERE email = ?");
+            $stmt->bind_param("s", $em);
+            $stmt->execute();
+            $result = $stmt->get_result();
+
+            if ($result->num_rows > 0) {
                 array_push($error_array, "Email already in use.<br>");
             }
-            $e_check->close();
         } else {
             array_push($error_array, "Invalid email format.<br>");
         }
@@ -79,18 +74,17 @@ if (isset($_POST['register_button'])) {
         $username = strtolower($fname . "_" . $lname); // Generate username
 
         // Check if username already exists, append a number if it does
-        $check_username_query = $mysqli->prepare("SELECT username FROM users WHERE username = ?");
+        $stmt = $con->prepare("SELECT username FROM users WHERE username = ?");
         $i = 0;
         do {
-            $check_username_query->bind_param("s", $username);
-            $check_username_query->execute();
-            $check_username_query->store_result();
-            if ($check_username_query->num_rows != 0) {
+            $stmt->bind_param("s", $username);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            if ($result->num_rows != 0) {
                 $i++;
                 $username = strtolower($fname . "_" . $lname) . "_" . $i;
             }
-        } while ($check_username_query->num_rows != 0);
-        $check_username_query->close();
+        } while ($result->num_rows != 0);
 
         // Profile picture assignment
         $profile_pic = "assets/images/profile_pics/defaults/head_deep_blue.png";
@@ -99,11 +93,10 @@ if (isset($_POST['register_button'])) {
         $confirmationToken = bin2hex(random_bytes(16));
 
         // Insert user into database
-        $stmt = $mysqli->prepare("INSERT INTO users (first_name, last_name, username, email, password, signup_date, profile_pic, confirmed, confirmation_token) 
+        $stmt = $con->prepare("INSERT INTO users (first_name, last_name, username, email, password, signup_date, profile_pic, confirmed, confirmation_token) 
                                 VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)");
         $stmt->bind_param("ssssssss", $fname, $lname, $username, $em, $password, $date, $profile_pic, $confirmationToken);
         $stmt->execute();
-        $stmt->close();
 
         // Send confirmation email
         $mail = new PHPMailer(true);
