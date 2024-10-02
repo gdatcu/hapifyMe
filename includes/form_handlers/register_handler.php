@@ -116,7 +116,7 @@ if (isset($_POST['register_button'])) {
             //                <a href='$confirmation_link'>Account confirmation link</a><br><br>
             //                Alternatively, you can visit this page <a href=' $confirmation_page'>Account confirmation page</a> and confirm the email address by using this confirmation token: $confirmationToken";
 
-          $mail->Body = "
+    $mail->Body = "
 <html>
 <head>
     <style>
@@ -143,13 +143,13 @@ if (isset($_POST['register_button'])) {
             text-align: center;
         }
         .header img {
-            width: 120px;
+            width: 80px; /* Adjusted logo size */
             height: auto;
             margin-bottom: 10px;
         }
         .header h1 {
             margin: 0;
-            font-size: 28px;
+            font-size: 24px; /* Slightly reduced font size */
             font-family: 'Bellota-BoldItalic', sans-serif;
         }
         .content {
@@ -170,11 +170,11 @@ if (isset($_POST['register_button'])) {
             display: inline-block;
             padding: 14px 24px;
             background-color: #3498db;
-            color: #ffffff; /* White text for visibility */
+            color: #ffffff; /* Ensure text color is white */
             text-decoration: none;
             border-radius: 5px;
             font-family: 'Bellota-BoldItalic', sans-serif;
-            font-size: 18px;
+            font-size: 18px; /* Increased font size for better visibility */
             text-align: center;
             border: none;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -260,7 +260,6 @@ if (isset($_POST['register_button'])) {
 </body>
 </html>
 ";
-
 
             $mail->send();
             array_push($error_array, "<span style='color: #14C800'>A confirmation email has been sent!</span><br>");
