@@ -116,7 +116,7 @@ if (isset($_POST['register_button'])) {
             //                <a href='$confirmation_link'>Account confirmation link</a><br><br>
             //                Alternatively, you can visit this page <a href=' $confirmation_page'>Account confirmation page</a> and confirm the email address by using this confirmation token: $confirmationToken";
 
- $mail->Body = "
+$mail->Body = "
 <html>
 <head>
     <style>
@@ -171,12 +171,12 @@ if (isset($_POST['register_button'])) {
     <div class='container'>
         <!-- Email Header with Logo -->
         <div class='header'>
-            <img src='https://hapifyme.com/assets/images/logo_3.png' alt='hapifyMe Logo'>
+            <img src='https://hapifyme.com/public_ftp/logo_3.png' alt='hapifyMe Logo'>
         </div>
 
         <!-- Action Button -->
         <div style='text-align: center; padding: 30px;'>
-            <a href='$confirmation_link' class='button'>Confirm My Account</a>
+            <a href='$confirmation_link' class='button' style='display: inline-block; width: auto;'>Confirm My Account</a>
         </div>
     </div>
 </body>
