@@ -1,12 +1,30 @@
 <?php
 class Post {
-	private $user_obj;
-	private $con;
+	// private $user_obj;
+	// private $con;
 
-	public function __construct($con, $user){
-		$this->con = $con;
-		$this->user_obj = new User($con, $user);
-	}
+	// public function __construct($con, $user){
+	// 	$this->con = $con;
+	// 	$this->user_obj = new User($con, $user);
+	// }
+
+	private $user_obj;
+    private $con;
+    public $added_by;
+
+    public function __construct($con, $user) {
+        $this->con = $con;
+
+        // Check if $user is a User object
+        if ($user instanceof User) {
+            $this->user_obj = $user;
+            // Assuming User class has a method getUsername()
+            $this->added_by = $user->getUsername(); 
+        } else {
+            // If $user is a string, directly assign it as the username
+            $this->added_by = $user;
+        }
+    }
 
 	public function submitPost($body, $user_to, $imageName) {
 		$body = strip_tags($body); //removes html tags 
