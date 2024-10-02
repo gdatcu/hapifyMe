@@ -12,8 +12,8 @@ require 'vendor/autoload.php'; // Adjust the path if necessary
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-// // Include your database config
-// require '../../config/config.php';
+// Include your database config
+require '../../config/config.php';
 
 
 // Debugging line to check if $pdo is set
