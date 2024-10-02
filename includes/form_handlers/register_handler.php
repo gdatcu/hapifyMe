@@ -120,88 +120,135 @@ if (isset($_POST['register_button'])) {
     <html>
     <head>
         <style>
+            /* General Styles */
             body {
-                font-family: Arial, sans-serif;
-                background-color: #f4f4f4;
-                color: #333333;
+                font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                background-color: #f5f8fa;
                 margin: 0;
                 padding: 0;
+                color: #333;
             }
             .container {
+                width: 100%;
                 max-width: 600px;
                 margin: 0 auto;
                 background-color: #ffffff;
-                padding: 20px;
-                border-radius: 10px;
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                border-radius: 8px;
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+                overflow: hidden;
             }
             .header {
-                background-color: #007BFF;
+                background-color: #007bff;
                 color: #ffffff;
-                padding: 20px;
+                padding: 30px;
                 text-align: center;
-                border-radius: 10px 10px 0 0;
             }
             .header h1 {
                 margin: 0;
-                font-size: 24px;
+                font-size: 28px;
+                font-weight: 700;
             }
             .content {
-                padding: 20px;
+                padding: 30px;
+                line-height: 1.8;
                 font-size: 16px;
-                line-height: 1.6;
+                color: #555555;
+            }
+            .content h2 {
+                font-size: 22px;
+                margin-bottom: 20px;
             }
             .content p {
-                margin: 0 0 10px;
+                margin-bottom: 20px;
+            }
+            .button {
+                display: inline-block;
+                padding: 12px 20px;
+                background-color: #28a745;
+                color: #ffffff;
+                text-decoration: none;
+                border-radius: 6px;
+                font-size: 18px;
+                margin: 20px 0;
+                text-align: center;
             }
             .content a {
-                color: #007BFF;
+                color: #007bff;
                 text-decoration: none;
             }
             .content a:hover {
                 text-decoration: underline;
             }
-            .button {
-                display: inline-block;
-                padding: 10px 20px;
-                background-color: #28a745;
-                color: #ffffff;
-                text-align: center;
-                text-decoration: none;
-                border-radius: 5px;
-                margin: 20px 0;
-            }
             .footer {
+                background-color: #f1f1f1;
+                padding: 20px;
                 text-align: center;
                 font-size: 12px;
-                color: #666666;
-                margin-top: 20px;
+                color: #888888;
+            }
+            .footer p {
+                margin: 0;
+            }
+            .footer a {
+                color: #555555;
+                text-decoration: none;
+            }
+            .footer a:hover {
+                text-decoration: underline;
+            }
+            /* Responsive Design */
+            @media only screen and (max-width: 600px) {
+                .container {
+                    width: 100%;
+                }
+                .header h1 {
+                    font-size: 24px;
+                }
+                .content h2 {
+                    font-size: 20px;
+                }
+                .button {
+                    font-size: 16px;
+                    padding: 10px 16px;
+                }
             }
         </style>
     </head>
     <body>
         <div class='container'>
+            <!-- Email Header -->
             <div class='header'>
                 <h1>Welcome to hapifyMe!</h1>
             </div>
+
+            <!-- Email Content -->
             <div class='content'>
-                <p>Hi <strong>$fname</strong>,</p>
-                <p>Thank you for registering with hapifyMe! We're excited to have you on board.</p>
-                <p>Please confirm your account by clicking the button below:</p>
-                <a class='button' href='$confirmation_link'>Confirm My Account</a>
-                <p>If the button above doesn't work, you can copy and paste the following link into your browser:</p>
+                <h2>Hello, <strong>$fname</strong>!</h2>
+                <p>We are thrilled to have you as part of the hapifyMe community. You're just one step away from activating your account.</p>
+                <p>Please confirm your email by clicking the button below:</p>
+
+                <!-- Action Button -->
+                <a href='$confirmation_link' class='button'>Confirm My Account</a>
+
+                <p>If you cannot click the button, you can copy and paste this link into your browser:</p>
                 <p><a href='$confirmation_link'>$confirmation_link</a></p>
+
                 <p>Alternatively, you can visit our <a href='$confirmation_page'>Account Confirmation Page</a> and use the confirmation token below:</p>
                 <p><strong>Confirmation Token: $confirmationToken</strong></p>
+
+                <p>If you didn't create an account with hapifyMe, you can safely ignore this email.</p>
             </div>
+
+            <!-- Footer -->
             <div class='footer'>
-                <p>If you didn't sign up for hapifyMe, please ignore this email.</p>
-                <p>Thank you, <br> The hapifyMe Team</p>
+                <p>Need help? <a href='mailto:support@hapifyme.com'>Contact Support</a></p>
+                <p>&copy; " . date('Y') . " hapifyMe. All rights reserved.</p>
             </div>
         </div>
     </body>
     </html>
 ";
+
 
 
             $mail->send();
