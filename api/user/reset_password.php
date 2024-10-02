@@ -39,29 +39,29 @@ if (!$client) {
 
 // Validate input
 if (!isset($_POST['token']) || !isset($_POST['new_password'])) {
-    http_response_code(400);
     echo json_encode(['status' => 'error', 'message' => 'Token and new password are required.']);
     exit;
 }
 
 $token = $_POST['token'];
-$newPassword = password_hash($_POST['new_password'], PASSWORD_DEFAULT);
+$newPassword = $_POST['new_password'];
 
-// Check if the token is valid and not expired
+// Hash the new password using bcrypt
+$hashedPassword = password_hash($newPassword, PASSWORD_BCRYPT);
+
+// Check if token is valid and not expired
 $stmt = $pdo->prepare("SELECT id FROM users WHERE reset_token = ? AND reset_expiry > NOW()");
 $stmt->execute([$token]);
 $user = $stmt->fetch();
 
 if (!$user) {
-    http_response_code(400);
     echo json_encode(['status' => 'error', 'message' => 'Invalid or expired reset token.']);
     exit;
 }
 
-// Update the password and clear the reset token/expiry
+// Update the password and clear the reset token and expiry
 $stmt = $pdo->prepare("UPDATE users SET password = ?, reset_token = NULL, reset_expiry = NULL WHERE id = ?");
-$stmt->execute([$newPassword, $user['id']]);
+$stmt->execute([$hashedPassword, $user['id']]);
 
-// Return success message
 echo json_encode(['status' => 'success', 'message' => 'Password updated successfully.']);
 ?>
