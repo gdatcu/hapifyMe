@@ -165,23 +165,7 @@ if (isset($_POST['register_button'])) {
         .content p {
             margin-bottom: 20px;
         }
-        /* Action Button */
-        .button {
-            display: inline-block;
-            padding: 14px 24px;
-            background-color: #3498db;
-            color: #ffffff; /* Ensure text color is white */
-            text-decoration: none;
-            border-radius: 5px;
-            font-family: 'Bellota-BoldItalic', sans-serif;
-            font-size: 18px; /* Increased font size for better visibility */
-            text-align: center;
-            border: none;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            margin: 20px 0;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-        }
+        
         .button:hover {
             background-color: #2c6c96;
         }
@@ -209,21 +193,30 @@ if (isset($_POST['register_button'])) {
         .footer a:hover {
             text-decoration: underline;
         }
-        @media only screen and (max-width: 600px) {
-            .container {
-                width: 100%;
-            }
-            .header h1 {
-                font-size: 24px;
-            }
-            .content h2 {
-                font-size: 20px;
-            }
-            .button {
-                font-size: 16px;
-                padding: 12px 20px;
-            }
-        }
+        .button {
+    display: inline-block;
+    padding: 14px 24px; /* Default padding */
+    background-color: #3498db; /* Button background color */
+    color: #ffffff; /* Ensure text color is white */
+    text-decoration: none;
+    border-radius: 5px;
+    font-family: 'Bellota-BoldItalic', sans-serif;
+    font-size: 18px; /* Default font size */
+    text-align: center;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin: 20px 0;
+    cursor: pointer; /* Pointer cursor on hover */
+}
+
+/* Responsive Styles for Smaller Screens */
+@media only screen and (max-width: 600px) {
+    .button {
+        font-size: 16px; /* Smaller font size for mobile */
+        padding: 12px 20px; /* Smaller padding for mobile */
+    }
+}
+       
     </style>
 </head>
 <body>
