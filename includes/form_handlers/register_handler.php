@@ -120,7 +120,7 @@ if (isset($_POST['register_button'])) {
             $mail->Body = "Thank you for registering, $fname!<br><br>
                            Please confirm your account using the following link:<br>
                            <a href='$confirmation_link'>Account confirmation link</a><br><br>
-                           Alternatively, you can visit this page a href=' $confirmation_page'>Account confirmation page</a> and confirm the email address by using this confirmation token: $confirmationToken";
+                           Alternatively, you can visit this page <a href=' $confirmation_page'>Account confirmation page</a> and confirm the email address by using this confirmation token: $confirmationToken";
 
             $mail->send();
             array_push($error_array, "<span style='color: #14C800'>A confirmation email has been sent!</span><br>");
