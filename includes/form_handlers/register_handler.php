@@ -142,7 +142,7 @@ if (isset($_POST['register_button'])) {
             $mail->Host = 'mail.hapifyme.com';
             $mail->SMTPAuth = true;
             $mail->Username = 'contact@hapifyme.com'; // Your SMTP username
-            $mail->Password = '.VavQ@y0x75V3X'; // Your SMTP password
+            $mail->Password = 'qazXSW@1393'; // Your SMTP password
             $mail->SMTPSecure = 'ssl'; // Enable TLS encryption
             $mail->Port = 465; // TCP port to connect to
 
