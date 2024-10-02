@@ -14,7 +14,7 @@ use PHPMailer\PHPMailer\Exception;
 
 // Include your database config
 // require '../../config/config.php';
-require_once('../../config/config.php');
+require('../../config/config.php');
 
 
 // Debugging line to check if $pdo is set
