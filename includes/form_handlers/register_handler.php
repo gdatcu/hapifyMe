@@ -30,12 +30,6 @@ if (isset($_POST['register_button'])) {
     $password2 = strip_tags($_POST['reg_password2']); // Password2
     $date = date("Y-m-d"); // Current date
 
-    // Store form data in session
-    $_SESSION['reg_fname'] = $fname;
-    $_SESSION['reg_lname'] = $lname;
-    $_SESSION['reg_email'] = $em;
-    $_SESSION['reg_email2'] = $em2;
-
     // Validate emails
     if ($em == $em2) {
         if (filter_var($em, FILTER_VALIDATE_EMAIL)) {
@@ -117,10 +111,98 @@ if (isset($_POST['register_button'])) {
             $mail->Subject = 'Confirm your account';
             $confirmation_link = "https://test.hapifyme.com/api/user/confirm_email.php?token=$confirmationToken";
             $confirmation_page = "https://test.hapifyme.com/confirm_account.php";
-            $mail->Body = "Thank you for registering, $fname!<br><br>
-                           Please confirm your account using the following link:<br>
-                           <a href='$confirmation_link'>Account confirmation link</a><br><br>
-                           Alternatively, you can visit this page <a href=' $confirmation_page'>Account confirmation page</a> and confirm the email address by using this confirmation token: $confirmationToken";
+            // $mail->Body = "Thank you for registering, $fname!<br><br>
+            //                Please confirm your account using the following link:<br>
+            //                <a href='$confirmation_link'>Account confirmation link</a><br><br>
+            //                Alternatively, you can visit this page <a href=' $confirmation_page'>Account confirmation page</a> and confirm the email address by using this confirmation token: $confirmationToken";
+
+            $mail->Body = "
+    <html>
+    <head>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background-color: #f4f4f4;
+                color: #333333;
+                margin: 0;
+                padding: 0;
+            }
+            .container {
+                max-width: 600px;
+                margin: 0 auto;
+                background-color: #ffffff;
+                padding: 20px;
+                border-radius: 10px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            }
+            .header {
+                background-color: #007BFF;
+                color: #ffffff;
+                padding: 20px;
+                text-align: center;
+                border-radius: 10px 10px 0 0;
+            }
+            .header h1 {
+                margin: 0;
+                font-size: 24px;
+            }
+            .content {
+                padding: 20px;
+                font-size: 16px;
+                line-height: 1.6;
+            }
+            .content p {
+                margin: 0 0 10px;
+            }
+            .content a {
+                color: #007BFF;
+                text-decoration: none;
+            }
+            .content a:hover {
+                text-decoration: underline;
+            }
+            .button {
+                display: inline-block;
+                padding: 10px 20px;
+                background-color: #28a745;
+                color: #ffffff;
+                text-align: center;
+                text-decoration: none;
+                border-radius: 5px;
+                margin: 20px 0;
+            }
+            .footer {
+                text-align: center;
+                font-size: 12px;
+                color: #666666;
+                margin-top: 20px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class='container'>
+            <div class='header'>
+                <h1>Welcome to hapifyMe!</h1>
+            </div>
+            <div class='content'>
+                <p>Hi <strong>$fname</strong>,</p>
+                <p>Thank you for registering with hapifyMe! We're excited to have you on board.</p>
+                <p>Please confirm your account by clicking the button below:</p>
+                <a class='button' href='$confirmation_link'>Confirm My Account</a>
+                <p>If the button above doesn't work, you can copy and paste the following link into your browser:</p>
+                <p><a href='$confirmation_link'>$confirmation_link</a></p>
+                <p>Alternatively, you can visit our <a href='$confirmation_page'>Account Confirmation Page</a> and use the confirmation token below:</p>
+                <p><strong>Confirmation Token: $confirmationToken</strong></p>
+            </div>
+            <div class='footer'>
+                <p>If you didn't sign up for hapifyMe, please ignore this email.</p>
+                <p>Thank you, <br> The hapifyMe Team</p>
+            </div>
+        </div>
+    </body>
+    </html>
+";
+
 
             $mail->send();
             array_push($error_array, "<span style='color: #14C800'>A confirmation email has been sent!</span><br>");
@@ -131,6 +213,20 @@ if (isset($_POST['register_button'])) {
         // Success message
         array_push($error_array, "<span style='color: #14C800'>You're all set! Go ahead and login!</span><br>");
         array_push($error_array, "<span style='color: #14C800'>Please check your email to activate your account.</span><br>");
+
+        // Clear form fields after successful registration
+        $fname = "";
+        $lname = "";
+        $em = "";
+        $em2 = "";
+        $password = "";
+        $password2 = "";
+
+        // Unset session variables
+        unset($_SESSION['reg_fname']);
+        unset($_SESSION['reg_lname']);
+        unset($_SESSION['reg_email']);
+        unset($_SESSION['reg_email2']);
     }
 }
 ?>
