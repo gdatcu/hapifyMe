@@ -7,9 +7,11 @@ if (isset($_POST['login_button'])) {
     $password = $_POST['log_password']; // Get Password (plain-text for verification)
 
     // Query to check if user exists by email
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
-    $stmt->execute([$email]);
-    $user = $stmt->fetch();
+    $stmt = $con->prepare("SELECT * FROM users WHERE email = ?");
+    $stmt->bind_param("s", $email);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
 
     // If a user is found
     if ($user) {
@@ -20,12 +22,15 @@ if (isset($_POST['login_button'])) {
             $username = $user['username'];
 
             // Check if the account is closed and reopen it if necessary
-            $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ? AND user_closed = 'yes'");
-            $stmt->execute([$email]);
+            $stmt = $con->prepare("SELECT * FROM users WHERE email = ? AND user_closed = 'yes'");
+            $stmt->bind_param("s", $email);
+            $stmt->execute();
+            $result = $stmt->get_result();
 
-            if ($stmt->rowCount() == 1) {
-                $reopen_account = $pdo->prepare("UPDATE users SET user_closed = 'no' WHERE email = ?");
-                $reopen_account->execute([$email]);
+            if ($result->num_rows == 1) {
+                $reopen_account = $con->prepare("UPDATE users SET user_closed = 'no' WHERE email = ?");
+                $reopen_account->bind_param("s", $email);
+                $reopen_account->execute();
             }
 
             $_SESSION['username'] = $username;
@@ -39,5 +44,7 @@ if (isset($_POST['login_button'])) {
         // No user found with that email
         array_push($error_array, "Email or password was incorrect<br>");
     }
+
+    $stmt->close(); // Close the statement
 }
 ?>
