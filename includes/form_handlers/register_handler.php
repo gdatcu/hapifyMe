@@ -10,7 +10,7 @@ require 'vendor/autoload.php'; // Adjust the path if necessary
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require_once('../config.php'); // Include your database configuration
+require_once('../../config/config.php');
 
 // Declaring variable to prevent errors
 $fname = ""; // First name
