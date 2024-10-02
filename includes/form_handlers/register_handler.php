@@ -220,7 +220,7 @@ if (isset($_POST['register_button'])) {
     <div class='container'>
         <!-- Email Header with Logo -->
         <div class='header'>
-            <img src='https://hapifyme.com/public_ftp/logo_3.png' alt='hapifyMe Logo'>
+            <img src='https://hapifyme.com/assets/images/logo_3.png' alt='hapifyMe Logo'>
             <h1>Welcome to hapifyMe!</h1>
         </div>
 
@@ -231,7 +231,7 @@ if (isset($_POST['register_button'])) {
             <p>Confirm your email by clicking the button below:</p>
 
             <!-- Action Button -->
-            <a href='$confirmation_link' class='button'>Confirm My Account</a>
+            <button><a href='$confirmation_link' class='button'>Confirm My Account</a></button>
 
             <p>If the button doesn't work, copy and paste this link into your browser:</p>
             <p><a href='$confirmation_link'>$confirmation_link</a></p>
