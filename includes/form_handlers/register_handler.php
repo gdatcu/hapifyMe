@@ -3,14 +3,16 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 // Start the session
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 // Include PHPMailer
 require 'vendor/autoload.php'; // Adjust the path if necessary
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require_once('../../config/config.php');
+require_once(__DIR__ . '/../../config/config.php'); // Adjusted path
 
 // Declaring variable to prevent errors
 $fname = ""; // First name
@@ -135,7 +137,7 @@ if (isset($_POST['register_button'])) {
             $mail->Host = 'mail.hapifyme.com';
             $mail->SMTPAuth = true;
             $mail->Username = 'contact@hapifyme.com'; // Your SMTP username
-            $mail->Password = 'qazXSW@1393'; // Your SMTP password
+            $mail->Password = '.VavQ@y0x75V3X'; // Your SMTP password
             $mail->SMTPSecure = 'ssl'; // Enable TLS encryption
             $mail->Port = 465; // TCP port to connect to
 
