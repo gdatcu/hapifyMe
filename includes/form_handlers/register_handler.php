@@ -116,12 +116,12 @@ if (isset($_POST['register_button'])) {
             //                <a href='$confirmation_link'>Account confirmation link</a><br><br>
             //                Alternatively, you can visit this page <a href=' $confirmation_page'>Account confirmation page</a> and confirm the email address by using this confirmation token: $confirmationToken";
 
-           $mail->Body = "
+          $mail->Body = "
     <html>
     <head>
         <style>
             body {
-                font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                font-family: 'Bellota-LightItalic', 'Helvetica Neue', Helvetica, Arial, sans-serif;
                 background-color: #f5f8fa;
                 margin: 0;
                 padding: 0;
@@ -137,7 +137,7 @@ if (isset($_POST['register_button'])) {
                 overflow: hidden;
             }
             .header {
-                background-color: #003366;
+                background-color: #3498db;
                 color: #ffffff;
                 padding: 30px;
                 text-align: center;
@@ -145,7 +145,7 @@ if (isset($_POST['register_button'])) {
             .header h1 {
                 margin: 0;
                 font-size: 28px;
-                font-weight: 700;
+                font-family: 'Bellota-BoldItalic', sans-serif;
             }
             .content {
                 padding: 30px;
@@ -160,26 +160,28 @@ if (isset($_POST['register_button'])) {
             .content p {
                 margin-bottom: 20px;
             }
+            /* Adjusted Action Button */
             .button {
                 display: inline-block;
                 padding: 14px 24px;
-                background-color: #007bff;
+                background-color: #3498db;
                 color: #ffffff;
                 text-decoration: none;
-                border-radius: 8px;
+                border-radius: 5px;
+                font-family: 'Bellota-BoldItalic', sans-serif;
                 font-size: 18px;
-                font-weight: bold;
-                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-                transition: background-color 0.3s ease, box-shadow 0.3s ease;
-                margin: 20px 0;
                 text-align: center;
+                border: none;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+                margin: 20px 0;
+                cursor: pointer;
+                transition: background-color 0.3s ease;
             }
             .button:hover {
-                background-color: #0056b3;
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+                background-color: #2c6c96;
             }
             .content a {
-                color: #007bff;
+                color: #3498db;
                 text-decoration: none;
             }
             .content a:hover {
@@ -232,7 +234,7 @@ if (isset($_POST['register_button'])) {
                 <p>We are excited to have you on board. You're just one step away from activating your account.</p>
                 <p>Confirm your email by clicking the button below:</p>
 
-                <!-- Improved Action Button -->
+                <!-- Action Button -->
                 <a href='$confirmation_link' class='button'>Confirm My Account</a>
 
                 <p>If the button doesn't work, copy and paste this link into your browser:</p>
