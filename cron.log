@@ -8013,3 +8013,37 @@ Rebase failed due to conflict. Attempting to resolve automatically.
 fatal: No rebase in progress?
 Already up to date.
 Merge completed successfully after rebase failure.
+[releases b29e770] Automatic commit to release branch
+ 24 files changed, 2704 insertions(+), 1 deletion(-)
+ create mode 100644 api-docs/favicon-16x16.png
+ create mode 100644 api-docs/favicon-32x32.png
+ create mode 100644 api-docs/hapifyMe-hapifyMe-1.0.4-resolved.json
+ create mode 100644 api-docs/hapifyMe-hapifyMe-1.0.4-resolved.yaml
+ create mode 100644 api-docs/index.css
+ create mode 100644 api-docs/index.html
+ create mode 100644 api-docs/oauth2-redirect.html
+ create mode 100644 api-docs/swagger-initializer.js
+ create mode 100644 api-docs/swagger-ui-bundle.js
+ create mode 100644 api-docs/swagger-ui-bundle.js.map
+ create mode 100644 api-docs/swagger-ui-es-bundle-core.js
+ create mode 100644 api-docs/swagger-ui-es-bundle-core.js.map
+ create mode 100644 api-docs/swagger-ui-es-bundle.js
+ create mode 100644 api-docs/swagger-ui-es-bundle.js.map
+ create mode 100644 api-docs/swagger-ui-standalone-preset.js
+ create mode 100644 api-docs/swagger-ui-standalone-preset.js.map
+ create mode 100644 api-docs/swagger-ui.css
+ create mode 100644 api-docs/swagger-ui.css.map
+ create mode 100644 api-docs/swagger-ui.js
+ create mode 100644 api-docs/swagger-ui.js.map
+To https://github.com/gdatcu/hapifyMe.git
+   c2cd0dc..b29e770  releases -> releases
+Changes committed and pushed successfully.
+From https://github.com/gdatcu/hapifyMe
+   77053fd..04a4e15  demo-hapifyme -> origin/demo-hapifyme
+   1c3c1aa..1b268f4  test-hapifyme -> origin/test-hapifyme
+error: cannot rebase: You have unstaged changes.
+error: Please commit or stash them.
+Rebase failed due to conflict. Attempting to resolve automatically.
+fatal: No rebase in progress?
+Already up to date.
+Merge completed successfully after rebase failure.
