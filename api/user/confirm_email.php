@@ -33,8 +33,12 @@ if (!$user) {
     exit;
 }
 
-// Update the user to mark them as confirmed and activated
+// Update the user to mark them as confirmed
 $stmt = $pdo->prepare("UPDATE users SET confirmed = 1, is_activated = 1 WHERE confirmation_token = ?");
+$stmt->execute([$token]);
+
+// Clear the token to prevent reuse
+$stmt = $pdo->prepare("UPDATE users SET confirmation_token = NULL WHERE confirmation_token = ?");
 $stmt->execute([$token]);
 
 // Return success response
