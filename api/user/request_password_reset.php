@@ -1,13 +1,27 @@
 <?php
-// api/user/request_password_reset.php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// Set CORS headers
+header("Access-Control-Allow-Origin: https://hapifyme.com"); // Replace with your actual domain
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+header("Access-Control-Allow-Headers: Authorization, Content-Type");
+
+// Handle preflight request for OPTIONS method
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit; // Stop processing for preflight requests
+}
 
 require_once('../config.php');
+
+header("Content-Type: application/json");
 
 // Check for API key in headers
 $apiKey = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
 
 if (!$apiKey) {
-    header('HTTP/1.1 401 Unauthorized');
+    http_response_code(401);
     echo json_encode(['status' => 'error', 'message' => 'API key is required.']);
     exit;
 }
@@ -18,7 +32,7 @@ $stmt->execute([$apiKey]);
 $client = $stmt->fetch();
 
 if (!$client) {
-    header('HTTP/1.1 401 Unauthorized');
+    http_response_code(401);
     echo json_encode(['status' => 'error', 'message' => 'Invalid or inactive API key.']);
     exit;
 }
@@ -31,17 +45,27 @@ if (isset($_POST['email'])) {
     $user = $stmt->fetch();
 
     if (!$user) {
+        http_response_code(404);
         echo json_encode(['status' => 'error', 'message' => 'User with this email does not exist.']);
         exit;
     }
 
-    $reset_token = bin2hex(random_bytes(32));
-    $reset_expiry = date('Y-m-d H:i:s', strtotime('+1 hour'));
+    // Generate a reset token and expiry time (valid for 1 hour)
+    $resetToken = bin2hex(random_bytes(32));
+    $resetExpiry = date('Y-m-d H:i:s', strtotime('+1 hour'));
 
+    // Update the user with the reset token and expiry
     $stmt = $pdo->prepare("UPDATE users SET reset_token = ?, reset_expiry = ? WHERE id = ?");
-    $stmt->execute([$reset_token, $reset_expiry, $user['id']]);
+    $stmt->execute([$resetToken, $resetExpiry, $user['id']]);
 
-    echo json_encode(['status' => 'success', 'message' => 'Password reset link has been sent to your email.']);
+    // Return the reset token (for manual distribution)
+    echo json_encode([
+        'status' => 'success',
+        'message' => 'Password reset token generated successfully.',
+        'reset_token' => $resetToken
+    ]);
 } else {
+    http_response_code(400);
     echo json_encode(['status' => 'error', 'message' => 'Email is required.']);
 }
+?>
