@@ -116,7 +116,7 @@ if (isset($_POST['register_button'])) {
             //                <a href='$confirmation_link'>Account confirmation link</a><br><br>
             //                Alternatively, you can visit this page <a href=' $confirmation_page'>Account confirmation page</a> and confirm the email address by using this confirmation token: $confirmationToken";
 
-   $mail->Body = "
+ $mail->Body = "
 <html>
 <head>
     <style>
@@ -147,57 +147,15 @@ if (isset($_POST['register_button'])) {
             height: auto;
             margin-bottom: 10px;
         }
-        .header h1 {
-            margin: 0;
-            font-size: 24px; /* Slightly reduced font size */
-            font-family: 'Bellota-BoldItalic', sans-serif;
-        }
-        .content {
-            padding: 30px;
-            line-height: 1.8;
-            font-size: 16px;
-            color: #555555;
-        }
-        .content h2 {
-            font-size: 22px;
-            margin-bottom: 20px;
-        }
-        .content p {
-            margin-bottom: 20px;
-        }
-        .content a {
-            color: #3498db;
-            text-decoration: none;
-        }
-        .content a:hover {
-            text-decoration: underline;
-        }
-        .footer {
-            background-color: #f1f1f1;
-            padding: 20px;
-            text-align: center;
-            font-size: 12px;
-            color: #888888;
-        }
-        .footer p {
-            margin: 0;
-        }
-        .footer a {
-            color: #555555;
-            text-decoration: none;
-        }
-        .footer a:hover {
-            text-decoration: underline;
-        }
         .button {
             display: inline-block;
-            padding: 14px 24px; /* Default padding */
+            padding: 14px 24px; /* Button padding */
             background-color: #3498db; /* Button background color */
-            color: #ffffff; /* Ensure text color is white */
+            color: #ffffff !important; /* Ensure text color is white */
             text-decoration: none;
             border-radius: 5px;
             font-family: 'Bellota-BoldItalic', sans-serif;
-            font-size: 18px; /* Default font size */
+            font-size: 18px; /* Button font size */
             text-align: center;
             border: none;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -207,44 +165,18 @@ if (isset($_POST['register_button'])) {
         .button:hover {
             background-color: #2c6c96; /* Darker blue on hover */
         }
-        /* Responsive Styles for Smaller Screens */
-        @media only screen and (max-width: 600px) {
-            .button {
-                font-size: 16px; /* Smaller font size for mobile */
-                padding: 12px 20px; /* Smaller padding for mobile */
-            }
-        }
     </style>
 </head>
 <body>
     <div class='container'>
         <!-- Email Header with Logo -->
         <div class='header'>
-            <img src='https://hapifyme.com/assets/images/logo_3.png' alt='hapifyMe Logo'>
-            <h1>Welcome to hapifyMe!</h1>
+            <img src='https://hapifyme.com/public_ftp/logo_3.png' alt='hapifyMe Logo'>
         </div>
 
-        <!-- Email Content -->
-        <div class='content'>
-            <h2>Hello, <strong>$fname</strong>!</h2>
-            <p>We are excited to have you on board. You're just one step away from activating your account.</p>
-            <p>Confirm your email by clicking the button below:</p>
-
-            <!-- Action Button -->
-            <button><a href='$confirmation_link' class='button'>Confirm My Account</a></button>
-
-            <p>If the button doesn't work, copy and paste this link into your browser:</p>
-            <p><a href='$confirmation_link'>$confirmation_link</a></p>
-
-            <p>Or visit the <a href='$confirmation_page'>Account Confirmation Page</a> and use this confirmation token: <strong>$confirmationToken</strong></p>
-
-            <p>If you didn't sign up, feel free to ignore this email.</p>
-        </div>
-
-        <!-- Footer -->
-        <div class='footer'>
-            <p>Need assistance? <a href='mailto:support@hapifyme.com'>Contact Support</a></p>
-            <p>&copy; " . date('Y') . " hapifyMe. All rights reserved.</p>
+        <!-- Action Button -->
+        <div style='text-align: center; padding: 30px;'>
+            <a href='$confirmation_link' class='button'>Confirm My Account</a>
         </div>
     </div>
 </body>
