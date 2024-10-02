@@ -117,7 +117,7 @@ if (isset($_POST['register_button'])) {
         $confirmationToken = bin2hex(random_bytes(16));  // Token for email confirmation
 
         // Insert user into the database
-        $query = mysqli_query($con, "INSERT INTO users VALUES (default,'$fname', '$lname', '$username', '$em', '$password', '$date', '$profile_pic', '0', '0', 'no', ',', '0', '0', 'null', '$confirmationToken')");
+        $query = mysqli_query($con, "INSERT INTO users VALUES (default,'$fname', '$lname', '$username', '$em', '$password', '$date', '$profile_pic', '0', '0', 'no', ',', '0', '0', 'null', '$confirmationToken', 'null', 'null')");
 
         // Get the newly created user's ID
         $userId = mysqli_insert_id($con);
