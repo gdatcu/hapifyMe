@@ -2,19 +2,18 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// // Start the session
-// if (session_status() === PHP_SESSION_NONE) {
-//     session_start();
-// }
+// Start the session
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 // Include PHPMailer
 require 'vendor/autoload.php'; // Adjust the path if necessary
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-// Include your database config
-require '../config/config.php';
-
+// Include your database config using absolute path
+require $_SERVER['DOCUMENT_ROOT'] . '/config/config.php'; // Absolute path
 
 // Debugging line to check if $pdo is set
 if (!isset($pdo)) {
