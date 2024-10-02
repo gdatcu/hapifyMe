@@ -142,6 +142,11 @@ if (isset($_POST['register_button'])) {
                 padding: 30px;
                 text-align: center;
             }
+            .header img {
+                width: 120px;
+                height: auto;
+                margin-bottom: 10px;
+            }
             .header h1 {
                 margin: 0;
                 font-size: 28px;
@@ -165,7 +170,7 @@ if (isset($_POST['register_button'])) {
                 display: inline-block;
                 padding: 14px 24px;
                 background-color: #3498db;
-                color: #ffffff;
+                color: #ffffff; /* White text for visibility */
                 text-decoration: none;
                 border-radius: 5px;
                 font-family: 'Bellota-BoldItalic', sans-serif;
@@ -223,8 +228,9 @@ if (isset($_POST['register_button'])) {
     </head>
     <body>
         <div class='container'>
-            <!-- Email Header -->
+            <!-- Email Header with Logo -->
             <div class='header'>
+                <img src='assets/images/logo_3.png' alt='hapifyMe Logo'>
                 <h1>Welcome to hapifyMe!</h1>
             </div>
 
