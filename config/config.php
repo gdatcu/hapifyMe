@@ -1,25 +1,18 @@
 <?php
-ob_start(); //Turns on output buffering
-session_start();
+ob_start(); // Turns on output buffering
+
+// Only start session if none is active
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 $timezone = date_default_timezone_set("Europe/Bucharest");
 
-// // prod setup
-// $con = mysqli_connect("localhost", "ggehgokt_adm", "qazXSW@1393", "ggehgokt_social");
-
-// // demo setup
-// $con = mysqli_connect("localhost", "ggehgokt_adm", "qazXSW@1393", "ggehgokt_demosocial");
-
-// // ift setup
-// $con = mysqli_connect("localhost", "ggehgokt_adm", "qazXSW@1393", "ggehgokt_itfsocial");
-
-// test setup
-$con = mysqli_connect("localhost", "ggehgokt_adm", "qazXSW@1393", "ggehgokt_testsocial");
-
-// // local setup
-// $con = mysqli_connect("localhost", "root", "qazXSW@13", "social");
-
-if(mysqli_connect_errno()) {
-    echo "Failed to connect: " . mysqli_connect_errno();
+// Database connection using PDO
+try {
+    $pdo = new PDO("mysql:host=localhost;dbname=ggehgokt_testsocial", "ggehgokt_adm", "qazXSW@1393");
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); // Set error mode to exception
+} catch (PDOException $e) {
+    echo "Connection failed: " . $e->getMessage();
 }
 ?>
