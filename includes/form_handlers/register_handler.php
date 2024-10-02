@@ -139,10 +139,10 @@ if (isset($_POST['register_button'])) {
         try {
             // Server settings
             $mail->isSMTP();
-            $mail->Host = 'mail.hapifyme.com';
+            $mail->Host = 'sandbox.smtp.mailtrap.io'; // Mailtrap SMTP server or use 'mail.hapifyme.com'
             $mail->SMTPAuth = true;
-            $mail->Username = 'contact@hapifyme.com'; // Your SMTP username
-            $mail->Password = 'qazXSW@1393'; // Your SMTP password
+            $mail->Username = 'c8f27ab19237d4'; // Your Mailtrap username or SMTP username
+            $mail->Password = '459e0895b4eb37'; // Your Mailtrap password or SMTP password
             $mail->SMTPSecure = 'ssl'; // Enable TLS encryption
             $mail->Port = 465; // TCP port to connect to
 
@@ -160,6 +160,7 @@ if (isset($_POST['register_button'])) {
             array_push($error_array, "<span style='color: #14C800'>Confirmation email sent!</span><br>");
         } catch (Exception $e) {
             array_push($error_array, "Message could not be sent. Mailer Error: {$mail->ErrorInfo}<br>");
+            echo "Mailer Error: " . $mail->ErrorInfo; // Print the error message for debugging
         }
 
         // Success message
