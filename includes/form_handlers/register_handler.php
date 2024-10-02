@@ -12,7 +12,8 @@ require 'vendor/autoload.php'; // Adjust the path if necessary
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require_once(__DIR__ . '/../../config/config.php'); // Adjusted path
+// Include your database config
+require_once(__DIR__ . '/../../config/config.php'); // Make sure this path is correct
 
 // Declaring variable to prevent errors
 $fname = ""; // First name
@@ -26,42 +27,36 @@ $error_array = array(); // Holds error messages
 
 if (isset($_POST['register_button'])) {
     // Registration form values
+    $fname = strip_tags($_POST['reg_fname']);
+    $fname = str_replace(' ', '', $fname);
+    $fname = ucfirst(strtolower($fname));
+    $_SESSION['reg_fname'] = $fname;
 
-    // First Name
-    $fname = strip_tags($_POST['reg_fname']); // Remove HTML tags
-    $fname = str_replace(' ', '', $fname); // Remove spaces
-    $fname = ucfirst(strtolower($fname)); // Uppercase first letter
-    $_SESSION['reg_fname'] = $fname; // Stores first name into session variable
+    $lname = strip_tags($_POST['reg_lname']);
+    $lname = str_replace(' ', '', $lname);
+    $lname = ucfirst(strtolower($lname));
+    $_SESSION['reg_lname'] = $lname;
 
-    // Last Name
-    $lname = strip_tags($_POST['reg_lname']); // Remove HTML tags
-    $lname = str_replace(' ', '', $lname); // Remove spaces
-    $lname = ucfirst(strtolower($lname)); // Uppercase first letter
-    $_SESSION['reg_lname'] = $lname; // Stores last name into session variable
+    $em = strip_tags($_POST['reg_email']);
+    $em = str_replace(' ', '', $em);
+    $em = ucfirst(strtolower($em));
+    $_SESSION['reg_email'] = $em;
 
-    // Email
-    $em = strip_tags($_POST['reg_email']); // Remove HTML tags
-    $em = str_replace(' ', '', $em); // Remove spaces
-    $em = ucfirst(strtolower($em)); // Uppercase first letter
-    $_SESSION['reg_email'] = $em; // Stores email into session variable
+    $em2 = strip_tags($_POST['reg_email2']);
+    $em2 = str_replace(' ', '', $em2);
+    $em2 = ucfirst(strtolower($em2));
+    $_SESSION['reg_email2'] = $em2;
 
-    // Email2
-    $em2 = strip_tags($_POST['reg_email2']); // Remove HTML tags
-    $em2 = str_replace(' ', '', $em2); // Remove spaces
-    $em2 = ucfirst(strtolower($em2)); // Uppercase first letter
-    $_SESSION['reg_email2'] = $em2; // Stores email2 into session variable
-
-    // Password
-    $password = strip_tags($_POST['reg_password']); // Remove HTML tags
-    $password2 = strip_tags($_POST['reg_password2']); // Remove HTML tags
-    $date = date("Y-m-d"); // Current date
+    $password = strip_tags($_POST['reg_password']);
+    $password2 = strip_tags($_POST['reg_password2']);
+    $date = date("Y-m-d");
 
     if ($em == $em2) {
-        // Check if email is in valid format
+        // Validate email format
         if (filter_var($em, FILTER_VALIDATE_EMAIL)) {
             $em = filter_var($em, FILTER_VALIDATE_EMAIL);
 
-            // Check if email already exists.
+            // Check if email already exists
             $e_check = mysqli_query($con, "SELECT email FROM users WHERE email='$em'");
             $num_rows = mysqli_num_rows($e_check);
 
@@ -96,33 +91,32 @@ if (isset($_POST['register_button'])) {
     }
 
     if (empty($error_array)) {
-        $password = password_hash($password, PASSWORD_BCRYPT); // Encrypt the password before sending to the database
+        $password = password_hash($password, PASSWORD_BCRYPT); // Encrypt the password
 
-        // Generate username by concatenating first name and last name
+        // Generate username
         $username = strtolower($fname . "_" . $lname);
         $check_username_query = mysqli_query($con, "SELECT username FROM users WHERE username='$username'");
 
         $i = 0;
-        // If username exists, add number to username
         while (mysqli_num_rows($check_username_query) != 0) {
-            $i++; // Add 1 to i
+            $i++;
             $username = $username . "_" . $i;
             $check_username_query = mysqli_query($con, "SELECT username FROM users WHERE username='$username'");
         }
 
-        // Profile picture assignment
-        $profile_pic = "assets/images/profile_pics/defaults/head_deep_blue.png"; // Default profile picture
+        // Default profile picture
+        $profile_pic = "assets/images/profile_pics/defaults/head_deep_blue.png";
 
         // Generate a confirmation token
-        $confirmationToken = bin2hex(random_bytes(16));  // Token for email confirmation
+        $confirmationToken = bin2hex(random_bytes(16)); // Token for email confirmation
 
         // Insert user into the database
         $query = mysqli_query($con, "INSERT INTO users VALUES (default,'$fname', '$lname', '$username', '$em', '$password', '$date', '$profile_pic', '0', '0', 'no', ',', '0', '0', '$confirmationToken', 'null', 'null')");
 
-        // Get the newly created user's ID
+        // Get the user's ID
         $userId = mysqli_insert_id($con);
 
-        // Generate a secure random API key (32 bytes = 64 characters in hex)
+        // Generate a secure random API key
         $apiKey = bin2hex(random_bytes(32));
 
         // Store the API key in the database
@@ -132,14 +126,13 @@ if (isset($_POST['register_button'])) {
         // Prepare and send confirmation email
         $mail = new PHPMailer(true);
         try {
-            // Server settings
             $mail->isSMTP();
             $mail->Host = 'mail.hapifyme.com';
             $mail->SMTPAuth = true;
             $mail->Username = 'contact@hapifyme.com'; // Your SMTP username
             $mail->Password = '.VavQ@y0x75V3X'; // Your SMTP password
             $mail->SMTPSecure = 'ssl'; // Enable TLS encryption
-            $mail->Port = 465; // TCP port to connect to
+            $mail->Port = 465; // TCP port
 
             // Recipients
             $mail->setFrom('contact@hapifyme.com', 'hapifyMe');
@@ -148,7 +141,7 @@ if (isset($_POST['register_button'])) {
             // Content
             $mail->isHTML(true); // Set email format to HTML
             $mail->Subject = 'Confirmation Email';
-            $mail->Body    = 'Thank you for registering, ' . $fname . '! Please confirm your account using the following token: ' . $confirmationToken;
+            $mail->Body = 'Thank you for registering, ' . $fname . '! Please confirm your account using the following token: ' . $confirmationToken;
 
             // Send email
             $mail->send();
@@ -159,8 +152,8 @@ if (isset($_POST['register_button'])) {
 
         // Success message
         array_push($error_array, "<span style='color: #14C800'>You're all set! Go ahead and login!</span><br>");
-        // Optionally, log the API key for internal use, but do not return it to the user
-        // array_push($error_array, "Your API Key: " . $apiKey); // Avoid sending sensitive info
+        // Avoid sending sensitive info
+        // array_push($error_array, "Your API Key: " . $apiKey);
     }
 }
 ?>
