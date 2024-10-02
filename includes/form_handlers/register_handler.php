@@ -139,12 +139,12 @@ if (isset($_POST['register_button'])) {
         try {
             // Server settings
             $mail->isSMTP();
-            $mail->Host = 'mail.hapifyme.com'; // Mailtrap SMTP server or use 'mail.hapifyme.com'
+            $mail->Host = 'mail.hapifyme.com'; // Your SMTP server
             $mail->SMTPAuth = true;
-            $mail->Username = 'c8f27ab19237d4'; // Your Mailtrap username or SMTP username
-            $mail->Password = '.VavQ@y0x75V3X'; // Your Mailtrap password or SMTP password
-            // $mail->SMTPSecure = 'tls'; // Enable TLS encryption
-            $mail->Port = 25; // TCP port to connect to
+            $mail->Username = 'contact@hapifyme.com'; // Your SMTP username (full email)
+            $mail->Password = 'qazXSW@1393'; // Your SMTP password
+            $mail->SMTPSecure = 'tls'; // Enable TLS encryption
+            $mail->Port = 587; // TCP port to connect to (587 for TLS)
 
             // Recipients
             $mail->setFrom('contact@hapifyme.com', 'hapifyMe');
