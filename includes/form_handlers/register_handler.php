@@ -1,126 +1,7 @@
-<?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-// Include PHPMailer
-require 'vendor/autoload.php'; // Adjust the path if necessary
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
-
-// Include your database config
-require $_SERVER['DOCUMENT_ROOT'] . '/config/config.php'; // Absolute path
-
-// Declaring variables to prevent errors
-$fname = ""; // First name
-$lname = ""; // Last name
-$em = ""; // email
-$em2 = ""; // email 2
-$password = ""; // password
-$password2 = ""; // password 2
-$date = ""; // Sign up date
-$error_array = array(); // Holds error messages
-
-if (isset($_POST['register_button'])) {
-    // Registration form values
-    $fname = ucfirst(strtolower(str_replace(' ', '', strip_tags($_POST['reg_fname'])))); // First name
-    $lname = ucfirst(strtolower(str_replace(' ', '', strip_tags($_POST['reg_lname'])))); // Last name
-    $em = strtolower(str_replace(' ', '', strip_tags($_POST['reg_email']))); // Email
-    $em2 = strtolower(str_replace(' ', '', strip_tags($_POST['reg_email2']))); // Email2
-    $password = strip_tags($_POST['reg_password']); // Password
-    $password2 = strip_tags($_POST['reg_password2']); // Password2
-    $date = date("Y-m-d"); // Current date
-
-    // Validate emails
-    if ($em == $em2) {
-        if (filter_var($em, FILTER_VALIDATE_EMAIL)) {
-            // Check if email already exists
-            $stmt = $con->prepare("SELECT email FROM users WHERE email = ?");
-            $stmt->bind_param("s", $em);
-            $stmt->execute();
-            $result = $stmt->get_result();
-
-            if ($result->num_rows > 0) {
-                array_push($error_array, "Email already in use.<br>");
-            }
-        } else {
-            array_push($error_array, "Invalid email format.<br>");
-        }
-    } else {
-        array_push($error_array, "Emails don't match.<br>");
-    }
-
-    // Validate first and last name length
-    if (strlen($fname) > 25 || strlen($fname) < 2) array_push($error_array, "Your first name must be between 2 and 25 characters.<br>");
-    if (strlen($lname) > 25 || strlen($lname) < 2) array_push($error_array, "Your last name must be between 2 and 25 characters.<br>");
-
-    // Validate passwords
-    if ($password != $password2) {
-        array_push($error_array, "Your passwords do not match.<br>");
-    } elseif (preg_match('/[^A-Za-z0-9]/', $password)) {
-        array_push($error_array, "Your password can only contain English characters or numbers.<br>");
-    } elseif (strlen($password) > 30 || strlen($password) < 5) {
-        array_push($error_array, "Your password must be between 5 and 30 characters.<br>");
-    }
-
-    // No errors - proceed with registration
-    if (empty($error_array)) {
-        $password = password_hash($password, PASSWORD_BCRYPT); // Hash password
-        $username = strtolower($fname . "_" . $lname); // Generate username
-
-        // Check if username already exists, append a number if it does
-        $stmt = $con->prepare("SELECT username FROM users WHERE username = ?");
-        $i = 0;
-        do {
-            $stmt->bind_param("s", $username);
-            $stmt->execute();
-            $result = $stmt->get_result();
-            if ($result->num_rows != 0) {
-                $i++;
-                $username = strtolower($fname . "_" . $lname) . "_" . $i;
-            }
-        } while ($result->num_rows != 0);
-
-        // Profile picture assignment
-        $profile_pic = "assets/images/profile_pics/defaults/head_deep_blue.png";
-
-        // Generate confirmation token
-        $confirmationToken = bin2hex(random_bytes(16));
-
-        // Insert user into database
-        $stmt = $con->prepare("INSERT INTO users (first_name, last_name, username, email, password, signup_date, profile_pic, confirmed, confirmation_token) 
-                                VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)");
-        $stmt->bind_param("ssssssss", $fname, $lname, $username, $em, $password, $date, $profile_pic, $confirmationToken);
-        $stmt->execute();
-
-        // Send confirmation email
-        $mail = new PHPMailer(true);
-        try {
-            // Email server settings
-            $mail->isSMTP();
-            $mail->Host = 'mail.hapifyme.com';
-            $mail->SMTPAuth = true;
-            $mail->Username = 'contact@hapifyme.com';
-            $mail->Password = 'qazXSW@1393'; 
-            $mail->SMTPSecure = 'tls';
-            $mail->Port = 587;
-
-            // Email content
-            $mail->setFrom('contact@hapifyme.com', 'hapifyMe');
-            $mail->addAddress($em, $fname . ' ' . $lname);
-            $mail->isHTML(true);
-            $mail->Subject = 'Confirm your account';
-            $confirmation_link = "https://test.hapifyme.com/api/user/confirm_email.php?token=$confirmationToken";
-            $confirmation_page = "https://test.hapifyme.com/confirm_account.php";
-            // $mail->Body = "Thank you for registering, $fname!<br><br>
-            //                Please confirm your account using the following link:<br>
-            //                <a href='$confirmation_link'>Account confirmation link</a><br><br>
-            //                Alternatively, you can visit this page <a href=' $confirmation_page'>Account confirmation page</a> and confirm the email address by using this confirmation token: $confirmationToken";
-
-            $mail->Body = "
+$mail->Body = "
     <html>
     <head>
         <style>
-            /* General Styles */
             body {
                 font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
                 background-color: #f5f8fa;
@@ -163,14 +44,21 @@ if (isset($_POST['register_button'])) {
             }
             .button {
                 display: inline-block;
-                padding: 12px 20px;
-                background-color: #28a745;
+                padding: 14px 24px;
+                background: linear-gradient(135deg, #28a745 0%, #218838 100%);
                 color: #ffffff;
                 text-decoration: none;
-                border-radius: 6px;
+                border-radius: 30px;
                 font-size: 18px;
+                font-weight: bold;
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+                transition: all 0.3s ease;
                 margin: 20px 0;
                 text-align: center;
+            }
+            .button:hover {
+                background: linear-gradient(135deg, #218838 0%, #28a745 100%);
+                box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
             }
             .content a {
                 color: #007bff;
@@ -196,7 +84,6 @@ if (isset($_POST['register_button'])) {
             .footer a:hover {
                 text-decoration: underline;
             }
-            /* Responsive Design */
             @media only screen and (max-width: 600px) {
                 .container {
                     width: 100%;
@@ -209,7 +96,7 @@ if (isset($_POST['register_button'])) {
                 }
                 .button {
                     font-size: 16px;
-                    padding: 10px 16px;
+                    padding: 12px 20px;
                 }
             }
         </style>
@@ -224,56 +111,26 @@ if (isset($_POST['register_button'])) {
             <!-- Email Content -->
             <div class='content'>
                 <h2>Hello, <strong>$fname</strong>!</h2>
-                <p>We are thrilled to have you as part of the hapifyMe community. You're just one step away from activating your account.</p>
-                <p>Please confirm your email by clicking the button below:</p>
+                <p>We are excited to have you on board. You're just one step away from activating your account.</p>
+                <p>Confirm your email by clicking the button below:</p>
 
-                <!-- Action Button -->
+                <!-- Improved Action Button -->
                 <a href='$confirmation_link' class='button'>Confirm My Account</a>
 
-                <p>If you cannot click the button, you can copy and paste this link into your browser:</p>
+                <p>If the button doesn't work, copy and paste this link into your browser:</p>
                 <p><a href='$confirmation_link'>$confirmation_link</a></p>
 
-                <p>Alternatively, you can visit our <a href='$confirmation_page'>Account Confirmation Page</a> and use the confirmation token below:</p>
-                <p><strong>Confirmation Token: $confirmationToken</strong></p>
+                <p>Or visit the <a href='$confirmation_page'>Account Confirmation Page</a> and use this confirmation token: <strong>$confirmationToken</strong></p>
 
-                <p>If you didn't create an account with hapifyMe, you can safely ignore this email.</p>
+                <p>If you didn't sign up, feel free to ignore this email.</p>
             </div>
 
             <!-- Footer -->
             <div class='footer'>
-                <p>Need help? <a href='mailto:support@hapifyme.com'>Contact Support</a></p>
+                <p>Need assistance? <a href='mailto:support@hapifyme.com'>Contact Support</a></p>
                 <p>&copy; " . date('Y') . " hapifyMe. All rights reserved.</p>
             </div>
         </div>
     </body>
     </html>
 ";
-
-
-
-            $mail->send();
-            array_push($error_array, "<span style='color: #14C800'>A confirmation email has been sent!</span><br>");
-        } catch (Exception $e) {
-            array_push($error_array, "Message could not be sent. Mailer Error: {$mail->ErrorInfo}<br>");
-        }
-
-        // Success message
-        array_push($error_array, "<span style='color: #14C800'>You're all set! Go ahead and login!</span><br>");
-        array_push($error_array, "<span style='color: #14C800'>Please check your email to activate your account.</span><br>");
-
-        // Clear form fields after successful registration
-        $fname = "";
-        $lname = "";
-        $em = "";
-        $em2 = "";
-        $password = "";
-        $password2 = "";
-
-        // Unset session variables
-        unset($_SESSION['reg_fname']);
-        unset($_SESSION['reg_lname']);
-        unset($_SESSION['reg_email']);
-        unset($_SESSION['reg_email2']);
-    }
-}
-?>
