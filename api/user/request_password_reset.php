@@ -62,7 +62,8 @@ if (isset($_POST['email'])) {
     echo json_encode([
         'status' => 'success',
         'message' => 'Password reset token generated successfully.',
-        'reset_token' => $resetToken
+        'reset_token' => $resetToken,
+        'reset_token_expiry' => $resetExpiry
     ]);
 } else {
     http_response_code(400);
