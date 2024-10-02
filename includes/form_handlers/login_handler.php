@@ -1,40 +1,41 @@
 <?php
+require 'config/config.php'; // Ensure the new config is included
 
-if(isset($_POST['login_button'])) {
-
+if (isset($_POST['login_button'])) {
     $email = filter_var($_POST['log_email'], FILTER_SANITIZE_EMAIL); // Sanitize email
-
     $_SESSION['log_email'] = $email; // Store email into session variable
     $password = $_POST['log_password']; // Get Password (plain-text for verification)
 
     // Query to check if user exists by email
-    $check_database_query = mysqli_query($con, "SELECT * FROM users WHERE email='$email'");
-    
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
+    $stmt->execute([$email]);
+    $user = $stmt->fetch();
+
     // If a user is found
-    if(mysqli_num_rows($check_database_query) == 1) {
-        $row = mysqli_fetch_array($check_database_query);
-        $hashedPassword = $row['password'];
+    if ($user) {
+        $hashedPassword = $user['password'];
 
         // Verify the password with the hashed password stored in the database
         if (password_verify($password, $hashedPassword)) {
-            $username = $row['username'];
+            $username = $user['username'];
 
             // Check if the account is closed and reopen it if necessary
-            $user_closed_query = mysqli_query($con, "SELECT * FROM users WHERE email = '$email' AND user_closed='yes'");
-            if(mysqli_num_rows($user_closed_query) == 1) {
-                $reopen_account = mysqli_query($con, "UPDATE users SET user_closed='no' WHERE email='$email'");
+            $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ? AND user_closed = 'yes'");
+            $stmt->execute([$email]);
+
+            if ($stmt->rowCount() == 1) {
+                $reopen_account = $pdo->prepare("UPDATE users SET user_closed = 'no' WHERE email = ?");
+                $reopen_account->execute([$email]);
             }
 
             $_SESSION['username'] = $username;
             header("Location: index.php");
             exit();
-        }
-        else {
+        } else {
             // Password does not match
             array_push($error_array, "Email or password was incorrect<br>");
         }
-    } 
-    else {
+    } else {
         // No user found with that email
         array_push($error_array, "Email or password was incorrect<br>");
     }
