@@ -165,6 +165,23 @@ $mail->Body = "
         .button:hover {
             background-color: #2c6c96; /* Darker blue on hover */
         }
+        .footer {
+            background-color: #f1f1f1;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #888888;
+        }
+        .footer p {
+            margin: 0;
+        }
+        .footer a {
+            color: #555555;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 <body>
@@ -174,9 +191,27 @@ $mail->Body = "
             <img src='https://hapifyme.com/public_ftp/logo_3.png' alt='hapifyMe Logo'>
         </div>
 
-        <!-- Action Button -->
-        <div style='text-align: center; padding: 30px;'>
+        <!-- Email Content -->
+        <div class='content' style='padding: 30px; text-align: center;'>
+            <h2>Hello, <strong>$fname</strong>!</h2>
+            <p>We are excited to have you on board. You're just one step away from activating your account.</p>
+            <p>Confirm your email by clicking the button below:</p>
+
+            <!-- Action Button -->
             <a href='$confirmation_link' class='button' style='display: inline-block; width: auto;'>Confirm My Account</a>
+
+            <p>If the button doesn't work, copy and paste this link into your browser:</p>
+            <p><a href='$confirmation_link'>$confirmation_link</a></p>
+
+            <p>Or visit the <a href='$confirmation_page'>Account Confirmation Page</a> and use this confirmation token: <strong>$confirmationToken</strong></p>
+
+            <p>If you didn't sign up, feel free to ignore this email.</p>
+        </div>
+
+        <!-- Footer -->
+        <div class='footer'>
+            <p>Need assistance? <a href='mailto:support@hapifyme.com'>Contact Support</a></p>
+            <p>&copy; " . date('Y') . " hapifyMe. All rights reserved.</p>
         </div>
     </div>
 </body>
