@@ -2,7 +2,6 @@
 session_start(); // Start a session to track confirmation status
 require 'config/config.php'; // Adjust this if your config path differs
 require 'includes/form_handlers/confirm_handler.php'; // Include handler
-
 ?>
 <html>
     <head>
@@ -26,18 +25,20 @@ require 'includes/form_handlers/confirm_handler.php'; // Include handler
                         <br>
                         <input type="submit" name="confirm_button" value="Confirm">
                         <br>
+
                         <?php
-                        // Display error messages
+                        // Display error or success messages
                         if (!empty($error_array)) {
                             foreach ($error_array as $error) {
                                 echo "<p class='error_message'>$error</p>";
                             }
                         }
 
-                        // Display success message if set
+                        // Display success message if set in session
                         if (isset($_SESSION['confirmation_success'])) {
                             echo "<p class='success_message'>Your account has been confirmed successfully! <a href='/login'>Go to Login</a></p>";
-                            unset($_SESSION['confirmation_success']); // Clear session flag
+                            // Clear session flag to avoid message re-display on page reload
+                            unset($_SESSION['confirmation_success']);
                         }
                         ?>
                     </form>
