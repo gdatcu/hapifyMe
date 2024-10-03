@@ -26,13 +26,12 @@ if (isset($_POST['confirm_button'])) {
         if ($result['status'] === 'error') {
             array_push($error_array, $result['message']);
         } else {
-            // Push success message to the error array
-            array_push($error_array, "<span style='color: #14C800'>" . $result['message'] . "</span><br>");
-            // Optionally, you could set a flag to indicate a successful confirmation
-            $_SESSION['confirmation_success'] = true; // Start a session if not already done
+            // Success message
+            $_SESSION['confirmation_success'] = true; // Start a session for confirmation success
+            header('Location: confirm_account.php'); // Redirect to avoid form resubmission
+            exit;
         }
     }
 
     curl_close($ch); // Close the cURL session
 }
-?>
