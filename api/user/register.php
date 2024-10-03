@@ -33,6 +33,16 @@ if (!isset($_POST['password']) || !isset($_POST['email']) || !isset($_POST['firs
     exit;
 }
 
+// Validate password
+if (!isValidPassword($_POST['password'])) {
+    header('HTTP/1.1 400 Bad Request');
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters.'
+    ]);
+    exit;
+}
+
 // Collect input data
 $password = password_hash($_POST['password'], PASSWORD_BCRYPT);
 $email = $_POST['email'];
