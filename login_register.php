@@ -116,8 +116,8 @@ Login or sign up below!
 
                         array_push($error_array, "Your password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters.<br>");
                         
-                    else if(in_array("Your password must be between 5 and 30 characters.<br>", $error_array)) 
-                                echo "<h3 class='log_err'><p id='pass_len'>Your password must be between 5 and 30 characters.</p></h3><br>"; ?>
+                    else if(in_array("Your password must be between 8 and 30 characters.<br>", $error_array)) 
+                                echo "<h3 class='log_err'><p id='pass_len'>Your password must be between 8 and 30 characters.</p></h3><br>"; ?>
 
 
                     <input type="submit" name="register_button" value="Register">
