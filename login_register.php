@@ -113,8 +113,6 @@ Login or sign up below!
                                 echo "<h3 class='log_err'><p id='pass_match'>Your passwords do not match.</p><h3><br>";
                     else if(in_array("Your password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters.<br>", $error_array)) 
                                 echo "<h3 class='log_err'><p id='pass_char_check'>Your password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters.</p><h3><br/>";
-
-                        array_push($error_array, "Your password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters.<br>");
                         
                     else if(in_array("Your password must be between 8 and 30 characters.<br>", $error_array)) 
                                 echo "<h3 class='log_err'><p id='pass_len'>Your password must be between 8 and 30 characters.</p></h3><br>"; ?>
