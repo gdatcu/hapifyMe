@@ -1,4 +1,5 @@
 <?php
+session_start(); // Start a session to track confirmation status
 require 'config/config.php';
 require 'includes/form_handlers/confirm_handler.php';
 ?>
@@ -25,36 +26,22 @@ require 'includes/form_handlers/confirm_handler.php';
                         <input type="submit" name="confirm_button" value="Confirm">
                         <br>
                         <?php
-                        // Display error or success messages based on the $error_array
+                        // Display error messages
                         if (!empty($error_array)) {
                             foreach ($error_array as $error) {
                                 echo "<p class='error_message'>$error</p>";
                             }
                         }
+
+                        // Display success message if set
+                        if (isset($_SESSION['confirmation_success'])) {
+                            echo "<p class='success_message'>Your account has been confirmed successfully!</p>";
+                            unset($_SESSION['confirmation_success']); // Clear the session variable after displaying
+                        }
                         ?>
                     </form>
                 </div>
-
-                <!-- Success Message -->
-                <div id="success_message" style="display:none;">
-                    <h3>Success!</h3>
-                    <p>Your account has been successfully confirmed. <a href="login_register.php">Click here</a> to login.</p>
-                </div>
             </div>
         </div>
-
-        <?php
-        // Handle form submissions
-        if (isset($_POST['confirm_button'])) {
-            echo '
-            <script>
-            $(document).ready(function(){
-                $("#confirmation_form").hide();
-                $("#success_message").show();
-            });
-            </script>
-            ';
-        }
-        ?>
     </body>
 </html>
