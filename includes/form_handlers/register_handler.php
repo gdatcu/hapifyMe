@@ -68,7 +68,7 @@ if (isset($_POST['register_button'])) {
         array_push($error_array, "Your passwords do not match.<br>");
     } elseif (!isValidPassword($password)) {
         array_push($error_array, "Your password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters.<br>");
-    } elseif (strlen($password) > 30 || strlen($password) < 8 {
+    } elseif (strlen($password) > 30 || strlen($password) < 8) {
         array_push($error_array, "Your password must be between 8 and 30 characters.<br>");
     }
 
