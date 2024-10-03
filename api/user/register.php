@@ -82,6 +82,8 @@ echo json_encode([
     'status' => 'success',
     'message' => 'User registered successfully. Use the token to confirm your account.',
     'api_key' => $apiKey,
-    'confirmation_token' => $confirmationToken
+    'confirmation_token' => $confirmationToken,
+    'username' => $username,
+    'user_id' => $userId
 ]);
 ?>
