@@ -47,7 +47,7 @@
         },
         "responses" : {
           "201" : {
-            "description" : "Successful registration",
+            "description" : "User registered successfully",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -63,13 +63,11 @@
                     },
                     "api_key" : {
                       "type" : "string",
-                      "description" : "API key for the user",
-                      "example" : "8918f7f4c41173b8cc0608363276b8643dc3292c14c371a6462ccf6b252fdbfa"
+                      "example" : "your_generated_api_key"
                     },
                     "confirmation_token" : {
                       "type" : "string",
-                      "description" : "Token for confirming the user's email",
-                      "example" : "9b8f789e4b8c472a841de9a2a4a1b5d2"
+                      "example" : "your_confirmation_token"
                     }
                   }
                 }
@@ -77,13 +75,64 @@
             }
           },
           "400" : {
-            "description" : "Bad request - validation error or missing fields"
+            "description" : "Bad Request - Missing required fields",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "properties" : {
+                    "status" : {
+                      "type" : "string",
+                      "example" : "error"
+                    },
+                    "message" : {
+                      "type" : "string",
+                      "example" : "Password, email, first name, and last name are required."
+                    }
+                  }
+                }
+              }
+            }
           },
           "409" : {
-            "description" : "Conflict - username or email already exists"
+            "description" : "Conflict - Email already exists",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "properties" : {
+                    "status" : {
+                      "type" : "string",
+                      "example" : "error"
+                    },
+                    "message" : {
+                      "type" : "string",
+                      "example" : "Email already exists."
+                    }
+                  }
+                }
+              }
+            }
           },
           "500" : {
-            "description" : "Server error"
+            "description" : "Internal Server Error",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "properties" : {
+                    "status" : {
+                      "type" : "string",
+                      "example" : "error"
+                    },
+                    "message" : {
+                      "type" : "string",
+                      "example" : "Internal server error. Please try again later."
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -885,7 +934,7 @@
     },
     "schemas" : {
       "register_php_body" : {
-        "required" : [ "email", "first_name", "last_name", "password", "username" ],
+        "required" : [ "email", "first_name", "last_name", "password" ],
         "type" : "object",
         "properties" : {
           "first_name" : {
@@ -898,18 +947,15 @@
             "description" : "Last name of the user",
             "example" : "Doe"
           },
-          "username" : {
-            "type" : "string",
-            "description" : "Unique username for the user",
-            "example" : "jane.doe"
-          },
           "email" : {
             "type" : "string",
+            "format" : "email",
             "description" : "Email address of the user",
             "example" : "jane.doe@example.com"
           },
           "password" : {
             "type" : "string",
+            "format" : "password",
             "description" : "Password for the user account",
             "example" : "5trong3stPa55w0rdEv3r"
           }

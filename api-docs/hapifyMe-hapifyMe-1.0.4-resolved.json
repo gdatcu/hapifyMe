@@ -58,7 +58,7 @@
         },
         "responses": {
           "201": {
-            "description": "Successful registration",
+            "description": "User registered successfully",
             "content": {
               "application/json": {
                 "schema": {
@@ -68,13 +68,34 @@
             }
           },
           "400": {
-            "description": "Bad request - validation error or missing fields"
+            "description": "Bad Request - Missing required fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/inline_response_400_1"
+                }
+              }
+            }
           },
           "409": {
-            "description": "Conflict - username or email already exists"
+            "description": "Conflict - Email already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/inline_response_409_1"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/inline_response_500"
+                }
+              }
+            }
           }
         }
       }
@@ -116,7 +137,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_1"
+                  "$ref": "#/components/schemas/inline_response_400_2"
                 }
               }
             }
@@ -164,7 +185,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_2"
+                  "$ref": "#/components/schemas/inline_response_400_3"
                 }
               }
             }
@@ -204,7 +225,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_500"
+                  "$ref": "#/components/schemas/inline_response_500_1"
                 }
               }
             }
@@ -251,7 +272,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_3"
+                  "$ref": "#/components/schemas/inline_response_400_4"
                 }
               }
             }
@@ -261,7 +282,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_3"
+                  "$ref": "#/components/schemas/inline_response_400_4"
                 }
               }
             }
@@ -298,7 +319,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_3"
+                  "$ref": "#/components/schemas/inline_response_400_4"
                 }
               }
             }
@@ -308,7 +329,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_3"
+                  "$ref": "#/components/schemas/inline_response_400_4"
                 }
               }
             }
@@ -318,7 +339,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_3"
+                  "$ref": "#/components/schemas/inline_response_400_4"
                 }
               }
             }
@@ -328,7 +349,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_3"
+                  "$ref": "#/components/schemas/inline_response_400_4"
                 }
               }
             }
@@ -391,7 +412,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_500_1"
+                  "$ref": "#/components/schemas/inline_response_500_2"
                 }
               }
             }
@@ -653,8 +674,7 @@
           "email",
           "first_name",
           "last_name",
-          "password",
-          "username"
+          "password"
         ],
         "type": "object",
         "properties": {
@@ -668,19 +688,16 @@
             "description": "Last name of the user",
             "example": "Doe"
           },
-          "username": {
-            "type": "string",
-            "description": "Unique username for the user",
-            "example": "jane.doe"
-          },
           "email": {
             "type": "string",
             "description": "Email address of the user",
+            "format": "email",
             "example": "jane.doe@example.com"
           },
           "password": {
             "type": "string",
             "description": "Password for the user account",
+            "format": "password",
             "example": "5trong3stPa55w0rdEv3r"
           }
         }
@@ -855,13 +872,50 @@
           },
           "api_key": {
             "type": "string",
-            "description": "API key for the user",
-            "example": "8918f7f4c41173b8cc0608363276b8643dc3292c14c371a6462ccf6b252fdbfa"
+            "example": "your_generated_api_key"
           },
           "confirmation_token": {
             "type": "string",
-            "description": "Token for confirming the user's email",
-            "example": "9b8f789e4b8c472a841de9a2a4a1b5d2"
+            "example": "your_confirmation_token"
+          }
+        }
+      },
+      "inline_response_400_1": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "Password, email, first name, and last name are required."
+          }
+        }
+      },
+      "inline_response_409_1": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "Email already exists."
+          }
+        }
+      },
+      "inline_response_500": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "Internal server error. Please try again later."
           }
         }
       },
@@ -878,7 +932,7 @@
           }
         }
       },
-      "inline_response_400_1": {
+      "inline_response_400_2": {
         "type": "object",
         "properties": {
           "status": {
@@ -904,7 +958,7 @@
           }
         }
       },
-      "inline_response_400_2": {
+      "inline_response_400_3": {
         "type": "object",
         "properties": {
           "status": {
@@ -956,7 +1010,7 @@
           }
         }
       },
-      "inline_response_500": {
+      "inline_response_500_1": {
         "type": "object",
         "properties": {
           "status": {
@@ -997,7 +1051,7 @@
           }
         }
       },
-      "inline_response_400_3": {
+      "inline_response_400_4": {
         "type": "object",
         "properties": {
           "status": {
@@ -1042,7 +1096,7 @@
           }
         }
       },
-      "inline_response_500_1": {
+      "inline_response_500_2": {
         "type": "object",
         "properties": {
           "status": {
@@ -1054,7 +1108,7 @@
             "example": "System has issues"
           },
           "services": {
-            "$ref": "#/components/schemas/inline_response_500_1_services"
+            "$ref": "#/components/schemas/inline_response_500_2_services"
           }
         }
       },
@@ -1164,7 +1218,7 @@
           }
         }
       },
-      "inline_response_500_1_services_disk_space": {
+      "inline_response_500_2_services_disk_space": {
         "type": "object",
         "properties": {
           "status": {
@@ -1177,7 +1231,7 @@
           }
         }
       },
-      "inline_response_500_1_services": {
+      "inline_response_500_2_services": {
         "type": "object",
         "properties": {
           "database": {
@@ -1193,7 +1247,7 @@
             "example": "down"
           },
           "disk_space": {
-            "$ref": "#/components/schemas/inline_response_500_1_services_disk_space"
+            "$ref": "#/components/schemas/inline_response_500_2_services_disk_space"
           }
         }
       }

@@ -35,17 +35,29 @@ paths:
         required: true
       responses:
         "201":
-          description: Successful registration
+          description: User registered successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/inline_response_201'
         "400":
-          description: Bad request - validation error or missing fields
+          description: Bad Request - Missing required fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_400_1'
         "409":
-          description: Conflict - username or email already exists
+          description: Conflict - Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_409_1'
         "500":
-          description: Server error
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_500'
   /user/confirm_email.php:
     get:
       tags:
@@ -74,7 +86,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_1'
+                $ref: '#/components/schemas/inline_response_400_2'
         "500":
           description: Server error
   /user/retrieve_token.php:
@@ -105,7 +117,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_2'
+                $ref: '#/components/schemas/inline_response_400_3'
         "403":
           description: Forbidden - Invalid API key
           content:
@@ -129,7 +141,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_500'
+                $ref: '#/components/schemas/inline_response_500_1'
       security:
       - ApiKeyAuth: []
   /user/request_password_reset.php:
@@ -157,13 +169,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_3'
+                $ref: '#/components/schemas/inline_response_400_4'
         "401":
           description: Unauthorized. Invalid or missing API key.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_3'
+                $ref: '#/components/schemas/inline_response_400_4'
       security:
       - ApiKeyAuth: []
   /user/reset_password.php:
@@ -185,25 +197,25 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_3'
+                $ref: '#/components/schemas/inline_response_400_4'
         "400":
           description: Bad Request. Token or new password is missing.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_3'
+                $ref: '#/components/schemas/inline_response_400_4'
         "401":
           description: Unauthorized. Invalid or missing API key.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_3'
+                $ref: '#/components/schemas/inline_response_400_4'
         "404":
           description: Invalid or expired token.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_3'
+                $ref: '#/components/schemas/inline_response_400_4'
       security:
       - ApiKeyAuth: []
   /user/revoke_api_key.php:
@@ -241,7 +253,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_500_1'
+                $ref: '#/components/schemas/inline_response_500_2'
       security:
       - ApiKeyAuth: []
   /user/login.php:
@@ -397,7 +409,6 @@ components:
       - first_name
       - last_name
       - password
-      - username
       type: object
       properties:
         first_name:
@@ -408,17 +419,15 @@ components:
           type: string
           description: Last name of the user
           example: Doe
-        username:
-          type: string
-          description: Unique username for the user
-          example: jane.doe
         email:
           type: string
           description: Email address of the user
+          format: email
           example: jane.doe@example.com
         password:
           type: string
           description: Password for the user account
+          format: password
           example: 5trong3stPa55w0rdEv3r
     inline_response_200:
       type: object
@@ -539,12 +548,37 @@ components:
           example: User registered successfully. Use the token to confirm your account.
         api_key:
           type: string
-          description: API key for the user
-          example: 8918f7f4c41173b8cc0608363276b8643dc3292c14c371a6462ccf6b252fdbfa
+          example: your_generated_api_key
         confirmation_token:
           type: string
-          description: Token for confirming the user's email
-          example: 9b8f789e4b8c472a841de9a2a4a1b5d2
+          example: your_confirmation_token
+    inline_response_400_1:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: "Password, email, first name, and last name are required."
+    inline_response_409_1:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Email already exists.
+    inline_response_500:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Internal server error. Please try again later.
     inline_response_200_2:
       type: object
       properties:
@@ -554,7 +588,7 @@ components:
         message:
           type: string
           example: Email confirmed successfully. You can now log in.
-    inline_response_400_1:
+    inline_response_400_2:
       type: object
       properties:
         status:
@@ -572,7 +606,7 @@ components:
         confirmation_token:
           type: string
           example: your_confirmation_token_here
-    inline_response_400_2:
+    inline_response_400_3:
       type: object
       properties:
         status:
@@ -608,7 +642,7 @@ components:
         message:
           type: string
           example: Method Not Allowed.
-    inline_response_500:
+    inline_response_500_1:
       type: object
       properties:
         status:
@@ -636,7 +670,7 @@ components:
         reset_token:
           type: string
           description: The token used to reset the password.
-    inline_response_400_3:
+    inline_response_400_4:
       type: object
       properties:
         status:
@@ -667,7 +701,7 @@ components:
           example: System is healthy
         services:
           $ref: '#/components/schemas/inline_response_200_5_services'
-    inline_response_500_1:
+    inline_response_500_2:
       type: object
       properties:
         status:
@@ -677,7 +711,7 @@ components:
           type: string
           example: System has issues
         services:
-          $ref: '#/components/schemas/inline_response_500_1_services'
+          $ref: '#/components/schemas/inline_response_500_2_services'
     inline_response_200_6:
       type: object
       properties:
@@ -753,7 +787,7 @@ components:
           example: operational
         disk_space:
           $ref: '#/components/schemas/inline_response_200_5_services_disk_space'
-    inline_response_500_1_services_disk_space:
+    inline_response_500_2_services_disk_space:
       type: object
       properties:
         status:
@@ -762,7 +796,7 @@ components:
         free_space_mb:
           type: number
           example: 80
-    inline_response_500_1_services:
+    inline_response_500_2_services:
       type: object
       properties:
         database:
@@ -775,7 +809,7 @@ components:
           type: string
           example: down
         disk_space:
-          $ref: '#/components/schemas/inline_response_500_1_services_disk_space'
+          $ref: '#/components/schemas/inline_response_500_2_services_disk_space'
   securitySchemes:
     ApiKeyAuth:
       type: apiKey
