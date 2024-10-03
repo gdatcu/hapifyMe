@@ -59,3 +59,7 @@ input[type="text"] {
 .confirm_err {
     color: red;
 }
+.error_message {
+    color: red; /* Set text color to red */
+    font-weight: bold; /* Optional: Make the text bold */
+}
