@@ -4,7 +4,8 @@ ini_set('display_errors', 1);
 
 require_once('../config.php');
 
-header("Content-Type: application/json");
+// Set Content-Type to HTML
+header("Content-Type: text/html");
 
 // Check if token is provided
 if (!isset($_GET['token'])) {
@@ -44,16 +45,8 @@ function displayPage($status, $message) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Email Confirmation</title>
         <style>
-            @font-face {
-                font-family: "Bellota-LightItalic";
-                src: url("../fonts/Bellota-LightItalic.otf");
-            }
-            @font-face {
-                font-family: "Bellota-BoldItalic";
-                src: url("../fonts/Bellota-BoldItalic.otf");
-            }
             body {
-                font-family: "Bellota-LightItalic", sans-serif;
+                font-family: Arial, sans-serif;
                 background-color: #f4f4f4;
                 margin: 0;
                 padding: 0;
@@ -61,25 +54,21 @@ function displayPage($status, $message) {
                 justify-content: center;
                 align-items: center;
                 height: 100vh;
-                background-image: url("../images/backgrounds/desktop.jpg");
-                background-size: cover;
             }
-            .confirm_box {
-                background-color: #ffffff;
+            .container {
+                background-color: #fff;
                 padding: 20px;
                 border-radius: 8px;
                 box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
                 text-align: center;
                 max-width: 500px;
                 width: 100%;
-                opacity: 0.98;
             }
-            .confirm_header {
+            .container h1 {
                 font-size: 24px;
-                color: #3498db;
-                margin-bottom: 20px;
+                color: ' . ($status === 'success' ? '#2ecc71' : '#e74c3c') . ';
             }
-            .confirm_box p {
+            .container p {
                 font-size: 18px;
                 color: #333;
             }
@@ -99,8 +88,8 @@ function displayPage($status, $message) {
         </style>
     </head>
     <body>
-        <div class="confirm_box">
-            <div class="confirm_header">' . ($status === 'success' ? 'Success!' : 'Error!') . '</div>
+        <div class="container">
+            <h1>' . ($status === 'success' ? 'Success!' : 'Error!') . '</h1>
             <p>' . $message . '</p>
             <a class="button" href="/login">Go to Login</a>
         </div>
