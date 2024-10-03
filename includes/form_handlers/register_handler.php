@@ -20,6 +20,16 @@ $password2 = ""; // password 2
 $date = ""; // Sign up date
 $error_array = array(); // Holds error messages
 
+function isValidPassword($password) {
+    if (strlen($password) < 8) return false; // Minimum length
+    if (!preg_match('/[A-Z]/', $password)) return false; // At least one uppercase letter
+    if (!preg_match('/[a-z]/', $password)) return false; // At least one lowercase letter
+    if (!preg_match('/[0-9]/', $password)) return false; // At least one number
+    if (!preg_match('/[!@#$%^&*(),.?":{}|<>]/', $password)) return false; // At least one special character
+    return true;
+}
+
+
 if (isset($_POST['register_button'])) {
     // Registration form values
     $fname = ucfirst(strtolower(str_replace(' ', '', strip_tags($_POST['reg_fname'])))); // First name
@@ -53,13 +63,13 @@ if (isset($_POST['register_button'])) {
     if (strlen($fname) > 25 || strlen($fname) < 2) array_push($error_array, "Your first name must be between 2 and 25 characters.<br>");
     if (strlen($lname) > 25 || strlen($lname) < 2) array_push($error_array, "Your last name must be between 2 and 25 characters.<br>");
 
-    // Validate passwords
+     // Validate passwords
     if ($password != $password2) {
         array_push($error_array, "Your passwords do not match.<br>");
-    } elseif (preg_match('/[^A-Za-z0-9]/', $password)) {
-        array_push($error_array, "Your password can only contain English characters or numbers.<br>");
-    } elseif (strlen($password) > 30 || strlen($password) < 5) {
-        array_push($error_array, "Your password must be between 5 and 30 characters.<br>");
+    } elseif (!isValidPassword($password)) {
+        array_push($error_array, "Your password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters.<br>");
+    } elseif (strlen($password) > 30 || strlen($password) < 8 {
+        array_push($error_array, "Your password must be between 8 and 30 characters.<br>");
     }
 
     // No errors - proceed with registration
