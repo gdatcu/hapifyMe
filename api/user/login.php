@@ -1,5 +1,14 @@
 <?php
 // Include your database connection and any necessary configuration
+
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// Set CORS headers
+header("Access-Control-Allow-Origin: https://hapifyme.com");
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+header("Access-Control-Allow-Headers: Authorization, Content-Type");
+
 require_once('../config.php');
 
 // Check if the API key is present in the Authorization header
