@@ -1,6 +1,10 @@
 <?php
 // Include your database configuration
-require_once 'config/config.php';
+require_once '../config.php';
+
+// Enable error reporting
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
 // Set the content type to JSON
 header('Content-Type: application/json');
@@ -13,7 +17,7 @@ if ($provided_api_key !== $valid_api_key) {
     http_response_code(403);
     echo json_encode([
         "status" => "error",
-        "message" => "Invalid API key. Please provide a valid API key in the request header."
+        "message" => "Invalid API key."
     ]);
     exit;
 }
@@ -68,4 +72,5 @@ try {
         "message" => "Internal Server Error: " . $e->getMessage()
     ]);
 }
+
 ?>
