@@ -9,10 +9,7 @@ header("Content-Type: application/json");
 // Check if token is provided
 if (!isset($_GET['token'])) {
     http_response_code(400); // Bad Request
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Confirmation token is required.'
-    ]);
+    displayPage('error', 'Confirmation token is required.');
     exit;
 }
 
@@ -26,10 +23,7 @@ $user = $stmt->fetch();
 if (!$user) {
     // If no user is found or already confirmed
     http_response_code(400); // Bad Request
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Invalid or expired confirmation token.'
-    ]);
+    displayPage('error', 'Invalid or expired confirmation token.');
     exit;
 }
 
@@ -37,10 +31,39 @@ if (!$user) {
 $stmt = $pdo->prepare("UPDATE users SET confirmed = 1, is_activated = 1, confirmation_token = NULL WHERE confirmation_token = ?");
 $stmt->execute([$token]);
 
-// Return success response
+// Display success message
 http_response_code(200); // OK
-echo json_encode([
-    'status' => 'success',
-    'message' => 'Email confirmed successfully. You can now log in.'
-]);
-?>
+displayPage('success', 'Email confirmed successfully. You can now log in.');
+
+function displayPage($status, $message) {
+    echo '
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Email Confirmation</title>
+        <link rel="stylesheet" href="../../assets/css/confirm_style.css">
+        <link rel="stylesheet" href="../../assets/register_style.css">
+        <style>
+            @font-face {
+                font-family: "Bellota-LightItalic";
+                src: url("../fonts/Bellota-LightItalic.otf");
+            }
+            @font-face {
+                font-family: "Bellota-BoldItalic";
+                src: url("../fonts/Bellota-BoldItalic.otf");
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrapper">
+            <div class="confirm_box">
+                <div class="confirm_header">' . ($status === 'success' ? 'Success!' : 'Error!') . '</div>
+                <p>' . $message . '</p>
+                <a class="button" href="/login">Go to Login</a>
+            </div>
+        </div>
+    </body>
+    </html>';
+}
