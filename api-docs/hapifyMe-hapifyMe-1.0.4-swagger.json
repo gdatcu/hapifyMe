@@ -63,11 +63,19 @@
                     },
                     "api_key" : {
                       "type" : "string",
-                      "example" : "your_generated_api_key"
+                      "example" : "1234567890abcdef1234567890abcdef12345678"
                     },
                     "confirmation_token" : {
                       "type" : "string",
-                      "example" : "your_confirmation_token"
+                      "example" : "abcdef1234567890abcdef1234567890"
+                    },
+                    "username" : {
+                      "type" : "string",
+                      "example" : "john_doe"
+                    },
+                    "user_id" : {
+                      "type" : "integer",
+                      "example" : 1
                     }
                   }
                 }
@@ -75,7 +83,7 @@
             }
           },
           "400" : {
-            "description" : "Bad Request - Missing required fields",
+            "description" : "Bad Request",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -87,7 +95,7 @@
                     },
                     "message" : {
                       "type" : "string",
-                      "example" : "Password, email, first name, and last name are required."
+                      "enum" : [ "Password, email, first name, and last name are required.", "Password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters." ]
                     }
                   }
                 }
@@ -95,7 +103,7 @@
             }
           },
           "409" : {
-            "description" : "Conflict - Email already exists",
+            "description" : "Conflict",
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -956,8 +964,7 @@
           "password" : {
             "type" : "string",
             "format" : "password",
-            "description" : "Password for the user account",
-            "example" : "5trong3stPa55w0rdEv3r"
+            "description" : "Password must meet the following criteria:\n- Minimum length: 8 characters\n- At least one uppercase letter\n- At least one lowercase letter\n- At least one number\n- At least one special character (!@#$%^&*(),.?\":{}|<>)\n- Cannot contain whitespace or any of the following characters: ; : ' \" \\ / [ ] { } ~ - _\n"
           }
         }
       },

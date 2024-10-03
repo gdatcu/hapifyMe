@@ -47,18 +47,24 @@ paths:
                 properties:
                   status:
                     type: string
-                    example: "success"
+                    example: success
                   message:
                     type: string
-                    example: "User registered successfully. Use the token to confirm your account."
+                    example: User registered successfully. Use the token to confirm your account.
                   api_key:
                     type: string
-                    example: "your_generated_api_key"
+                    example: 1234567890abcdef1234567890abcdef12345678
                   confirmation_token:
                     type: string
-                    example: "your_confirmation_token"
+                    example: abcdef1234567890abcdef1234567890
+                  username:
+                    type: string
+                    example: john_doe
+                  user_id:
+                    type: integer
+                    example: 1
         '400':
-          description: Bad Request - Missing required fields
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -66,12 +72,14 @@ paths:
                 properties:
                   status:
                     type: string
-                    example: "error"
+                    example: error
                   message:
                     type: string
-                    example: "Password, email, first name, and last name are required."
+                    enum:
+                      - Password, email, first name, and last name are required.
+                      - Password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters.
         '409':
-          description: Conflict - Email already exists
+          description: Conflict
           content:
             application/json:
               schema:
@@ -79,10 +87,10 @@ paths:
                 properties:
                   status:
                     type: string
-                    example: "error"
+                    example: error
                   message:
                     type: string
-                    example: "Email already exists."
+                    example: Email already exists.
         '500':
           description: Internal Server Error
           content:
@@ -655,8 +663,14 @@ components:
         password:
           type: string
           format: password
-          description: Password for the user account
-          example: 5trong3stPa55w0rdEv3r
+          description: |
+                    Password must meet the following criteria:
+                    - Minimum length: 8 characters
+                    - At least one uppercase letter
+                    - At least one lowercase letter
+                    - At least one number
+                    - At least one special character (!@#$%^&*(),.?":{}|<>)
+                    - Cannot contain whitespace or any of the following characters: ; : ' " \ / [ ] { } ~ - _
     inline_response_200:
       type: object
       properties:
