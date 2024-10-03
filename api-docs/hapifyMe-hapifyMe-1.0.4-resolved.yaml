@@ -31,7 +31,7 @@ paths:
         content:
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/user_register_php_body'
+              $ref: '#/components/schemas/register_php_body'
         required: true
       responses:
         "201":
@@ -403,18 +403,23 @@ components:
         first_name:
           type: string
           description: First name of the user
+          example: Jane
         last_name:
           type: string
           description: Last name of the user
+          example: Doe
         username:
           type: string
           description: Unique username for the user
+          example: jane.doe
         email:
           type: string
           description: Email address of the user
+          example: jane.doe@example.com
         password:
           type: string
           description: Password for the user account
+          example: 5trong3stPa55w0rdEv3r
     inline_response_200:
       type: object
       properties:
@@ -523,31 +528,6 @@ components:
         message:
           type: string
           example: Description of the error.
-    user_register_php_body:
-      type: object
-      properties:
-        first_name:
-          type: string
-          description: First name of the user
-          example: Ion
-        last_name:
-          type: string
-          description: Last name of the user
-          example: Ion
-        username:
-          type: string
-          description: Username for the account
-          example: ion.ion
-        email:
-          type: string
-          description: User email address
-          format: email
-          example: ion.ion@abc.com
-        password:
-          type: string
-          description: User password
-          format: password
-          example: qazXSW13
     inline_response_201:
       type: object
       properties:
