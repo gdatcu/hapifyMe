@@ -44,8 +44,16 @@ function displayPage($status, $message) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Email Confirmation</title>
         <style>
+            @font-face {
+                font-family: "Bellota-LightItalic";
+                src: url("../fonts/Bellota-LightItalic.otf");
+            }
+            @font-face {
+                font-family: "Bellota-BoldItalic";
+                src: url("../fonts/Bellota-BoldItalic.otf");
+            }
             body {
-                font-family: Arial, sans-serif;
+                font-family: "Bellota-LightItalic", sans-serif;
                 background-color: #f4f4f4;
                 margin: 0;
                 padding: 0;
@@ -53,21 +61,25 @@ function displayPage($status, $message) {
                 justify-content: center;
                 align-items: center;
                 height: 100vh;
+                background-image: url("../images/backgrounds/desktop.jpg");
+                background-size: cover;
             }
-            .container {
-                background-color: #fff;
+            .confirm_box {
+                background-color: #ffffff;
                 padding: 20px;
                 border-radius: 8px;
                 box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
                 text-align: center;
                 max-width: 500px;
                 width: 100%;
+                opacity: 0.98;
             }
-            .container h1 {
+            .confirm_header {
                 font-size: 24px;
-                color: ' . ($status === 'success' ? '#2ecc71' : '#e74c3c') . ';
+                color: #3498db;
+                margin-bottom: 20px;
             }
-            .container p {
+            .confirm_box p {
                 font-size: 18px;
                 color: #333;
             }
@@ -87,8 +99,8 @@ function displayPage($status, $message) {
         </style>
     </head>
     <body>
-        <div class="container">
-            <h1>' . ($status === 'success' ? 'Success!' : 'Error!') . '</h1>
+        <div class="confirm_box">
+            <div class="confirm_header">' . ($status === 'success' ? 'Success!' : 'Error!') . '</div>
             <p>' . $message . '</p>
             <a class="button" href="/login">Go to Login</a>
         </div>
