@@ -28,6 +28,8 @@ if (isset($_POST['confirm_button'])) {
         } else {
             // Push success message to the error array
             array_push($error_array, "<span style='color: #14C800'>" . $result['message'] . "</span><br>");
+            // Optionally, you could set a flag to indicate a successful confirmation
+            $_SESSION['confirmation_success'] = true; // Start a session if not already done
         }
     }
 
