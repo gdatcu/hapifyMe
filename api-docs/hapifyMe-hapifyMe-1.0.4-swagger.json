@@ -447,12 +447,14 @@
                 "properties" : {
                   "token" : {
                     "type" : "string",
-                    "description" : "The password reset token."
+                    "format" : "password",
+                    "description" : "The password reset token received by the user."
                   },
                   "new_password" : {
                     "type" : "string",
                     "format" : "password",
-                    "description" : "The new password for the user."
+                    "description" : "The new password for the user. Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.\n",
+                    "example" : "Password123!"
                   }
                 },
                 "required" : [ "token", "new_password" ]
@@ -462,17 +464,19 @@
         },
         "responses" : {
           "200" : {
-            "description" : "Password updated successfully.",
+            "description" : "Password reset successful",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "type" : "object",
                   "properties" : {
                     "status" : {
-                      "type" : "string"
+                      "type" : "string",
+                      "example" : "success"
                     },
                     "message" : {
-                      "type" : "string"
+                      "type" : "string",
+                      "example" : "Password updated successfully."
                     }
                   }
                 }
@@ -480,17 +484,19 @@
             }
           },
           "400" : {
-            "description" : "Bad Request. Token or new password is missing.",
+            "description" : "Bad Request – Invalid or missing fields",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "type" : "object",
                   "properties" : {
                     "status" : {
-                      "type" : "string"
+                      "type" : "string",
+                      "example" : "error"
                     },
                     "message" : {
-                      "type" : "string"
+                      "type" : "string",
+                      "example" : "Password must be at least 8 characters long and include \nuppercase letters, lowercase letters, numbers, and special characters.\n"
                     }
                   }
                 }
@@ -498,35 +504,39 @@
             }
           },
           "401" : {
-            "description" : "Unauthorized. Invalid or missing API key.",
+            "description" : "Unauthorized – Invalid or missing API key",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "type" : "object",
                   "properties" : {
                     "status" : {
-                      "type" : "string"
+                      "type" : "string",
+                      "example" : "error"
                     },
                     "message" : {
-                      "type" : "string"
+                      "type" : "string",
+                      "example" : "API key is required or Invalid or inactive API key."
                     }
                   }
                 }
               }
             }
           },
-          "404" : {
-            "description" : "Invalid or expired token.",
+          "403" : {
+            "description" : "Forbidden – Invalid or expired reset token",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "type" : "object",
                   "properties" : {
                     "status" : {
-                      "type" : "string"
+                      "type" : "string",
+                      "example" : "error"
                     },
                     "message" : {
-                      "type" : "string"
+                      "type" : "string",
+                      "example" : "Invalid or expired reset token."
                     }
                   }
                 }
