@@ -4,13 +4,16 @@ info:
   description: "The User Management API allows applications to register users, manage logins, handle password resets, and more. \nIt offers security mechanisms such as API key authentication for safe access and various response codes for better debugging.\nSuitable for systems with user profile management, such as web apps, SaaS platforms, and mobile backends.\n"
   version: 1.0.4
 servers:
+- url: https://test.hapifyme.com/api
+  description: Testing environment
+- url: http://localhost:8080/hapifyMe/api
+  description: Local environment
+- url: https://demo.hapifyme.com/api
+  description: Demo environment
+- url: https://hapifyme.com/api
+  description: Production environment
 - url: https://virtserver.swaggerhub.com/hapifyMe/hapifyMe/1.0.4
   description: SwaggerHub API Auto Mocking
-- url: http://localhost:8080/hapifyMe/api
-- url: https://test.hapifyme.com/api
-- url: https://demo.hapifyme.com/api
-- url: https://itf.hapifyme.com/api
-- url: https://hapifyme.com/api
 tags:
 - name: User Management
   description: "Operations related to user registration, login, and profile management."
@@ -74,12 +77,67 @@ paths:
                 $ref: '#/components/schemas/inline_response_400_1'
         "500":
           description: Server error
+  /user/retrieve_token.php:
+    get:
+      tags:
+      - User Management
+      summary: Retrieve confirmation token needed for account activation.
+      description: This API endpoint retrieves the confirmation token for a user based on their username or email. Requires a valid pre-defined API key.
+      operationId: retrieveToken
+      parameters:
+      - name: username_or_email
+        in: query
+        description: The username or email of the user to retrieve the confirmation token.
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Confirmation token retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_3'
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_400_2'
+        "403":
+          description: Forbidden - Invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_403'
+        "404":
+          description: Not Found - No token found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_404_1'
+        "405":
+          description: Method Not Allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_405_1'
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_500'
+      security:
+      - ApiKeyAuth: []
   /user/request_password_reset.php:
     post:
       tags:
       - User Management
       summary: Request password reset
-      description: This API endpoint sends a password reset link to the user's email.
+      description: This API endpoint generates a password reset token for a user based on their email..
       operationId: requestPasswordReset
       requestBody:
         content:
@@ -89,17 +147,23 @@ paths:
         required: true
       responses:
         "200":
-          description: Password reset email sent successfully
+          description: Password reset token generated successfully.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessResponse'
+                $ref: '#/components/schemas/inline_response_200_4'
         "400":
-          description: Bad request - missing required fields.
+          description: Bad Request. Email is required.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: '#/components/schemas/inline_response_400_3'
+        "401":
+          description: Unauthorized. Invalid or missing API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_400_3'
       security:
       - ApiKeyAuth: []
   /user/reset_password.php:
@@ -107,7 +171,7 @@ paths:
       tags:
       - User Management
       summary: Reset password
-      description: Resets the user's password after verifying the reset token.
+      description: This API endpoint resets the user's password after verifying the reset token.
       operationId: resetPassword
       requestBody:
         content:
@@ -117,17 +181,29 @@ paths:
         required: true
       responses:
         "200":
-          description: Password reset successful
+          description: Password updated successfully.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessResponse'
+                $ref: '#/components/schemas/inline_response_400_3'
         "400":
-          description: Bad request - missing required fields or invalid token.
+          description: Bad Request. Token or new password is missing.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: '#/components/schemas/inline_response_400_3'
+        "401":
+          description: Unauthorized. Invalid or missing API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_400_3'
+        "404":
+          description: Invalid or expired token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_400_3'
       security:
       - ApiKeyAuth: []
   /user/revoke_api_key.php:
@@ -159,13 +235,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_200_3'
+                $ref: '#/components/schemas/inline_response_200_5'
         "500":
           description: System has issues
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_500'
+                $ref: '#/components/schemas/inline_response_500_1'
       security:
       - ApiKeyAuth: []
   /user/login.php:
@@ -298,7 +374,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_200_4'
+                $ref: '#/components/schemas/inline_response_200_6'
         "401":
           description: Unauthorized - Invalid username or password
           content:
@@ -310,7 +386,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_405_1'
+                $ref: '#/components/schemas/inline_response_405_2'
       security:
       - ApiKeyAuth: []
 components:
@@ -507,6 +583,60 @@ components:
         message:
           type: string
           example: Invalid confirmation link.
+    inline_response_200_3:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        confirmation_token:
+          type: string
+          example: your_confirmation_token_here
+    inline_response_400_2:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Username or Email is required.
+    inline_response_403:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Invalid API key.
+    inline_response_404_1:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: No confirmation token found for the provided username or email.
+    inline_response_405_1:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Method Not Allowed.
+    inline_response_500:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: "Internal Server Error: <error_message>"
     user_request_password_reset_php_body:
       required:
       - email
@@ -514,7 +644,25 @@ components:
       properties:
         email:
           type: string
-          description: The email address of the user requesting the password reset.
+          description: The user's email address.
+          format: email
+    inline_response_200_4:
+      type: object
+      properties:
+        status:
+          type: string
+        message:
+          type: string
+        reset_token:
+          type: string
+          description: The token used to reset the password.
+    inline_response_400_3:
+      type: object
+      properties:
+        status:
+          type: string
+        message:
+          type: string
     user_reset_password_php_body:
       required:
       - new_password
@@ -523,11 +671,12 @@ components:
       properties:
         token:
           type: string
-          description: The reset token sent to the user's email.
+          description: The password reset token.
         new_password:
           type: string
-          description: The new password the user wants to set.
-    inline_response_200_3:
+          description: The new password for the user.
+          format: password
+    inline_response_200_5:
       type: object
       properties:
         status:
@@ -537,8 +686,8 @@ components:
           type: string
           example: System is healthy
         services:
-          $ref: '#/components/schemas/inline_response_200_3_services'
-    inline_response_500:
+          $ref: '#/components/schemas/inline_response_200_5_services'
+    inline_response_500_1:
       type: object
       properties:
         status:
@@ -548,8 +697,8 @@ components:
           type: string
           example: System has issues
         services:
-          $ref: '#/components/schemas/inline_response_500_services'
-    inline_response_200_4:
+          $ref: '#/components/schemas/inline_response_500_1_services'
+    inline_response_200_6:
       type: object
       properties:
         status:
@@ -567,7 +716,7 @@ components:
         message:
           type: string
           example: Unauthorized - Invalid username or password.
-    inline_response_405_1:
+    inline_response_405_2:
       type: object
       properties:
         status:
@@ -601,7 +750,7 @@ components:
         profile_pic:
           type: string
           example: /images/profile_pics/default.jpg
-    inline_response_200_3_services_disk_space:
+    inline_response_200_5_services_disk_space:
       type: object
       properties:
         status:
@@ -610,7 +759,7 @@ components:
         free_space_mb:
           type: number
           example: 12000
-    inline_response_200_3_services:
+    inline_response_200_5_services:
       type: object
       properties:
         database:
@@ -623,8 +772,8 @@ components:
           type: string
           example: operational
         disk_space:
-          $ref: '#/components/schemas/inline_response_200_3_services_disk_space'
-    inline_response_500_services_disk_space:
+          $ref: '#/components/schemas/inline_response_200_5_services_disk_space'
+    inline_response_500_1_services_disk_space:
       type: object
       properties:
         status:
@@ -633,7 +782,7 @@ components:
         free_space_mb:
           type: number
           example: 80
-    inline_response_500_services:
+    inline_response_500_1_services:
       type: object
       properties:
         database:
@@ -646,7 +795,7 @@ components:
           type: string
           example: down
         disk_space:
-          $ref: '#/components/schemas/inline_response_500_services_disk_space'
+          $ref: '#/components/schemas/inline_response_500_1_services_disk_space'
   securitySchemes:
     ApiKeyAuth:
       type: apiKey
