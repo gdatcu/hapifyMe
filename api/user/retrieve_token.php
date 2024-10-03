@@ -10,8 +10,8 @@ ini_set('display_errors', 1);
 header('Content-Type: application/json');
 
 // API key validation
-$provided_api_key = $_SERVER['HTTP_API_KEY'] ?? '';
-$valid_api_key = '16751b74d1e933e2b403d6273c88ce97550724ae542ffa53e8ea629e23dc0dce'; // Store this securely, e.g., in an environment variable
+$provided_api_key = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+$valid_api_key = '16751b74d1e933e2b403d6273c88ce97550724ae542ffa53e8ea629e23dc0dce'; // Replace with your actual API key
 
 if ($provided_api_key !== $valid_api_key) {
     http_response_code(403);
@@ -72,5 +72,6 @@ try {
         "message" => "Internal Server Error: " . $e->getMessage()
     ]);
 }
+
 
 ?>
