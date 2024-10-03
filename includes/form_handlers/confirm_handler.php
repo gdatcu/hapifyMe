@@ -45,7 +45,7 @@ if (isset($_POST['confirm_button'])) {
                 header('Location: confirm_account.php');
                 exit;
             } else {
-                array_push($error_array, "Unexpected response from the server.");
+                array_push($error_array, "Unexpected response from the server - The token is invalid or has expired.");
             }
         }
 
