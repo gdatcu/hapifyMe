@@ -14,6 +14,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once('../config.php');
 
+function isValidPassword($password) {
+    if (strlen($password) < 8) return false; // Minimum length
+    if (!preg_match('/[A-Z]/', $password)) return false; // At least one uppercase letter
+    if (!preg_match('/[a-z]/', $password)) return false; // At least one lowercase letter
+    if (!preg_match('/[0-9]/', $password)) return false; // At least one number
+    if (!preg_match('/[!@#$%^&*(),.?":{}|<>]/', $password)) return false; // At least one special character
+    return true;
+}
+
 // Check if required fields are provided
 if (!isset($_POST['password']) || !isset($_POST['email']) || !isset($_POST['first_name']) || !isset($_POST['last_name'])) {
     header('HTTP/1.1 400 Bad Request');
