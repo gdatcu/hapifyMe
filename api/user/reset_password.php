@@ -39,12 +39,33 @@ if (!$client) {
 
 // Validate input
 if (!isset($_POST['token']) || !isset($_POST['new_password'])) {
+    header('HTTP/1.1 400 Bad Request');
     echo json_encode(['status' => 'error', 'message' => 'Token and new password are required.']);
     exit;
 }
 
 $token = $_POST['token'];
 $newPassword = $_POST['new_password'];
+
+// Function to validate the password
+function isValidPassword($password) {
+    if (strlen($password) < 8) return false; // Minimum length
+    if (!preg_match('/[A-Z]/', $password)) return false; // At least one uppercase letter
+    if (!preg_match('/[a-z]/', $password)) return false; // At least one lowercase letter
+    if (!preg_match('/[0-9]/', $password)) return false; // At least one number
+    if (!preg_match('/[!@#$%^&*(),.?":{}|<>]/', $password)) return false; // At least one special character
+    return true;
+}
+
+// Validate the new password
+if (!isValidPassword($newPassword)) {
+    header('HTTP/1.1 400 Bad Request');
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters.'
+    ]);
+    exit;
+}
 
 // Hash the new password using bcrypt
 $hashedPassword = password_hash($newPassword, PASSWORD_BCRYPT);
