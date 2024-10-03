@@ -4,39 +4,12 @@ ini_set('display_errors', 1);
 
 require_once('../config.php');
 
-// Set Content-Type to HTML
-header("Content-Type: text/html");
-
-// Check if token is provided
-if (!isset($_GET['token'])) {
-    http_response_code(400); // Bad Request
-    displayPage('error', 'Confirmation token is required.');
-    exit;
-}
-
-$token = $_GET['token'];
-
-// Check if the token exists in the database and get the associated user
-$stmt = $pdo->prepare("SELECT * FROM users WHERE confirmation_token = ? AND confirmed = 0");
-$stmt->execute([$token]);
-$user = $stmt->fetch();
-
-if (!$user) {
-    // If no user is found or already confirmed
-    http_response_code(400); // Bad Request
-    displayPage('error', 'Invalid or expired confirmation token.');
-    exit;
-}
-
-// Update the user to mark them as confirmed and clear the token
-$stmt = $pdo->prepare("UPDATE users SET confirmed = 1, is_activated = 1, confirmation_token = NULL WHERE confirmation_token = ?");
-$stmt->execute([$token]);
-
-// Display success message
-http_response_code(200); // OK
-displayPage('success', 'Email confirmed successfully. You can now log in.');
+header("Content-Type: text/html; charset=UTF-8");
 
 function displayPage($status, $message) {
+    $buttonText = ($status === 'success') ? 'Go to Login' : 'Go Back to Confirm Account';
+    $buttonLink = ($status === 'success') ? '/login' : '/confirm_account.php';
+
     echo '
     <!DOCTYPE html>
     <html lang="en">
@@ -44,55 +17,47 @@ function displayPage($status, $message) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Email Confirmation</title>
-        <style>
-            body {
-                font-family: Arial, sans-serif;
-                background-color: #f4f4f4;
-                margin: 0;
-                padding: 0;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                height: 100vh;
-            }
-            .container {
-                background-color: #fff;
-                padding: 20px;
-                border-radius: 8px;
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-                text-align: center;
-                max-width: 500px;
-                width: 100%;
-            }
-            .container h1 {
-                font-size: 24px;
-                color: ' . ($status === 'success' ? '#2ecc71' : '#e74c3c') . ';
-            }
-            .container p {
-                font-size: 18px;
-                color: #333;
-            }
-            .button {
-                display: inline-block;
-                padding: 10px 20px;
-                background-color: #3498db;
-                color: #fff;
-                text-decoration: none;
-                border-radius: 5px;
-                margin-top: 20px;
-                transition: background-color 0.3s;
-            }
-            .button:hover {
-                background-color: #2980b9;
-            }
-        </style>
+        <link rel="stylesheet" href="/assets/css/confirm_style.css">
     </head>
     <body>
-        <div class="container">
-            <h1>' . ($status === 'success' ? 'Success!' : 'Error!') . '</h1>
-            <p>' . $message . '</p>
-            <a class="button" href="/login">Go to Login</a>
+        <div class="wrapper">
+            <div class="confirm_box">
+                <div class="confirm_header">' . ($status === 'success' ? 'Success!' : 'Error!') . '</div>
+                <p>' . $message . '</p>
+                <a href="' . $buttonLink . '">
+                    <input type="submit" value="' . $buttonText . '">
+                </a>
+            </div>
         </div>
     </body>
     </html>';
+}
+
+try {
+    // Check if token is provided
+    if (!isset($_GET['token'])) {
+        displayPage('error', 'Confirmation token is required.');
+        exit;
+    }
+
+    $token = $_GET['token'];
+
+    // Check if the token exists in the database and get the associated user
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE confirmation_token = ? AND confirmed = 0");
+    $stmt->execute([$token]);
+    $user = $stmt->fetch();
+
+    if (!$user) {
+        displayPage('error', 'Invalid or expired confirmation token.');
+        exit;
+    }
+
+    // Update the user to mark them as confirmed and clear the token
+    $stmt = $pdo->prepare("UPDATE users SET confirmed = 1, is_activated = 1, confirmation_token = NULL WHERE confirmation_token = ?");
+    $stmt->execute([$token]);
+
+    // Show success message
+    displayPage('success', 'Email confirmed successfully. You can now log in.');
+} catch (Exception $e) {
+    displayPage('error', 'An error occurred while processing your request. Please try again later.');
 }
