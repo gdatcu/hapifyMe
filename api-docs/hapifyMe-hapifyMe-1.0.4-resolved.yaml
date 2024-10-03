@@ -76,19 +76,23 @@ paths:
           type: string
       responses:
         "200":
-          description: Successful confirmation
+          description: Email confirmed successfully.
           content:
-            application/json:
+            text/html:
               schema:
-                $ref: '#/components/schemas/inline_response_200_2'
+                $ref: '#/components/schemas/SuccessResponseToken'
         "400":
-          description: Invalid or expired token
+          description: Bad Request.
           content:
-            application/json:
+            text/html:
               schema:
                 $ref: '#/components/schemas/inline_response_400_2'
         "500":
-          description: Server error
+          description: Internal Server Error.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseServer'
   /user/retrieve_token.php:
     get:
       tags:
@@ -111,7 +115,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_200_3'
+                $ref: '#/components/schemas/inline_response_200_2'
         "400":
           description: Bad Request
           content:
@@ -163,7 +167,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_200_4'
+                $ref: '#/components/schemas/inline_response_200_3'
         "400":
           description: Bad Request. Email is required.
           content:
@@ -247,7 +251,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_200_5'
+                $ref: '#/components/schemas/inline_response_200_4'
         "500":
           description: System has issues
           content:
@@ -386,7 +390,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_200_6'
+                $ref: '#/components/schemas/inline_response_200_5'
         "401":
           description: Unauthorized - Invalid username or password
           content:
@@ -543,6 +547,46 @@ components:
         message:
           type: string
           example: Description of the error.
+    SuccessResponseToken:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Email confirmed successfully. You can now log in.
+      description: The response sent when the email confirmation succeeds.
+    ErrorResponseTokenMissing:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Confirmation token is required.
+      description: The response sent when no token is provided in the request.
+    ErrorResponseTokenInvalid:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Invalid or expired confirmation token.
+      description: The response sent when the token is invalid or expired.
+    ErrorResponseServer:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: An error occurred while processing your request. Please try again later.
+      description: The response sent when an internal server error occurs.
     inline_response_201:
       type: object
       properties:
@@ -593,25 +637,11 @@ components:
         message:
           type: string
           example: Internal server error. Please try again later.
-    inline_response_200_2:
-      type: object
-      properties:
-        status:
-          type: string
-          example: success
-        message:
-          type: string
-          example: Email confirmed successfully. You can now log in.
     inline_response_400_2:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: Invalid confirmation link.
-    inline_response_200_3:
+      oneOf:
+      - $ref: '#/components/schemas/ErrorResponseTokenMissing'
+      - $ref: '#/components/schemas/ErrorResponseTokenInvalid'
+    inline_response_200_2:
       type: object
       properties:
         status:
@@ -674,7 +704,7 @@ components:
           type: string
           description: The user's email address.
           format: email
-    inline_response_200_4:
+    inline_response_200_3:
       type: object
       properties:
         status:
@@ -704,7 +734,7 @@ components:
           type: string
           description: The new password for the user.
           format: password
-    inline_response_200_5:
+    inline_response_200_4:
       type: object
       properties:
         status:
@@ -714,7 +744,7 @@ components:
           type: string
           example: System is healthy
         services:
-          $ref: '#/components/schemas/inline_response_200_5_services'
+          $ref: '#/components/schemas/inline_response_200_4_services'
     inline_response_500_2:
       type: object
       properties:
@@ -726,7 +756,7 @@ components:
           example: System has issues
         services:
           $ref: '#/components/schemas/inline_response_500_2_services'
-    inline_response_200_6:
+    inline_response_200_5:
       type: object
       properties:
         status:
@@ -778,7 +808,7 @@ components:
         profile_pic:
           type: string
           example: /images/profile_pics/default.jpg
-    inline_response_200_5_services_disk_space:
+    inline_response_200_4_services_disk_space:
       type: object
       properties:
         status:
@@ -787,7 +817,7 @@ components:
         free_space_mb:
           type: number
           example: 12000
-    inline_response_200_5_services:
+    inline_response_200_4_services:
       type: object
       properties:
         database:
@@ -800,7 +830,7 @@ components:
           type: string
           example: operational
         disk_space:
-          $ref: '#/components/schemas/inline_response_200_5_services_disk_space'
+          $ref: '#/components/schemas/inline_response_200_4_services_disk_space'
     inline_response_500_2_services_disk_space:
       type: object
       properties:

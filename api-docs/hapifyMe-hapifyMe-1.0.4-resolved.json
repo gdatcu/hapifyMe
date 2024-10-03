@@ -123,19 +123,19 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful confirmation",
+            "description": "Email confirmed successfully.",
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_200_2"
+                  "$ref": "#/components/schemas/SuccessResponseToken"
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid or expired token",
+            "description": "Bad Request.",
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
                   "$ref": "#/components/schemas/inline_response_400_2"
                 }
@@ -143,7 +143,14 @@
             }
           },
           "500": {
-            "description": "Server error"
+            "description": "Internal Server Error.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseServer"
+                }
+              }
+            }
           }
         }
       }
@@ -175,7 +182,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_200_3"
+                  "$ref": "#/components/schemas/inline_response_200_2"
                 }
               }
             }
@@ -262,7 +269,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_200_4"
+                  "$ref": "#/components/schemas/inline_response_200_3"
                 }
               }
             }
@@ -402,7 +409,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_200_5"
+                  "$ref": "#/components/schemas/inline_response_200_4"
                 }
               }
             }
@@ -633,7 +640,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_200_6"
+                  "$ref": "#/components/schemas/inline_response_200_5"
                 }
               }
             }
@@ -858,6 +865,62 @@
           }
         }
       },
+      "SuccessResponseToken": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "success"
+          },
+          "message": {
+            "type": "string",
+            "example": "Email confirmed successfully. You can now log in."
+          }
+        },
+        "description": "The response sent when the email confirmation succeeds."
+      },
+      "ErrorResponseTokenMissing": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "Confirmation token is required."
+          }
+        },
+        "description": "The response sent when no token is provided in the request."
+      },
+      "ErrorResponseTokenInvalid": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "Invalid or expired confirmation token."
+          }
+        },
+        "description": "The response sent when the token is invalid or expired."
+      },
+      "ErrorResponseServer": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "An error occurred while processing your request. Please try again later."
+          }
+        },
+        "description": "The response sent when an internal server error occurs."
+      },
       "inline_response_201": {
         "type": "object",
         "properties": {
@@ -929,33 +992,17 @@
           }
         }
       },
-      "inline_response_200_2": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "example": "success"
-          },
-          "message": {
-            "type": "string",
-            "example": "Email confirmed successfully. You can now log in."
-          }
-        }
-      },
       "inline_response_400_2": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "example": "error"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponseTokenMissing"
           },
-          "message": {
-            "type": "string",
-            "example": "Invalid confirmation link."
+          {
+            "$ref": "#/components/schemas/ErrorResponseTokenInvalid"
           }
-        }
+        ]
       },
-      "inline_response_200_3": {
+      "inline_response_200_2": {
         "type": "object",
         "properties": {
           "status": {
@@ -1046,7 +1093,7 @@
           }
         }
       },
-      "inline_response_200_4": {
+      "inline_response_200_3": {
         "type": "object",
         "properties": {
           "status": {
@@ -1090,7 +1137,7 @@
           }
         }
       },
-      "inline_response_200_5": {
+      "inline_response_200_4": {
         "type": "object",
         "properties": {
           "status": {
@@ -1102,7 +1149,7 @@
             "example": "System is healthy"
           },
           "services": {
-            "$ref": "#/components/schemas/inline_response_200_5_services"
+            "$ref": "#/components/schemas/inline_response_200_4_services"
           }
         }
       },
@@ -1122,7 +1169,7 @@
           }
         }
       },
-      "inline_response_200_6": {
+      "inline_response_200_5": {
         "type": "object",
         "properties": {
           "status": {
@@ -1195,7 +1242,7 @@
           }
         }
       },
-      "inline_response_200_5_services_disk_space": {
+      "inline_response_200_4_services_disk_space": {
         "type": "object",
         "properties": {
           "status": {
@@ -1208,7 +1255,7 @@
           }
         }
       },
-      "inline_response_200_5_services": {
+      "inline_response_200_4_services": {
         "type": "object",
         "properties": {
           "database": {
@@ -1224,7 +1271,7 @@
             "example": "operational"
           },
           "disk_space": {
-            "$ref": "#/components/schemas/inline_response_200_5_services_disk_space"
+            "$ref": "#/components/schemas/inline_response_200_4_services_disk_space"
           }
         }
       },

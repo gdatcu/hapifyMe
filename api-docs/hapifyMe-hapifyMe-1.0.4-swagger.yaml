@@ -120,33 +120,26 @@ paths:
           description: The token returned during user registration for verification
       responses:
         '200':
-          description: Successful confirmation
+          description: Email confirmed successfully.
           content:
-            application/json:
+            text/html:
               schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: success
-                  message:
-                    type: string
-                    example: Email confirmed successfully. You can now log in.
+                $ref: '#/components/schemas/SuccessResponseToken'
         '400':
-          description: Invalid or expired token
+          description: Bad Request.
           content:
-            application/json:
+            text/html:
               schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: error
-                  message:
-                    type: string
-                    example: Invalid confirmation link.
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponseTokenMissing'
+                  - $ref: '#/components/schemas/ErrorResponseTokenInvalid'
         '500':
-          description: Server error
+          description: Internal Server Error.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseServer'
+
   /user/retrieve_token.php:
     get:
       tags:
@@ -803,3 +796,47 @@ components:
         message:
           type: string
           example: Description of the error.
+          
+    SuccessResponseToken:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Email confirmed successfully. You can now log in.
+      description: The response sent when the email confirmation succeeds.
+
+    ErrorResponseTokenMissing:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Confirmation token is required.
+      description: The response sent when no token is provided in the request.
+
+    ErrorResponseTokenInvalid:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Invalid or expired confirmation token.
+      description: The response sent when the token is invalid or expired.
+
+    ErrorResponseServer:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: An error occurred while processing your request. Please try again later.
+      description: The response sent when an internal server error occurs.
