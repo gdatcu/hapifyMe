@@ -119,7 +119,8 @@ if (isset($_POST['register_button'])) {
             $mail->addAddress($em, $fname . ' ' . $lname);
             $mail->isHTML(true);
             $mail->Subject = 'Confirm your account';
-            $confirmation_link = "https://test.hapifyme.com/api/user/confirm_email.php?token=$confirmationToken";
+            $confirmation_link = "https://test.hapifyme.com/confirm_account.php?token=$confirmationToken";
+
             $confirmation_page = "https://test.hapifyme.com/confirm_account.php";
             // $mail->Body = "Thank you for registering, $fname!<br><br>
             //                Please confirm your account using the following link:<br>
