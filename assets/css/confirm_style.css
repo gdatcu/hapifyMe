@@ -68,6 +68,9 @@ h1 {
 .message_box {
     margin-top: 20px; /* Space between text and message box */
     font-size: 1.2rem; /* Fixed font size for messages */
+    padding: 10px; /* Add padding */
+    border-radius: 5px; /* Rounded corners */
+    border: 1px solid transparent; /* Border for transition */
 }
 
 /* Error and success message styles */
@@ -87,6 +90,7 @@ h1 {
     padding: 8px 12px; /* Padding for link */
     border-radius: 5px; /* Rounded corners */
     transition: background-color 0.3s, color 0.3s; /* Smooth transition */
+    display: inline-block; /* Prevent overlap */
 }
 
 .message_box a:hover {
