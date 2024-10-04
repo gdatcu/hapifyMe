@@ -1,8 +1,3 @@
-<?php
-session_start(); // Start session
-require 'config/config.php'; // Adjust this if your config path differs
-require 'includes/form_handlers/confirm_handler.php'; // Include handler
-?>
 <!DOCTYPE html>
 <html lang="en">
     <head>
