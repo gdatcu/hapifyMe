@@ -13,41 +13,43 @@ html, body {
     margin: 0;
     padding: 0;
     font-family: 'Bellota-LightItalic', sans-serif;
-    display: flex; /* Flexbox for body */
-    justify-content: center; /* Center horizontally */
-    align-items: center; /* Center vertically */
+    background-image: url("../images/backgrounds/desktop.jpg");
+    background-size: cover;
+    background-position: center;
 }
 
 .wrapper {
-    width: 100%; /* Full width */
-    padding: 20px; /* Padding for smaller screens */
-    box-sizing: border-box; /* Ensure padding is included in total width/height */
+    display: flex; /* Flexbox for centering */
+    justify-content: center; /* Center horizontally */
+    align-items: center; /* Center vertically */
+    height: 100%; /* Full height */
 }
 
 .confirm_box {
-    background-color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.9); /* Semi-transparent white */
     border: 1px solid #EDEDED;
     border-radius: 7px;
     padding: 5% 5%; /* Responsive padding */
-    width: 90%; /* Take almost full width of the screen */
-    max-width: 800px; /* Maximum width for larger screens */
-    text-align: center;
-    opacity: 0.98;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+    width: 90%; /* Responsive width */
+    max-width: 600px; /* Set maximum width */
+    text-align: center; /* Center text */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Shadow for depth */
 }
 
-/* Base styles for elements */
 .confirm_header {
+    display: flex; /* Flexbox for layout */
+    justify-content: center; /* Center content */
+    align-items: center; /* Center logo and title */
     font-size: 4vw; /* Responsive font size */
     color: #3498db;
-    margin-bottom: 10px; /* Reduced margin for better spacing */
+    margin-bottom: 10px; /* Spacing */
     font-family: 'Bellota-BoldItalic', sans-serif;
 }
 
 .confirm_header .logo {
-    width: 10%; /* Responsive logo size */
+    width: 60px; /* Fixed logo size */
     height: auto; /* Maintain aspect ratio */
-    margin-bottom: 10px; /* Space between logo and title */
+    margin-right: 10px; /* Space between logo and title */
 }
 
 .confirm_text {
@@ -61,7 +63,7 @@ html, body {
     font-size: 2.5vw; /* Responsive font size */
 }
 
-/* Add styling for success and error messages */
+/* Error and success message styles */
 .error_message {
     color: red;
 }
@@ -71,19 +73,19 @@ html, body {
 }
 
 .message_box a {
-    color: #3498db; /* Blue color for the link */
-    font-weight: bold; /* Make the link bold */
+    color: #3498db; /* Link color */
+    font-weight: bold; /* Bold text */
     text-decoration: none; /* Remove underline */
-    border: 1px solid #3498db; /* Border to define the button */
-    padding: 10px 15px; /* Padding for the link */
+    border: 1px solid #3498db; /* Border for link */
+    padding: 10px 15px; /* Padding for link */
     border-radius: 5px; /* Rounded corners */
-    transition: background-color 0.3s, color 0.3s; /* Smooth transition effects */
+    transition: background-color 0.3s, color 0.3s; /* Smooth transition */
     font-size: 2.5vw; /* Responsive link size */
 }
 
 .message_box a:hover {
-    background-color: #3498db; /* Change background on hover */
-    color: #ffffff; /* Change text color on hover */
+    background-color: #3498db; /* Background on hover */
+    color: #ffffff; /* Text color on hover */
 }
 
 /* Responsive styles */
@@ -93,7 +95,7 @@ html, body {
     }
 
     .confirm_header {
-        font-size: 6vw; /* Larger font size for headers */
+        font-size: 5vw; /* Larger font size for headers */
     }
 
     .confirm_text {
@@ -106,10 +108,6 @@ html, body {
 
     .message_box a {
         padding: 12px 20px; /* Larger padding for links */
-    }
-
-    .logo {
-        width: 80px; /* Increase logo size */
     }
 }
 
@@ -132,9 +130,5 @@ html, body {
 
     .message_box a {
         padding: 8px 12px; /* Smaller padding for links */
-    }
-
-    .logo {
-        width: 40px; /* Decrease logo size */
     }
 }
