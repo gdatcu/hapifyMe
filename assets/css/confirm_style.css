@@ -157,3 +157,10 @@ input[type="submit"]:hover {
         font-size: 14px;
     }
 }
+
+.confirm_text {
+    font-size: 20px; /* Updated font size for visibility */
+    color: #3498db; /* Set color to a blue shade */
+    margin: 5px 0 15px; /* Reduced top margin for better positioning */
+    font-weight: bold; /* Make it bold for emphasis */
+}
