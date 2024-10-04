@@ -9,6 +9,41 @@ require 'includes/form_handlers/confirm_handler.php'; // Include handler
         <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon_io/favicon-32x32.png">
         <link rel="stylesheet" type="text/css" href="assets/css/confirm_style.css">
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
+        <script>
+            $(document).ready(function() {
+                // Handle form submission via AJAX
+                $("#confirmation_form").submit(function(event) {
+                    event.preventDefault(); // Prevent normal form submission
+
+                    var confirmationToken = $("input[name='confirmation_token']").val(); // Get token
+
+                    if (confirmationToken === "") {
+                        $(".message_box").html("<p class='error_message'>Please enter the confirmation token.</p>");
+                        return;
+                    }
+
+                    // Make the AJAX request to confirm the email
+                    $.ajax({
+                        url: 'https://test.hapifyme.com/api/user/confirm_email.php',
+                        method: 'GET',
+                        data: {
+                            token: confirmationToken
+                        },
+                        success: function(response) {
+                            // Display the message based on the response
+                            if (response.status === 'success') {
+                                $(".message_box").html("<p class='success_message'>" + response.message + " <a href='/login'>Go to Login</a></p>");
+                            } else {
+                                $(".message_box").html("<p class='error_message'>" + response.message + "</p>");
+                            }
+                        },
+                        error: function() {
+                            $(".message_box").html("<p class='error_message'>An unexpected error occurred. Please try again later.</p>");
+                        }
+                    });
+                });
+            });
+        </script>
     </head>
     <body>
         <div class="wrapper">
@@ -20,28 +55,15 @@ require 'includes/form_handlers/confirm_handler.php'; // Include handler
 
                 <!-- Confirmation Form -->
                 <div id="confirmation_form">
-                    <form action="confirm_account.php" method="POST">
+                    <form method="POST">
                         <input type="text" name="confirmation_token" placeholder="Enter Confirmation Token" required>
                         <br>
                         <input type="submit" name="confirm_button" value="Confirm">
                         <br>
-
-                        <?php
-                        // Display error or success messages
-                        if (!empty($error_array)) {
-                            foreach ($error_array as $error) {
-                                echo "<p class='error_message'>$error</p>";
-                            }
-                        }
-
-                        // Display success message if set in session
-                        if (isset($_SESSION['confirmation_success'])) {
-                            echo "<p class='success_message'>Your account has been confirmed successfully! <a href='/login'>Go to Login</a></p>";
-                            // Clear session flag to avoid message re-display on page reload
-                            unset($_SESSION['confirmation_success']);
-                        }
-                        ?>
                     </form>
+
+                    <!-- Message Box to display errors or success -->
+                    <div class="message_box"></div>
                 </div>
             </div>
         </div>
