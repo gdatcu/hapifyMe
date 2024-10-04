@@ -10,18 +10,12 @@
 
 html, body {
     height: 100%;
-    min-height: 100%;
     margin: 0;
     padding: 0;
     font-family: 'Bellota-LightItalic', sans-serif;
-}
-
-body {
-    background-image: url("../images/backgrounds/desktop.jpg");
-    background-size: cover;
-    background-position: center;
-    width: 100%;
-    height: 100%;
+    display: flex; /* Flexbox for body */
+    justify-content: center; /* Center horizontally */
+    align-items: center; /* Center vertically */
 }
 
 .wrapper {
@@ -29,7 +23,9 @@ body {
     justify-content: center;
     align-items: center;
     height: 100%;
-    padding: 20px;
+    width: 100%; /* Full width */
+    padding: 20px; /* Padding for smaller screens */
+    box-sizing: border-box; /* Ensure padding is included in total width/height */
 }
 
 .confirm_box {
@@ -37,132 +33,36 @@ body {
     border: 1px solid #EDEDED;
     border-radius: 7px;
     padding: 20px;
-    width: 100%;
-    max-width: 500px;
+    width: 100%; /* Full width */
+    max-width: 500px; /* Maximum width for larger screens */
     text-align: center;
     opacity: 0.98;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
 }
 
 .confirm_header {
     font-size: 24px;
     color: #3498db;
-    margin-bottom: 10px; /* Adjusted for better spacing */
+    margin-bottom: 20px;
     font-family: 'Bellota-BoldItalic', sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.confirm_header img.logo {
-    width: 50px;
-    height: 50px;
-    margin-right: 10px;
 }
 
 .confirm_text {
-    font-size: 20px; /* Updated font size for visibility */
     color: #333;
-    margin: 5px 0 15px; /* Reduced top margin for better positioning */
-    font-weight: bold; /* Make it bold for emphasis */
+    margin: 10px 0; /* Adjust margin for spacing */
 }
 
 .message_box {
-    margin-top: 15px; /* Reduced margin to bring it closer to the confirm_text */
+    margin-top: 20px; /* Space between text and message box */
+}
+
+/* Add styling for success and error messages */
+.error_message {
+    color: red;
 }
 
 .success_message {
     color: green;
-    font-weight: bold; /* Make success messages stand out */
-    background-color: #e0f7e0; /* Light green background */
-    border: 1px solid #4CAF50; /* Green border */
-    padding: 10px; /* Padding for better visibility */
-    border-radius: 5px; /* Rounded corners */
-    margin-bottom: 15px; /* Added bottom margin to separate from the next element */
-}
-
-.error_message {
-    color: red;
-    font-weight: bold; /* Make error messages stand out */
-    background-color: #f8d7da; /* Light red background */
-    border: 1px solid #dc3545; /* Red border */
-    padding: 10px; /* Padding for better visibility */
-    border-radius: 5px; /* Rounded corners */
-    margin-bottom: 15px; /* Added bottom margin to separate from the next element */
-}
-
-input[type="submit"] {
-    background-color: #3498db;
-    border: 1px solid #3498db;
-    border-radius: 3px;
-    padding: 10px 20px;
-    color: #fff;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    font-family: 'Bellota-BoldItalic', sans-serif;
-}
-
-input[type="submit"]:hover {
-    background-color: #2C6C96;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-    .confirm_box {
-        width: 90%;
-        padding: 15px;
-    }
-    
-    .confirm_header h1 {
-        font-size: 20px;
-    }
-
-    .confirm_header img.logo {
-        width: 40px;
-        height: 40px;
-    }
-
-    .confirm_text {
-        font-size: 18px;
-    }
-
-    input[type="submit"] {
-        font-size: 14px;
-    }
-
-    p {
-        font-size: 16px;
-    }
-}
-
-@media (max-width: 480px) {
-    .confirm_header h1 {
-        font-size: 18px;
-    }
-
-    .confirm_header img.logo {
-        width: 35px;
-        height: 35px;
-    }
-
-    .confirm_text {
-        font-size: 16px;
-    }
-
-    input[type="submit"] {
-        font-size: 12px;
-    }
-
-    p {
-        font-size: 14px;
-    }
-}
-
-.confirm_text {
-    font-size: 20px; /* Updated font size for visibility */
-    color: #3498db; /* Set color to a blue shade */
-    margin: 5px 0 15px; /* Reduced top margin for better positioning */
-    font-weight: bold; /* Make it bold for emphasis */
 }
 
 .message_box a {
