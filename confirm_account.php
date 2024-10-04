@@ -54,7 +54,12 @@ require 'includes/form_handlers/confirm_handler.php'; // Include handler
                 <p class="confirm_text">Confirm your account below!</p>
                 
                 <!-- Message Box to display errors or success -->
-                <div class="message_box"></div>
+                <div class="message_box">
+    <p class="success_message">
+        Email confirmed successfully. You can now log in. 
+        <a href="/login">Go to Login</a>
+    </p>
+</div>
             </div>
         </div>
     </body>
