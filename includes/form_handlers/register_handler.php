@@ -199,7 +199,7 @@ $mail->Body = "
     <div class='container'>
         <!-- Email Header with Logo -->
         <div class='header'>
-            <img src='https://test.hapifyme.com/media/logo_3.png' alt='hapifyMe Logo'>
+            <img src='https://test.hapifyme.com/media/logo/logo_3.png' alt='hapifyMe Logo'>
         </div>
 
         <!-- Email Content -->
