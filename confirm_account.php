@@ -62,7 +62,9 @@ require 'includes/form_handlers/confirm_handler.php'; // Include handler
             <p class="confirm_text">Confirm your account below!</p>
             
             <!-- Message Box to display errors or success -->
-            <div class="message_box"><p class="error_message">Invalid or expired confirmation token.</p></div>
+            <div class="message_box">
+                <p class="error_message">Invalid or expired confirmation token.</p>
+            </div>
         </div>
     </div>
 </body>
