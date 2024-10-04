@@ -62,11 +62,12 @@ body {
 .confirm_text {
     font-size: 20px; /* Updated font size for visibility */
     color: #333;
-    margin: 15px 0; /* Updated margin for spacing */
+    margin: 5px 0 15px; /* Reduced top margin for better positioning */
+    font-weight: bold; /* Make it bold for emphasis */
 }
 
 .message_box {
-    margin-top: 20px; /* Added margin to separate messages from the confirm_text */
+    margin-top: 15px; /* Reduced margin to bring it closer to the confirm_text */
 }
 
 .success_message {
@@ -76,6 +77,7 @@ body {
     border: 1px solid #4CAF50; /* Green border */
     padding: 10px; /* Padding for better visibility */
     border-radius: 5px; /* Rounded corners */
+    margin-bottom: 15px; /* Added bottom margin to separate from the next element */
 }
 
 .error_message {
@@ -85,6 +87,7 @@ body {
     border: 1px solid #dc3545; /* Red border */
     padding: 10px; /* Padding for better visibility */
     border-radius: 5px; /* Rounded corners */
+    margin-bottom: 15px; /* Added bottom margin to separate from the next element */
 }
 
 input[type="submit"] {
