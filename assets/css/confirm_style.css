@@ -57,17 +57,23 @@ html, body {
 h1 {
     font-size: 3.5vw; /* Responsive font size for title */
     margin: 0; /* Remove default margin */
+    max-font-size: 30px; /* Limit maximum font size */
+    min-font-size: 24px; /* Limit minimum font size */
 }
 
 .confirm_text {
     color: #333;
     font-size: 3vw; /* Responsive font size */
     margin: 10px 0; /* Adjust margin for spacing */
+    max-font-size: 20px; /* Limit maximum font size */
+    min-font-size: 16px; /* Limit minimum font size */
 }
 
 .message_box {
     margin-top: 20px; /* Space between text and message box */
     font-size: 2.5vw; /* Responsive font size */
+    max-font-size: 18px; /* Limit maximum font size */
+    min-font-size: 14px; /* Limit minimum font size */
 }
 
 /* Error and success message styles */
@@ -88,6 +94,8 @@ h1 {
     border-radius: 5px; /* Rounded corners */
     transition: background-color 0.3s, color 0.3s; /* Smooth transition */
     font-size: 2.5vw; /* Responsive link size */
+    max-font-size: 16px; /* Limit maximum font size */
+    min-font-size: 14px; /* Limit minimum font size */
 }
 
 .message_box a:hover {
@@ -112,14 +120,20 @@ h1 {
 
     h1 {
         font-size: 4.5vw; /* Larger font size for title */
+        max-font-size: 35px; /* Limit maximum font size */
+        min-font-size: 25px; /* Limit minimum font size */
     }
 
     .confirm_text {
         font-size: 4vw; /* Larger font size for text */
+        max-font-size: 24px; /* Limit maximum font size */
+        min-font-size: 18px; /* Limit minimum font size */
     }
 
     .message_box {
         font-size: 3vw; /* Larger font size for messages */
+        max-font-size: 20px; /* Limit maximum font size */
+        min-font-size: 16px; /* Limit minimum font size */
     }
 
     .message_box a {
@@ -143,14 +157,20 @@ h1 {
 
     h1 {
         font-size: 3.5vw; /* Smaller font size for title */
+        max-font-size: 30px; /* Limit maximum font size */
+        min-font-size: 22px; /* Limit minimum font size */
     }
 
     .confirm_text {
         font-size: 3.5vw; /* Smaller font size for text */
+        max-font-size: 20px; /* Limit maximum font size */
+        min-font-size: 14px; /* Limit minimum font size */
     }
 
     .message_box {
         font-size: 2.2vw; /* Smaller font size for messages */
+        max-font-size: 18px; /* Limit maximum font size */
+        min-font-size: 12px; /* Limit minimum font size */
     }
 
     .message_box a {
