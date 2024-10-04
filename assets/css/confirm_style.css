@@ -36,6 +36,7 @@ html, body {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Shadow for depth */
 }
 
+/* Adjustments for confirm_header */
 .confirm_header {
     display: flex; /* Flexbox for layout */
     justify-content: center; /* Center content */
@@ -44,12 +45,18 @@ html, body {
     color: #3498db;
     margin-bottom: 10px; /* Spacing */
     font-family: 'Bellota-BoldItalic', sans-serif;
+    height: 80px; /* Fixed height for the header */
 }
 
 .confirm_header .logo {
-    width: 60px; /* Fixed logo size */
+    width: 50px; /* Adjust logo size */
     height: auto; /* Maintain aspect ratio */
     margin-right: 10px; /* Space between logo and title */
+}
+
+h1 {
+    font-size: 3.5vw; /* Responsive font size for title */
+    margin: 0; /* Remove default margin */
 }
 
 .confirm_text {
@@ -96,6 +103,15 @@ html, body {
 
     .confirm_header {
         font-size: 5vw; /* Larger font size for headers */
+        height: 100px; /* Increase height for larger screens */
+    }
+
+    .confirm_header .logo {
+        width: 70px; /* Larger logo size for larger screens */
+    }
+
+    h1 {
+        font-size: 4.5vw; /* Larger font size for title */
     }
 
     .confirm_text {
@@ -118,6 +134,15 @@ html, body {
 
     .confirm_header {
         font-size: 5vw; /* Smaller font size for headers */
+        height: 60px; /* Decrease height for smaller screens */
+    }
+
+    .confirm_header .logo {
+        width: 40px; /* Smaller logo size for smaller screens */
+    }
+
+    h1 {
+        font-size: 3.5vw; /* Smaller font size for title */
     }
 
     .confirm_text {
