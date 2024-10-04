@@ -29,9 +29,10 @@ html, body {
     background-color: rgba(255, 255, 255, 0.9); /* Semi-transparent white */
     border: 1px solid #EDEDED;
     border-radius: 7px;
-    padding: 5% 5%; /* Responsive padding */
+    padding: 5%; /* Responsive padding */
     width: 90%; /* Responsive width */
-    max-width: 600px; /* Set maximum width */
+    max-width: 500px; /* Set maximum width */
+    min-width: 300px; /* Set minimum width */
     text-align: center; /* Center text */
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Shadow for depth */
 }
@@ -41,11 +42,10 @@ html, body {
     display: flex; /* Flexbox for layout */
     justify-content: center; /* Center content */
     align-items: center; /* Center logo and title */
-    font-size: 4vw; /* Responsive font size */
+    font-size: 1.8rem; /* Fixed font size for consistency */
     color: #3498db;
     margin-bottom: 10px; /* Spacing */
     font-family: 'Bellota-BoldItalic', sans-serif;
-    height: 80px; /* Fixed height for the header */
 }
 
 .confirm_header .logo {
@@ -55,25 +55,19 @@ html, body {
 }
 
 h1 {
-    font-size: 3.5vw; /* Responsive font size for title */
+    font-size: 1.5rem; /* Fixed font size for title */
     margin: 0; /* Remove default margin */
-    max-font-size: 30px; /* Limit maximum font size */
-    min-font-size: 24px; /* Limit minimum font size */
 }
 
 .confirm_text {
     color: #333;
-    font-size: 3vw; /* Responsive font size */
+    font-size: 1.2rem; /* Fixed font size for text */
     margin: 10px 0; /* Adjust margin for spacing */
-    max-font-size: 20px; /* Limit maximum font size */
-    min-font-size: 16px; /* Limit minimum font size */
 }
 
 .message_box {
     margin-top: 20px; /* Space between text and message box */
-    font-size: 2.5vw; /* Responsive font size */
-    max-font-size: 18px; /* Limit maximum font size */
-    min-font-size: 14px; /* Limit minimum font size */
+    font-size: 1.2rem; /* Fixed font size for messages */
 }
 
 /* Error and success message styles */
@@ -90,12 +84,9 @@ h1 {
     font-weight: bold; /* Bold text */
     text-decoration: none; /* Remove underline */
     border: 1px solid #3498db; /* Border for link */
-    padding: 10px 15px; /* Padding for link */
+    padding: 8px 12px; /* Padding for link */
     border-radius: 5px; /* Rounded corners */
     transition: background-color 0.3s, color 0.3s; /* Smooth transition */
-    font-size: 2.5vw; /* Responsive link size */
-    max-font-size: 16px; /* Limit maximum font size */
-    min-font-size: 14px; /* Limit minimum font size */
 }
 
 .message_box a:hover {
@@ -104,76 +95,54 @@ h1 {
 }
 
 /* Responsive styles */
-@media (min-width: 768px) {
+@media (max-width: 767px) {
     .confirm_box {
-        padding: 30px; /* Increase padding for larger screens */
+        padding: 10px; /* Decrease padding for smaller screens */
     }
 
     .confirm_header {
-        font-size: 5vw; /* Larger font size for headers */
-        height: 100px; /* Increase height for larger screens */
-    }
-
-    .confirm_header .logo {
-        width: 70px; /* Larger logo size for larger screens */
+        font-size: 1.6rem; /* Smaller font size for headers */
     }
 
     h1 {
-        font-size: 4.5vw; /* Larger font size for title */
-        max-font-size: 35px; /* Limit maximum font size */
-        min-font-size: 25px; /* Limit minimum font size */
+        font-size: 1.4rem; /* Smaller font size for title */
     }
 
     .confirm_text {
-        font-size: 4vw; /* Larger font size for text */
-        max-font-size: 24px; /* Limit maximum font size */
-        min-font-size: 18px; /* Limit minimum font size */
+        font-size: 1.1rem; /* Smaller font size for text */
     }
 
     .message_box {
-        font-size: 3vw; /* Larger font size for messages */
-        max-font-size: 20px; /* Limit maximum font size */
-        min-font-size: 16px; /* Limit minimum font size */
+        font-size: 1.1rem; /* Smaller font size for messages */
     }
 
     .message_box a {
-        padding: 12px 20px; /* Larger padding for links */
+        padding: 6px 10px; /* Smaller padding for links */
     }
 }
 
-@media (max-width: 767px) {
+@media (min-width: 768px) {
     .confirm_box {
-        padding: 15px; /* Decrease padding for smaller screens */
+        padding: 20px; /* Increase padding for larger screens */
     }
 
     .confirm_header {
-        font-size: 5vw; /* Smaller font size for headers */
-        height: 60px; /* Decrease height for smaller screens */
-    }
-
-    .confirm_header .logo {
-        width: 40px; /* Smaller logo size for smaller screens */
+        font-size: 2rem; /* Larger font size for headers */
     }
 
     h1 {
-        font-size: 3.5vw; /* Smaller font size for title */
-        max-font-size: 30px; /* Limit maximum font size */
-        min-font-size: 22px; /* Limit minimum font size */
+        font-size: 1.8rem; /* Larger font size for title */
     }
 
     .confirm_text {
-        font-size: 3.5vw; /* Smaller font size for text */
-        max-font-size: 20px; /* Limit maximum font size */
-        min-font-size: 14px; /* Limit minimum font size */
+        font-size: 1.5rem; /* Larger font size for text */
     }
 
     .message_box {
-        font-size: 2.2vw; /* Smaller font size for messages */
-        max-font-size: 18px; /* Limit maximum font size */
-        min-font-size: 12px; /* Limit minimum font size */
+        font-size: 1.5rem; /* Larger font size for messages */
     }
 
     .message_box a {
-        padding: 8px 12px; /* Smaller padding for links */
+        padding: 10px 15px; /* Larger padding for links */
     }
 }
