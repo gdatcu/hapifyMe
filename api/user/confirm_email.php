@@ -7,41 +7,17 @@ header("Access-Control-Allow-Origin: https://hapifyme.com");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Authorization, Content-Type");
 
-require_once('../config.php');
+require_once('../config.php'); // Include your DB connection config
 
-header("Content-Type: text/html; charset=UTF-8");
-
-function displayPage($status, $message) {
-    $buttonText = ($status === 'success') ? 'Go to Login' : 'Go Back to Confirm Account';
-    $buttonLink = ($status === 'success') ? '/login' : '/confirm_account.php';
-
-    echo '
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Email Confirmation</title>
-        <link rel="stylesheet" href="/assets/css/confirm_style.css">
-    </head>
-    <body>
-        <div class="wrapper">
-            <div class="confirm_box">
-                <div class="confirm_header">' . ($status === 'success' ? 'Success!' : 'Error!') . '</div>
-                <p>' . $message . '</p>
-                <a href="' . $buttonLink . '">
-                    <input type="submit" value="' . $buttonText . '">
-                </a>
-            </div>
-        </div>
-    </body>
-    </html>';
-}
+header("Content-Type: application/json; charset=UTF-8");
 
 try {
     // Check if token is provided
-    if (!isset($_GET['token'])) {
-        displayPage('error', 'Confirmation token is required.');
+    if (!isset($_GET['token']) || empty($_GET['token'])) {
+        echo json_encode([
+            "status" => "error",
+            "message" => "Confirmation token is required."
+        ]);
         exit;
     }
 
@@ -53,7 +29,10 @@ try {
     $user = $stmt->fetch();
 
     if (!$user) {
-        displayPage('error', 'Invalid or expired confirmation token.');
+        echo json_encode([
+            "status" => "error",
+            "message" => "Invalid or expired confirmation token."
+        ]);
         exit;
     }
 
@@ -61,8 +40,15 @@ try {
     $stmt = $pdo->prepare("UPDATE users SET confirmed = 1, is_activated = 1, confirmation_token = NULL WHERE confirmation_token = ?");
     $stmt->execute([$token]);
 
-    // Show success message
-    displayPage('success', 'Email confirmed successfully. You can now log in.');
+    // Return success message
+    echo json_encode([
+        "status" => "success",
+        "message" => "Email confirmed successfully. You can now log in."
+    ]);
 } catch (Exception $e) {
-    displayPage('error', 'An error occurred while processing your request. Please try again later.');
+    echo json_encode([
+        "status" => "error",
+        "message" => "An error occurred while processing your request. Please try again later."
+    ]);
+    exit;
 }
