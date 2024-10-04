@@ -7,12 +7,11 @@ header("Access-Control-Allow-Origin: https://hapifyme.com");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Authorization, Content-Type");
 
-require_once('../config.php'); // Include your DB connection config
+require_once('../config.php');
 
 header("Content-Type: application/json; charset=UTF-8");
 
 try {
-    // Check if token is provided
     if (!isset($_GET['token']) || empty($_GET['token'])) {
         echo json_encode([
             "status" => "error",
@@ -23,7 +22,6 @@ try {
 
     $token = $_GET['token'];
 
-    // Check if the token exists in the database and get the associated user
     $stmt = $pdo->prepare("SELECT * FROM users WHERE confirmation_token = ? AND confirmed = 0");
     $stmt->execute([$token]);
     $user = $stmt->fetch();
@@ -36,11 +34,9 @@ try {
         exit;
     }
 
-    // Update the user to mark them as confirmed and clear the token
     $stmt = $pdo->prepare("UPDATE users SET confirmed = 1, is_activated = 1, confirmation_token = NULL WHERE confirmation_token = ?");
     $stmt->execute([$token]);
 
-    // Return success message
     echo json_encode([
         "status" => "success",
         "message" => "Email confirmed successfully. You can now log in."
@@ -50,5 +46,4 @@ try {
         "status" => "error",
         "message" => "An error occurred while processing your request. Please try again later."
     ]);
-    exit;
 }
