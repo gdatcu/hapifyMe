@@ -116,18 +116,22 @@ Login or sign up below!
     <input type="submit" name="register_button" value="Register">
     <br>
 
-   <!-- Display the success message container only if there is a message -->
-   <?php if(in_array("You're all set! Go ahead and login!<br>", $error_array) || in_array("Please check your email to activate your account.<br>", $error_array)): ?>
+     <!-- Display the success message container only if there is a success message -->
+     <?php 
+    if(in_array("<span style='color: #14C800'>You're all set! Go ahead and login!</span><br>", $error_array) || 
+       in_array("<span style='color: #14C800'>Please check your email to activate your account.</span><br>", $error_array)) { ?>
+       
         <div class="success-message">
-            <?php if(in_array("You're all set! Go ahead and login!<br>", $error_array)) 
-                echo "<span>You're all set! Go ahead and login!</span><br>"; ?>
-            <?php if(in_array("Please check your email to activate your account.<br>", $error_array)) 
-                echo "<span>Please check your email to activate your account.</span><br>"; ?>
+            <?php if(in_array("<span style='color: #14C800'>You're all set! Go ahead and login!</span><br>", $error_array)) 
+                echo "<span style='color: #14C800'>You're all set! Go ahead and login!</span><br>"; ?>
+            <?php if(in_array("<span style='color: #14C800'>Please check your email to activate your account.</span><br>", $error_array)) 
+                echo "<span style='color: #14C800'>Please check your email to activate your account.</span><br>"; ?>
         </div>
-    <?php endif; ?>
+    <?php } ?>
 
     <!-- Sign-in link -->
     <a href="#" id="signin" class="signin">Already have an account? Sign in here!</a>
+
 </form>
 
             </div>
