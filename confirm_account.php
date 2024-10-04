@@ -50,9 +50,9 @@ require 'includes/form_handlers/confirm_handler.php'; // Include handler
                 <div class="confirm_header">
                     <img src="https://test.hapifyme.com/media/logo_3.png" alt="hapifyMe logo" class="logo">
                     <h1>hapifyMe.</h1>
-                    <p>Confirm your account below!</p>
                 </div>
-
+                <p class="confirm_text">Confirm your account below!</p>
+                
                 <!-- Message Box to display errors or success -->
                 <div class="message_box"></div>
             </div>
