@@ -35,7 +35,7 @@ Cypress.Commands.add('registerUser', ({
   lastName = `Doe${getRandomString()}`,
   email = `${firstName}.${lastName}@example.com`,
   email2 = '',
-  password = 'qazXSW13',
+  password = 'qazXSW@13',
   password2 = '',
   expectErrorFnLen = false,
   expectErrorLnLen = false,
