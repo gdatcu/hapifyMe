@@ -81,6 +81,7 @@ describe('Register Page Tests', function() {
     // Use the custom command with an email that's already in use
     cy.registerUser({
       email: 'george.datcu@abc.com',
+      email2: `${email}`,
       expectErrorEmInUse: true
     });
 
@@ -99,7 +100,7 @@ describe('Register Page Tests', function() {
     const registerPage = new RegisterPage();
     registerPage.getRegisterHereButton().click();
 
-    // Use the custom command with an email that's already in use
+    // Use the custom command with an invalid email
     cy.registerUser({
       email: 'Jon.doe@12',
       expectErrorInvEm: true
@@ -164,7 +165,7 @@ describe('Register Page Tests', function() {
 
     // Use the custom command with an invalid format for passwords
     cy.registerUser({
-      password: 'qazXYZ@!',
+      password: 'qazXYZ@!-.:,',
       expectErrorPasswordCharCheck: true
     });
 
@@ -187,6 +188,7 @@ describe('Register Page Tests', function() {
       firstName: '1',
       lastName: '2',
       email: 'george.datcu@abc.com',
+      email2: `${email}`,
       password: 'qazXYZ',
       password2: 'qazXSW12',
       expectErrorFnLen: true,
