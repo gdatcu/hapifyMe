@@ -123,18 +123,18 @@ input[type="text"]:hover, input[type="email"]:hover, input[type="password"]:hove
 
 .log_err {
     color: #ff4d4d; /* Red color for error */
-    background-color: #ffe6e6; /* Light red background for visibility */
+    background-color: #ffe6e6; /* Light red background */
     padding: 10px;
     border: 1px solid #ff4d4d; /* Border matching the text color */
     border-radius: 5px; /* Rounded corners */
     font-family: Arial, sans-serif; /* Font customization */
     margin: 10px 0; /* Space between elements */
-    display: flex; /* Flex to center the content */
-    align-items: center; /* Vertically center the text */
+    text-align: center; /* Center the text */
+    display: block; /* Ensure full width */
 }
 
 .log_err p {
-    margin: 0; /* Remove any default margin from paragraph */
+    margin: 0; /* Remove any default margin */
     font-size: 14px; /* Set font size */
     font-weight: bold; /* Bold font */
 }

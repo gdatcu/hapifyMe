@@ -37,7 +37,7 @@ class RegisterPage {
     }
 
     getRegistrationConfirmationMessage() {
-      return cy.xpath('//span[@style="color: #14C800" and contains(text(), "re all set! Go ahead and login!")]');
+      return cy.xpath('//div[@class="success-message"]');
     }
 
     getErrorFnLength() {
