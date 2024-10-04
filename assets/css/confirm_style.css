@@ -176,3 +176,41 @@ h1 {
         padding: 12px 20px; /* Larger padding for links */
     }
 }
+
+.message_box {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
+
+.error_message {
+    color: #d9534f; /* Bootstrap danger color */
+    background-color: #f2dede; /* Light red background */
+    border: 1px solid #ebccd1; /* Border color */
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 18px;
+    margin: 10px 0;
+}
+
+.success_message {
+    color: #5cb85c; /* Bootstrap success color */
+    background-color: #dff0d8; /* Light green background */
+    border: 1px solid #d6e9c6; /* Border color */
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 18px;
+    margin: 10px 0;
+}
+
+a {
+    text-decoration: none;
+    font-weight: bold;
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.3s;
+}
+
+a:hover {
+    border-color: #3498db; /* Highlight color on hover */
+}
