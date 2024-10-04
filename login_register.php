@@ -116,15 +116,17 @@ Login or sign up below!
     <input type="submit" name="register_button" value="Register">
     <br>
 
-    <!-- Updated Success Messages -->
-    <div class="success-message">
-        <?php if(in_array("You're all set! Go ahead and login!<br>", $error_array)) 
-            echo "<span>You're all set! Go ahead and login!</span><br>"; ?>
-        <?php if(in_array("Please check your email to activate your account.<br>", $error_array)) 
-            echo "<span>Please check your email to activate your account.</span><br>"; ?>
-    </div>
+   <!-- Display the success message container only if there is a message -->
+   <?php if(in_array("You're all set! Go ahead and login!<br>", $error_array) || in_array("Please check your email to activate your account.<br>", $error_array)): ?>
+        <div class="success-message">
+            <?php if(in_array("You're all set! Go ahead and login!<br>", $error_array)) 
+                echo "<span>You're all set! Go ahead and login!</span><br>"; ?>
+            <?php if(in_array("Please check your email to activate your account.<br>", $error_array)) 
+                echo "<span>Please check your email to activate your account.</span><br>"; ?>
+        </div>
+    <?php endif; ?>
 
-    <!-- Updated Sign-In Link -->
+    <!-- Sign-in link -->
     <a href="#" id="signin" class="signin">Already have an account? Sign in here!</a>
 </form>
 
