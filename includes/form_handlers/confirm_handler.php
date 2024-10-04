@@ -29,15 +29,7 @@ if (isset($_POST['confirm_button'])) {
 
             // Handle known errors from the API response
             if ($result['status'] === 'error') {
-                if ($result['message'] === 'Confirmation token is required.') {
-                    array_push($error_array, "Please enter the confirmation token.");
-                } elseif ($result['message'] === 'An error occurred while processing your request. Please try again later.') {
-                    array_push($error_array, "There was an issue processing your request. Please try again later.");
-                } elseif ($result['message'] === 'Invalid or expired confirmation token.') {
-                    array_push($error_array, "The token is invalid or has expired. Please try again.");
-                } else {
-                    array_push($error_array, "An unknown error occurred. Please try again.");
-                }
+                array_push($error_array, $result['message']);
             } elseif ($result['status'] === 'success') {
                 // If successful, set a session flag for confirmation success
                 $_SESSION['confirmation_success'] = true;
@@ -45,7 +37,7 @@ if (isset($_POST['confirm_button'])) {
                 header('Location: confirm_account.php');
                 exit;
             } else {
-                array_push($error_array, "Unexpected response from the server - The token is invalid or has expired.");
+                array_push($error_array, "Unexpected response from the server.");
             }
         }
 
