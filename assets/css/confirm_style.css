@@ -19,10 +19,6 @@ html, body {
 }
 
 .wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
     width: 100%; /* Full width */
     padding: 20px; /* Padding for smaller screens */
     box-sizing: border-box; /* Ensure padding is included in total width/height */
@@ -32,9 +28,9 @@ html, body {
     background-color: #ffffff;
     border: 1px solid #EDEDED;
     border-radius: 7px;
-    padding: 20px;
+    padding: 5% 5%; /* Responsive padding */
     width: 90%; /* Take almost full width of the screen */
-    max-width: 600px; /* Maximum width for larger screens */
+    max-width: 800px; /* Maximum width for larger screens */
     text-align: center;
     opacity: 0.98;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
@@ -42,25 +38,27 @@ html, body {
 
 /* Base styles for elements */
 .confirm_header {
-    font-size: 24px;
+    font-size: 4vw; /* Responsive font size */
     color: #3498db;
     margin-bottom: 10px; /* Reduced margin for better spacing */
     font-family: 'Bellota-BoldItalic', sans-serif;
 }
 
 .confirm_header .logo {
-    width: 50px; /* Set a specific width for the logo */
+    width: 10%; /* Responsive logo size */
     height: auto; /* Maintain aspect ratio */
     margin-bottom: 10px; /* Space between logo and title */
 }
 
 .confirm_text {
     color: #333;
+    font-size: 3vw; /* Responsive font size */
     margin: 10px 0; /* Adjust margin for spacing */
 }
 
 .message_box {
     margin-top: 20px; /* Space between text and message box */
+    font-size: 2.5vw; /* Responsive font size */
 }
 
 /* Add styling for success and error messages */
@@ -80,6 +78,7 @@ html, body {
     padding: 10px 15px; /* Padding for the link */
     border-radius: 5px; /* Rounded corners */
     transition: background-color 0.3s, color 0.3s; /* Smooth transition effects */
+    font-size: 2.5vw; /* Responsive link size */
 }
 
 .message_box a:hover {
@@ -94,15 +93,15 @@ html, body {
     }
 
     .confirm_header {
-        font-size: 28px; /* Larger font size for headers */
+        font-size: 6vw; /* Larger font size for headers */
     }
 
     .confirm_text {
-        font-size: 20px; /* Larger font size for text */
+        font-size: 4vw; /* Larger font size for text */
     }
 
     .message_box {
-        font-size: 18px; /* Larger font size for messages */
+        font-size: 3vw; /* Larger font size for messages */
     }
 
     .message_box a {
@@ -110,7 +109,7 @@ html, body {
     }
 
     .logo {
-        width: 70px; /* Increase logo size */
+        width: 80px; /* Increase logo size */
     }
 }
 
@@ -120,15 +119,15 @@ html, body {
     }
 
     .confirm_header {
-        font-size: 20px; /* Smaller font size for headers */
+        font-size: 5vw; /* Smaller font size for headers */
     }
 
     .confirm_text {
-        font-size: 16px; /* Smaller font size for text */
+        font-size: 3.5vw; /* Smaller font size for text */
     }
 
     .message_box {
-        font-size: 14px; /* Smaller font size for messages */
+        font-size: 2.2vw; /* Smaller font size for messages */
     }
 
     .message_box a {
