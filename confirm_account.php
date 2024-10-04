@@ -1,8 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
+<?php
+session_start(); // Start session
+require 'config/config.php'; // Adjust this if your config path differs
+require 'includes/form_handlers/confirm_handler.php'; // Include handler
+?>
+
+<html>
     <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Account Confirmation - hapifyMe!</title>
         <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon_io/favicon-32x32.png">
         <link rel="stylesheet" type="text/css" href="assets/css/confirm_style.css">
@@ -19,11 +22,7 @@
                 var confirmationToken = getUrlParameter('token');
 
                 if (confirmationToken === "") {
-                    $(".message_box").html(`
-                        <div class='alert error'>
-                            <i class="fas fa-exclamation-circle"></i>
-                            No confirmation token found. Please check your email for the correct link.
-                        </div>`);
+                    $(".message_box").html("<p class='error_message'>No confirmation token found. Please check your email for the correct link.</p>");
                     return;
                 }
 
@@ -33,38 +32,23 @@
                     data: { token: confirmationToken },
                     success: function(response) {
                         if (response.status === 'success') {
-                            $(".message_box").html(`
-                                <div class='alert success'>
-                                    <i class="fas fa-check-circle"></i>
-                                    ${response.message}
-                                    <a href='/login' class='btn'>Go to Login</a>
-                                </div>`);
+                            $(".message_box").html("<p class='success_message'>" + response.message + " <a href='/login'>Go to Login</a></p>");
                         } else {
-                            $(".message_box").html(`
-                                <div class='alert error'>
-                                    <i class="fas fa-exclamation-circle"></i>
-                                    ${response.message}
-                                </div>`);
+                            $(".message_box").html("<p class='error_message'>" + response.message + "</p>");
                         }
                     },
                     error: function() {
-                        $(".message_box").html(`
-                            <div class='alert error'>
-                                <i class="fas fa-exclamation-circle"></i>
-                                An unexpected error occurred. Please try again later.
-                            </div>`);
+                        $(".message_box").html("<p class='error_message'>An unexpected error occurred. Please try again later.</p>");
                     }
                 });
             });
         </script>
-
-        <!-- Font Awesome for icons -->
-        <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
     </head>
     <body>
         <div class="wrapper">
             <div class="confirm_box">
                 <div class="confirm_header">
+                    <img src="https://test.hapifyme.com/media/logo_3.png" alt="hapifyMe logo" class="logo">
                     <h1>hapifyMe.</h1>
                     <p>Confirm your account below!</p>
                 </div>
