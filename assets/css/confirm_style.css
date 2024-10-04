@@ -40,6 +40,7 @@ html, body {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
 }
 
+/* Base styles for elements */
 .confirm_header {
     font-size: 24px;
     color: #3498db;
@@ -84,4 +85,57 @@ html, body {
 .message_box a:hover {
     background-color: #3498db; /* Change background on hover */
     color: #ffffff; /* Change text color on hover */
+}
+
+/* Responsive styles */
+@media (min-width: 768px) {
+    .confirm_box {
+        padding: 30px; /* Increase padding for larger screens */
+    }
+
+    .confirm_header {
+        font-size: 28px; /* Larger font size for headers */
+    }
+
+    .confirm_text {
+        font-size: 20px; /* Larger font size for text */
+    }
+
+    .message_box {
+        font-size: 18px; /* Larger font size for messages */
+    }
+
+    .message_box a {
+        padding: 12px 20px; /* Larger padding for links */
+    }
+
+    .logo {
+        width: 70px; /* Increase logo size */
+    }
+}
+
+@media (max-width: 767px) {
+    .confirm_box {
+        padding: 15px; /* Decrease padding for smaller screens */
+    }
+
+    .confirm_header {
+        font-size: 20px; /* Smaller font size for headers */
+    }
+
+    .confirm_text {
+        font-size: 16px; /* Smaller font size for text */
+    }
+
+    .message_box {
+        font-size: 14px; /* Smaller font size for messages */
+    }
+
+    .message_box a {
+        padding: 8px 12px; /* Smaller padding for links */
+    }
+
+    .logo {
+        width: 40px; /* Decrease logo size */
+    }
 }
