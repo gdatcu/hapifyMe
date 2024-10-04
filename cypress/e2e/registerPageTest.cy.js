@@ -81,7 +81,7 @@ describe('Register Page Tests', function() {
     // Use the custom command with an email that's already in use
     cy.registerUser({
       email: 'george.datcu@abc.com',
-      email2: `${email}`,
+      email2: 'george.datcu@abc.com',
       expectErrorEmInUse: true
     });
 
@@ -188,7 +188,7 @@ describe('Register Page Tests', function() {
       firstName: '1',
       lastName: '2',
       email: 'george.datcu@abc.com',
-      email2: `${email}`,
+      email2: 'george.datcu@abc.com',
       password: 'qazXYZ',
       password2: 'qazXSW12',
       expectErrorFnLen: true,
