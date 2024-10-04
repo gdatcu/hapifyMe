@@ -164,3 +164,18 @@ input[type="submit"]:hover {
     margin: 5px 0 15px; /* Reduced top margin for better positioning */
     font-weight: bold; /* Make it bold for emphasis */
 }
+
+.message_box a {
+    color: #3498db; /* Blue color for the link */
+    font-weight: bold; /* Make the link bold */
+    text-decoration: none; /* Remove underline */
+    border: 1px solid #3498db; /* Border to define the button */
+    padding: 10px 15px; /* Padding for the link */
+    border-radius: 5px; /* Rounded corners */
+    transition: background-color 0.3s, color 0.3s; /* Smooth transition effects */
+}
+
+.message_box a:hover {
+    background-color: #3498db; /* Change background on hover */
+    color: #ffffff; /* Change text color on hover */
+}
