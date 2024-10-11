@@ -8259,3 +8259,16 @@ Rebase failed due to conflict. Attempting to resolve automatically.
 fatal: No rebase in progress?
 Already up to date.
 Merge completed successfully after rebase failure.
+[releases f6207f2] Automatic commit to release branch
+ 2 files changed, 349 insertions(+)
+To https://github.com/gdatcu/hapifyMe.git
+   22e068e..f6207f2  releases -> releases
+Changes committed and pushed successfully.
+From https://github.com/gdatcu/hapifyMe
+   d7f6098..e0a75e2  test-hapifyme -> origin/test-hapifyme
+error: cannot rebase: You have unstaged changes.
+error: Please commit or stash them.
+Rebase failed due to conflict. Attempting to resolve automatically.
+fatal: No rebase in progress?
+Already up to date.
+Merge completed successfully after rebase failure.
