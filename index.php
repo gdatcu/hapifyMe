@@ -54,13 +54,13 @@ if(isset($_POST['post'])){
 		<div class="user_details_left_right">
 			<a href="<?php echo $userLoggedIn; ?>">
 			<?php 
-			echo '<p id="user-profile-id" class="user-details-leftright">$user["first_name"] . " " . $user["last_name"]</p>';
+			echo $user["first_name"] . " " . $user["last_name"];
 
 			 ?>
 			</a>
 			<br>
-			<?php echo '<p id="user-posts-no" class="user-details-leftright">"Posts: " . $user["num_posts"]. "<br>"</p>'; 
-			echo '<p id="user-likes-no" class="user-details-leftright">"Likes: " . $user["num_likes"]</p>';
+			<?php echo "Posts: " . $user["num_posts"]. "<br>"; 
+			echo "Likes: " . $user["num_likes"];
 
 			?>
 		</div>
