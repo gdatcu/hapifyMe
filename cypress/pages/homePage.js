@@ -59,6 +59,19 @@ class HomePage {
       return cy.xpath('//div[@class="user_details column"][2]');
     }
 
+    getUserFullName() {
+      return cy.xpath("//div[@class='user_details_left_right']/a");
+    }
+
+    getUserPosts() {
+      return cy.xpath("//div[@class='user_details_left_right']/text()[contains(., 'Posts')]");
+    }
+
+    getUserLikes() {
+      return cy.xpath("//div[@class='user_details_left_right']/text()[contains(., 'Likes')]");
+    }
+    
+    
 
 
 
