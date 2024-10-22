@@ -16,7 +16,7 @@ class HomePage {
     }
 
     getMagnifyingGlassBtn() {
-      return cy.xpath('//div[@class="search"]/form/div/img');
+      return cy.xpath("//div[@class='button_holder']/img");
     }
 
     getNavUserLink() {
@@ -63,11 +63,17 @@ class HomePage {
       return cy.xpath("//div[@class='user_details_left_right']/a");
     }
 
+    getUserDetailsLeftRight() {
+      return cy.xpath("//div[@class='user_details_left_right']");
+    }
+
     getUserPosts() {
+      // to be fixed
       return cy.xpath("//div[@class='user_details_left_right']/text()[contains(., 'Posts')]");
     }
 
     getUserLikes() {
+      // to be fixed
       return cy.xpath("//div[@class='user_details_left_right']/text()[contains(., 'Likes')]");
     }
     
@@ -143,16 +149,17 @@ class HomePage {
       return cy.xpath("//div[@class='modal-footer']/button[text()='OK']");
     }
 
-    getNewCommentTextarea() {
-      return cy.xpath("//textarea[@name='post_body']");
+    getNewCommentTextareaXpath() {
+      // return cy.xpath("//textarea[@name='post_body']");
+      return 'textarea[name="post_body"]';
     }
 
-    getNewCommentPostBtn() {
-      return cy.xpath('//input[contains(@name, "postComment")]');
+    getNewCommentPostBtnXpath() {
+      return 'input[value="Post"]';
     }
 
-    getFirstCommentAddedToFirstPostRecord() {
-      return cy.xpath('(//div[@class="comment_section"]/br/following-sibling::text()[normalize-space()])[1]')
+    getFirstCommentAddedToFirstPostRecordXpath() {
+      return 'span[class="comment_body"]';
     }
 
 

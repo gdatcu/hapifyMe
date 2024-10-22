@@ -30,6 +30,14 @@ import RegisterPage from '../pages/registerPage';
 import { getRandomString } from '../utils/helpers';
 
 // Custom command to register a user with default or custom values
+
+Cypress.Commands.add('getIframeBody', (iframeSelector) => {
+  return cy.get(iframeSelector)
+    .its('0.contentDocument.body')
+    .should('not.be.empty')
+    .then(cy.wrap);
+});
+
 Cypress.Commands.add('registerUser', ({
   firstName = 'John',
   lastName = `Doe${getRandomString()}`,
@@ -189,5 +197,7 @@ Cypress.Commands.add('insertUser', ({
   cy.queryDatabase(query, values).then((result) => {
     expect(result.affectedRows).to.equal(1);
   });
+
+
 });
   
