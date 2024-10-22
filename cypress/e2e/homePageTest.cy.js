@@ -8,7 +8,7 @@ describe('Home Page Tests', function() {
   });
 
   const homePage = new HomePage();
-  it('should login with valid credentials', function() {
+  it('1. Checks on HomePage', function() {
     cy.screenshot('LoginPageTest_before_interaction_valid_login');
     cy.login();
     // Take a screenshot after login validation
@@ -38,6 +38,11 @@ describe('Home Page Tests', function() {
     
     homePage.getUserTrendingWords()
         .should('be.visible');
+    
+  });
+
+  it('2. Posts', function() {
+    cy.login();
 
     homePage.getTextareaBox()
         .should('be.visible')
@@ -73,7 +78,13 @@ describe('Home Page Tests', function() {
     homePage.getPostBodyForFirstPostRecord()
         .should('be.visible')
         .should('have.text', 'This is a post added by automated testing framework!');
+    
 
+  })
+
+  it('3. Comments', function() {
+    cy.login();
+    
     homePage.getCommentsSectionForFirstPost()
         .click();
     homePage.getNewCommentTextarea()
@@ -83,8 +94,7 @@ describe('Home Page Tests', function() {
         .click();
     homePage.getFirstCommentAddedToFirstPostRecord()
         .should('contain', 'This is a comment added by automated testing framework!');
-    
-  });
+  })
 
   
 });
