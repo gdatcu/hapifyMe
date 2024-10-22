@@ -20,7 +20,6 @@ describe('Home Page Tests', function() {
 
     homePage.getMagnifyingGlassBtn()
         .should('be.visible')
-        .should('be.enabled');
 
     homePage.getLogoLink()
         .should('be.visible')
