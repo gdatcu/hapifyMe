@@ -303,39 +303,34 @@ class Post {
 
 
 					// Surround variables with specific elements for easier checking
+					
 					$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
-					<div class='post_profile_pic'>
-						<img src='$profile_pic' width='50'>
-					</div>
+								<div class='post_profile_pic'>
+									<img src='$profile_pic' width='50'>
+								</div>
 
-					<div class='posted_by' style='color:#ACACAC;'>
-						<span id='postedBy_$id'>
-							<a href='$added_by' id='userLink_$id'>$first_name $last_name</a> 
-							<span id='userTo_$id'>$user_to</span>
-							&nbsp;&nbsp;&nbsp;&nbsp;
-							<span id='timeMessage_$id'>$time_message</span>
-						</span>
-						<span id='deleteButton_$id'>$delete_button</span>
-					</div>
+								<div class='posted_by' style='color:#ACACAC;'>
+									<a href='$added_by'> $first_name $last_name </a> $user_to &nbsp;&nbsp;&nbsp;&nbsp;$time_message
+									$delete_button
+								</div>
+								<div id='post_body'>
+									$body
+									<br>
+									$imageDiv
+									<br>
+									<br>
+								</div>
 
-					<div id='post_body_$id'>
-						<span id='bodyContent_$id'>$body</span>
-						<br>
-						<span id='imageDiv_$id'>$imageDiv</span>
-						<br><br>
-					</div>
+								<div class='newsfeedPostOptions'>
+									Comments($comments_check_num)&nbsp;&nbsp;&nbsp;
+									<iframe src='like.php?post_id=$id' scrolling='no'></iframe>
+								</div>
 
-					<div class='newsfeedPostOptions'>
-						<span id='commentsCount_$id'>Comments($comments_check_num)</span>
-						&nbsp;&nbsp;&nbsp;
-						<iframe src='like.php?post_id=$id' scrolling='no' id='likeFrame_$id'></iframe>
-					</div>
-					</div>
-
-					<div class='post_comment' id='toggleComment$id' style='display:none;'>
-					<iframe src='comment_frame.php?post_id=$id' id='comment_iframe_$id' frameborder='0'></iframe>
-					</div>
-					<hr>";
+							</div>
+							<div class='post_comment' id='toggleComment$id' style='display:none;'>
+								<iframe src='comment_frame.php?post_id=$id' id='comment_iframe' frameborder='0'></iframe>
+							</div>
+							<hr>";
 				}
 
 				?>
