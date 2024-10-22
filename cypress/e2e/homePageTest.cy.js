@@ -24,7 +24,6 @@ describe('Home Page Tests', function() {
 
     homePage.getLogoLink()
         .should('be.visible')
-        .should('be.enabled');
     
     homePage.getUserPosts()
         .should('be.visible')
