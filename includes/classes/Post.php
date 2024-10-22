@@ -302,31 +302,38 @@ class Post {
 					}
 
 
-					$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
-								<div class='post_profile_pic'>
-									<img src='$profile_pic' width='50'>
+					$str .= "<div class='status_post' id='status_post_1' onClick='javascript:toggle1()'>
+								<div class='post_profile_pic' id='post_profile_pic_1'>
+									<img src='$profile_pic' width='50' id='profile_pic_1'>
 								</div>
 
-								<div class='posted_by' style='color:#ACACAC;'>
-									<a href='$added_by'> $first_name $last_name </a> $user_to &nbsp;&nbsp;&nbsp;&nbsp;$time_message
-									$delete_button
-								</div>
-								<div id='post_body'>
-									$body
-									<br>
-									$imageDiv
-									<br>
-									<br>
+								<div class='posted_by' style='color:#ACACAC;' id='posted_by_1'>
+									<div class='checkable_variables' id='checkable_variables_1'>
+										<a href='$added_by' id='added_by_link_1'> $first_name $last_name </a> 
+										<span id='user_to_1'>$user_to</span> &nbsp;&nbsp;&nbsp;&nbsp;
+										<span id='time_message_1'>$time_message</span>
+										<span id='delete_button_1'>$delete_button</span>
+									</div>
 								</div>
 
-								<div class='newsfeedPostOptions'>
-									Comments($comments_check_num)&nbsp;&nbsp;&nbsp;
-									<iframe src='like.php?post_id=$id' scrolling='no'></iframe>
+								<div id='post_body_1'>
+									<div class='checkable_variables' id='body_variables_1'>
+										<span id='post_body_content_1'>$body</span>
+										<br>
+										$imageDiv
+										<br>
+										<br>
+										<span class='comments_count' id='comments_count_1'>Comments($comments_check_num)</span>
+									</div>
 								</div>
 
+								<div class='newsfeedPostOptions' id='newsfeed_post_options_1'>
+									<iframe src='like.php?post_id=$id' scrolling='no' id='like_iframe_1'></iframe>
+								</div>
 							</div>
-							<div class='post_comment' id='toggleComment$id' style='display:none;'>
-								<iframe src='comment_frame.php?post_id=$id' id='comment_iframe' frameborder='0'></iframe>
+
+							<div class='post_comment' id='toggleComment_1' style='display:none;'>
+								<iframe src='comment_frame.php?post_id=$id' id='comment_iframe_1' frameborder='0'></iframe>
 							</div>
 							<hr>";
 				}
