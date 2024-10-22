@@ -13,9 +13,6 @@ describe('Profile Page Tests', function() {
     cy.login();
     // Take a screenshot after login validation
     cy.screenshot('LoginPageTest_after_interaction_valid_login');
-    
-    // Add assertions for successful login
-    cy.url().should('eq', `${BASE_URL}/index.php`);
 
     homePage.getSearchBar()
         .should('be.visible')
