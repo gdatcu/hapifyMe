@@ -19,18 +19,20 @@ describe('Home Page Tests', function() {
         .should('be.enabled');
 
     homePage.getMagnifyingGlassBtn()
-        .should('be.visible')
+        .should('be.visible');
+
+    homePage.getUserPosts()
+        .should('be.visible');
+        // .and('contain.text', 'Posts:');
 
     homePage.getLogoLink()
-        .should('be.visible')
+        .should('be.visible');
   });
     
     it('2. Checks on HomePage', function() {
             cy.screenshot('LoginPageTest_before_interaction_valid_login');
             cy.login();
-    homePage.getUserPosts()
-        .should('be.visible');
-        // .and('contain.text', 'Posts:');
+    
 
     homePage.getUserLikes()
         .should('be.visible');

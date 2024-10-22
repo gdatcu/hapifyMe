@@ -96,15 +96,15 @@ class HomePage {
     }
 
     getDeleteFirstPostRecordBtn() {
-      return cy.xpath('(//button[@class="delete_button btn-danger"])[1])');
+      return cy.xpath('//button[@class="delete_button btn-danger"]').eq(0);
     }
 
     getDeleteSecondPostRecordBtn() {
-      return cy.xpath('(//button[@class="delete_button btn-danger"])[2]');
+      return cy.xpath('//button[@class="delete_button btn-danger"]').eq(1);
     }
 
     getDeleteThirdPostRecordBtn() {
-      return cy.xpath('(//button[@class="delete_button btn-danger"])[3]');
+      return cy.xpath('//button[@class="delete_button btn-danger"]').eq(2);
     }
 
     getNoMorePostsMsg() {
@@ -112,15 +112,15 @@ class HomePage {
     }
 
     getCommentsSectionForFirstPost() {
-      return cy.xpath("(//div[@class='newsfeedPostOptions']/text()[contains(., 'Comments')])[1]");
+      return cy.xpath('//span[@class="comments_count"]').eq(0);
     }
 
     getCommentsSectionForSecondPost() {
-      return cy.xpath("(//div[@class='newsfeedPostOptions']/text()[contains(., 'Comments')])[2]");
+      return cy.xpath('//span[@class="comments_count"]').eq(1);
     }
 
     getCommentsSectionForThirdPost() {
-      return cy.xpath("(//div[@class='newsfeedPostOptions']/text()[contains(., 'Comments')])[3]");
+      return cy.xpath('//span[@class="comments_count"]').eq(2);
     }
 
     getLikeBtnForFirstPostRecord() {
