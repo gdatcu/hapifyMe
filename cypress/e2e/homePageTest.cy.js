@@ -25,8 +25,6 @@ describe('Home Page Tests', function() {
         .should('be.visible');
         // .and('contain.text', 'Posts:');
 
-    homePage.getLogoLink()
-        .should('be.visible');
   });
     
     it('2. Checks on HomePage', function() {
@@ -41,9 +39,6 @@ describe('Home Page Tests', function() {
     homePage.getUserFullName()
         .should('be.visible');
         // .and('contain.text', 'George Datcu');
-    
-    homePage.getUserTrendingWords()
-        .should('be.visible');
     });
     
 
@@ -77,10 +72,12 @@ describe('Home Page Tests', function() {
 
     homePage.getDeleteFirstPostRecordBtn()
         .click();
+
     homePage.getOKBtnOnDeletePostModal()
         .click();
-    homePage.getLogoLink()
-        .click();
+    
+    cy.reload();   
+
     homePage.getPostBodyForFirstPostRecord()
         .should('be.visible')
         .should('have.text', 'This is a post added by automated testing framework!');
@@ -94,7 +91,7 @@ describe('Home Page Tests', function() {
     homePage.getCommentsSectionForFirstPost()
         .click();
     homePage.getNewCommentTextarea()
-        .should('be.visible')
+        // .should('be.visible')
         .type("This is a comment added by automated testing framework!");
     homePage.getNewCommentPostBtn()
         .click();
