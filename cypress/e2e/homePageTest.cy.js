@@ -1,7 +1,7 @@
 import LoginPage from '../pages/loginPage';
 import HomePage from '../pages/homePage';
 
-describe('Profile Page Tests', function() {
+describe('Home Page Tests', function() {
   beforeEach(function() {
     const loginPage = new LoginPage();
     loginPage.visit(); // Navigate to the login page

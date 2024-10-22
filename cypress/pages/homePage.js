@@ -1,6 +1,6 @@
 class HomePage {
     getSearchBar() {
-      return cy.get('.search');
+      return cy.get('#search_text_input');
     }
 
     getLogoutButton() {
