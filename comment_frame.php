@@ -177,11 +177,19 @@
 
 			?>
 			<div class="comment_section">
-				<a href="<?php echo $posted_by?>" target="_parent"><img src="<?php echo $user_obj->getProfilePic();?>" title="<?php echo $posted_by; ?>" style="float:left;" height="30"></a>
-				<a href="<?php echo $posted_by?>" target="_parent"> <b> <?php echo $user_obj->getFirstAndLastName(); ?> </b></a>
-				&nbsp;&nbsp;&nbsp;&nbsp; <?php echo $time_message . "<br>" . $comment_body; ?> 
+				<a href="<?php echo $posted_by?>" target="_parent">
+					<img src="<?php echo $user_obj->getProfilePic();?>" title="<?php echo $posted_by; ?>" style="float:left;" height="30" class="profile_pic">
+				</a>
+				<a href="<?php echo $posted_by?>" target="_parent">
+					<b class="user_full_name"><?php echo $user_obj->getFirstAndLastName(); ?></b>
+				</a>
+				&nbsp;&nbsp;&nbsp;&nbsp; 
+				<span class="time_message"><?php echo $time_message; ?></span> 
+				<br>
+				<span class="comment_body"><?php echo $comment_body; ?></span>
 				<hr>
 			</div>
+
 			<?php
 
 		}
