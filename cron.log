@@ -8497,3 +8497,24 @@ Rebase failed due to conflict. Attempting to resolve automatically.
 fatal: No rebase in progress?
 Already up to date.
 Merge completed successfully after rebase failure.
+[releases 2088c2b] Automatic commit to release branch
+ 2 files changed, 421 insertions(+)
+To https://github.com/gdatcu/hapifyMe.git
+   123317e..2088c2b  releases -> releases
+Changes committed and pushed successfully.
+fatal: could not read Username for 'https://github.com': No such device or address
+Failed to fetch remote changes. Exiting.
+fatal: could not read Username for 'https://github.com': No such device or address
+Failed to fetch remote changes. Exiting.
+fatal: could not read Username for 'https://github.com': No such device or address
+Failed to fetch remote changes. Exiting.
+fatal: could not read Username for 'https://github.com': No such device or address
+Failed to fetch remote changes. Exiting.
+From https://github.com/gdatcu/hapifyMe
+   4232fa3..e7390ba  test-hapifyme -> origin/test-hapifyme
+error: cannot rebase: You have unstaged changes.
+error: Please commit or stash them.
+Rebase failed due to conflict. Attempting to resolve automatically.
+fatal: No rebase in progress?
+Already up to date.
+Merge completed successfully after rebase failure.
