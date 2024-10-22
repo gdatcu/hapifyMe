@@ -135,8 +135,8 @@ class HomePage {
       return cy.xpath("(//span[@class='post_body_content'])[2]");
     }
 
-    getPostBodyForSecondPostRecord() {
-      return cy.xpath("(//span[@class='post_body_content'])[1]");
+    getPostBodyForThirdPostRecord() {
+      return cy.xpath("(//span[@class='post_body_content'])[3]");
     }
 
     getOKBtnOnDeletePostModal() {

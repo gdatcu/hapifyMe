@@ -23,7 +23,11 @@ describe('Home Page Tests', function() {
 
     homePage.getLogoLink()
         .should('be.visible')
+  });
     
+    it('2. Checks on HomePage', function() {
+            cy.screenshot('LoginPageTest_before_interaction_valid_login');
+            cy.login();
     homePage.getUserPosts()
         .should('be.visible');
         // .and('contain.text', 'Posts:');
@@ -38,6 +42,7 @@ describe('Home Page Tests', function() {
     
     homePage.getUserTrendingWords()
         .should('be.visible');
+    });
     
   });
 
