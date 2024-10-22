@@ -139,6 +139,28 @@ class HomePage {
       return cy.xpath('(//div[@id="post_body"]/text()[normalize-space()])[3]');
     }
 
+    getOKBtnOnDeletePostModal() {
+      return cy.xpath("//div[@class='modal-footer']/button[text()='OK']");
+    }
+
+    getNewCommentTextarea() {
+      return cy.xpath("//textarea[@name='post_body']");
+    }
+
+    getNewCommentPostBtn() {
+      return cy.xpath('//input[contains(@name, "postComment")]');
+    }
+
+    getFirstCommentAddedToFirstPostRecord() {
+      return cy.xpath('(//div[@class="comment_section"]/br/following-sibling::text()[normalize-space()])[1]')
+    }
+
+
+
+
+
+
+
 }
   
   
