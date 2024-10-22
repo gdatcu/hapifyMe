@@ -128,15 +128,15 @@ class HomePage {
     }
 
     getPostBodyForFirstPostRecord() {
-      return cy.xpath('(//div[@id="post_body"]/text()[normalize-space()])[1]');
+      return cy.xpath("(//span[@class='post_body_content'])[1]");
     }
 
     getPostBodyForSecondPostRecord() {
-      return cy.xpath('(//div[@id="post_body"]/text()[normalize-space()])[2]');
+      return cy.xpath("(//span[@class='post_body_content'])[2]");
     }
 
     getPostBodyForSecondPostRecord() {
-      return cy.xpath('(//div[@id="post_body"]/text()[normalize-space()])[3]');
+      return cy.xpath("(//span[@class='post_body_content'])[1]");
     }
 
     getOKBtnOnDeletePostModal() {
