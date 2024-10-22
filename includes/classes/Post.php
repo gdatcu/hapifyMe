@@ -310,11 +310,12 @@ class Post {
 								</div>
 
 								<div class='posted_by' style='color:#ACACAC;'>
-									<a href='$added_by'> $first_name $last_name </a> $user_to &nbsp;&nbsp;&nbsp;&nbsp;$time_message
+									<a href='$added_by'> $first_name $last_name </a> 
+									<span class='user_to'>$user_to</span> &nbsp;&nbsp;&nbsp;&nbsp;$time_message
 									$delete_button
 								</div>
 								<div id='post_body'>
-									$body
+									<span class='post_body_content'>$body</span>
 									<br>
 									$imageDiv
 									<br>
@@ -322,7 +323,7 @@ class Post {
 								</div>
 
 								<div class='newsfeedPostOptions'>
-									Comments($comments_check_num)&nbsp;&nbsp;&nbsp;
+									<span class='comments_count'>Comments($comments_check_num)</span>&nbsp;&nbsp;&nbsp;
 									<iframe src='like.php?post_id=$id' scrolling='no'></iframe>
 								</div>
 
@@ -332,6 +333,7 @@ class Post {
 							</div>
 							<hr>";
 				}
+
 
 				?>
 				<script>
