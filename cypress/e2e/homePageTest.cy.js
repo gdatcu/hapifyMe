@@ -44,9 +44,8 @@ describe('Home Page Tests', function() {
         .should('be.visible');
     });
     
-  });
 
-  it('2. Posts', function() {
+  it('3. Posts', function() {
     cy.login();
 
     homePage.getTextareaBox()
@@ -85,9 +84,9 @@ describe('Home Page Tests', function() {
         .should('have.text', 'This is a post added by automated testing framework!');
     
 
-  })
+  });
 
-  it('3. Comments', function() {
+  it('4. Comments', function() {
     cy.login();
     
     homePage.getCommentsSectionForFirstPost()
@@ -99,7 +98,7 @@ describe('Home Page Tests', function() {
         .click();
     homePage.getFirstCommentAddedToFirstPostRecord()
         .should('contain', 'This is a comment added by automated testing framework!');
-  })
+  });
 
   
 });
