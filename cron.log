@@ -8655,3 +8655,16 @@ Rebase failed due to conflict. Attempting to resolve automatically.
 fatal: No rebase in progress?
 Already up to date.
 Merge completed successfully after rebase failure.
+[releases 4a52d41] Automatic commit to release branch
+ 5 files changed, 967 insertions(+)
+ create mode 100644 phpMyAdmin/tmp/twig/6d/6d9d64b3ad8273f81e025b54383a42fb.php
+ create mode 100644 phpMyAdmin/tmp/twig/f5/f54f18e8083cce1407df7f5c8f322303.php
+To https://github.com/gdatcu/hapifyMe.git
+   7394329..4a52d41  releases -> releases
+Changes committed and pushed successfully.
+error: cannot rebase: You have unstaged changes.
+error: Please commit or stash them.
+Rebase failed due to conflict. Attempting to resolve automatically.
+fatal: No rebase in progress?
+Already up to date.
+Merge completed successfully after rebase failure.
