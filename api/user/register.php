@@ -3,7 +3,8 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 // Set CORS headers
-header("Access-Control-Allow-Origin: https://hapifyme.com");
+// header("Access-Control-Allow-Origin: https://hapifyme.com");
+header("Access-Control-Allow-Origin: *"); // or specify "http://localhost:60124" for more security
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Authorization, Content-Type");
 

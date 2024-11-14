@@ -1,4 +1,10 @@
 <?php
+require_once('/home/ggehgokt/test.hapifyme.com/vendor/autoload.php'); // Adjust path if necessary
+
+
+// $dotenv = Dotenv\Dotenv::createImmutable(__DIR__); // Use the directory where your .env file is located
+// $dotenv->load(); // Loads .env variables into PHP environment
+
 ob_start(); // Turns on output buffering
 
 // Only start session if none is active

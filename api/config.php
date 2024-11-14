@@ -30,6 +30,7 @@
 // $charset = 'utf8mb4';
 
 // For hosted app (test)
+
 $host = 'localhost';
 $db   = 'ggehgokt_testsocial';
 $user = 'ggehgokt_adm';

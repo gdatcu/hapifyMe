@@ -1,78 +1,64 @@
 <?php
-// Include your database connection and any necessary configuration
-
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Set CORS headers
-header("Access-Control-Allow-Origin: https://hapifyme.com");
-header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
-header("Access-Control-Allow-Headers: Authorization, Content-Type");
+require_once('/home/ggehgokt/test.hapifyme.com/api/config.php'); 
+require_once('/home/ggehgokt/test.hapifyme.com/vendor/autoload.php');
 
-require_once('../config.php');
+use Firebase\JWT\JWT;
 
-// Check if the API key is present in the Authorization header
-$headers = getallheaders();
-if (!isset($headers['Authorization'])) {
-    header('HTTP/1.1 401 Unauthorized');
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Unauthorized - Missing API key'
-    ]);
+$keys = include('/home/ggehgokt/random/keys.php');
+$jwt_secret_key = $keys['jwt_secret_key'];
+
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: POST, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type, Authorization");
+
+if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+    http_response_code(200);
     exit;
 }
 
-// Validate the API key from the database
-$apiKey = $headers['Authorization'];
-$stmt = $pdo->prepare("SELECT * FROM api_keys WHERE api_key = ? AND is_active = 1");
-$stmt->execute([$apiKey]);
-$client = $stmt->fetch();
-
-if (!$client) {
-    header('HTTP/1.1 401 Unauthorized');
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Unauthorized - Invalid API key'
-    ]);
-    exit;
-}
-
-// If the API key is valid, proceed with login logic
-
-// Read the JSON input
 $data = json_decode(file_get_contents('php://input'), true);
 
-// Check if required fields are provided
 if (!isset($data['username']) || !isset($data['password'])) {
-    header('HTTP/1.1 400 Bad Request');
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Username and password are required'
-    ]);
+    http_response_code(400);
+    echo json_encode(['status' => 'error', 'message' => 'Username and password are required']);
     exit;
 }
 
 $username = $data['username'];
 $password = $data['password'];
 
-// Validate the username and password against the database
 $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
 $stmt->execute([$username]);
 $user = $stmt->fetch();
 
 if (!$user || !password_verify($password, $user['password'])) {
-    header('HTTP/1.1 401 Unauthorized');
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Invalid username or password'
-    ]);
+    http_response_code(401);
+    echo json_encode(['status' => 'error', 'message' => 'Invalid username or password']);
     exit;
 }
 
-// If the credentials are correct, return success
+// Generate JWT token
+$payload = [
+    'iss' => 'hapifyMe',
+    'aud' => 'hapifyMeUser',
+    'iat' => time(),
+    'exp' => time() + (60 * 60), // 1 hour expiration
+    'user_id' => $user['id'],
+    'username' => $user['username']
+];
+
+$jwt_token = JWT::encode($payload, $jwt_secret_key, 'HS256');
+
+// Log the generated token (for debugging)
+error_log("Generated JWT: " . $jwt_token);
+
 echo json_encode([
     'status' => 'success',
     'message' => 'Login successful',
+    'token' => $jwt_token,
     'user' => [
         'id' => $user['id'],
         'username' => $user['username'],
