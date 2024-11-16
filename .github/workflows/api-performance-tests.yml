@@ -3,8 +3,11 @@ name: Performance Test
 on: [push]
 
 jobs:
-  k6:
+  k6-tests:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        script: [api_register_user_performance_test.js]
     steps:
     - name: Checkout code
       uses: actions/checkout@v2
@@ -15,5 +18,5 @@ jobs:
         sudo apt install snapd
         sudo snap install k6
 
-    - name: Run K6 test
-      run: k6 run k6-scripts/ui_load_test.js
+    - name: Run K6 Test
+      run: k6 run k6-scripts/${{ matrix.script }}
