@@ -1,0 +1,16 @@
+name: Performance Test
+
+on: [push]
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v2
+
+    - name: Install K6
+      run: sudo apt-get install k6
+
+    - name: Run K6 test
+      run: k6 run k6-scripts/ui_load_test.js
