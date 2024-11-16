@@ -1,0 +1,30 @@
+name: Security Testing
+
+on: push
+
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up ZAP
+        run: |
+          sudo apt-get install -y zaproxy
+
+      - name: Start ZAP
+        run: |
+          zap.sh -daemon -port 8080 -host localhost -config api.addrs.allow_from=127.0.0.1 -config api.key=${{ secrets.ZAP_API_KEY }} &
+
+      - name: Wait for ZAP to start
+        run: sleep 30
+
+      - name: Run ZAP Active Scan
+        run: |
+          curl "http://localhost:8080/JSON/as/scan/?url=https://test.hapifyme.com&apikey=${{ secrets.ZAP_API_KEY }}"
+
+      - name: Check Alerts
+        run: |
+          curl "http://localhost:8080/JSON/alert/view/alerts/?baseurl=https://test.hapifyme.com&apikey=${{ secrets.ZAP_API_KEY }}" > alerts.json
+          echo "Alerts: $(cat alerts.json)"
