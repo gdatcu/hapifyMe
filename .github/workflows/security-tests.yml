@@ -9,22 +9,22 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
-      - name: Set up ZAP
+      - name: Start ZAP Docker Container
         run: |
-          sudo apt-get install -y zaproxy
-
-      - name: Start ZAP
-        run: |
-          zap.sh -daemon -port 8080 -host localhost -config api.addrs.allow_from=127.0.0.1 -config api.key=${{ secrets.ZAP_API_KEY }} &
+          docker pull owasp/zap2docker-stable
+          docker run -u zap -d --name zap -p 8080:8080 owasp/zap2docker-stable zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true -config api.key=${{ secrets.ZAP_API_KEY }}
 
       - name: Wait for ZAP to start
         run: sleep 30
 
       - name: Run ZAP Active Scan
         run: |
-          curl "http://localhost:8080/JSON/as/scan/?url=https://test.hapifyme.com&apikey=${{ secrets.ZAP_API_KEY }}"
+          curl "http://localhost:8080/JSON/ascan/action/scan/?url=https://test.hapifyme.com&apikey=${{ secrets.ZAP_API_KEY }}"
 
       - name: Check Alerts
         run: |
           curl "http://localhost:8080/JSON/alert/view/alerts/?baseurl=https://test.hapifyme.com&apikey=${{ secrets.ZAP_API_KEY }}" > alerts.json
           echo "Alerts: $(cat alerts.json)"
+          
+      - name: Stop ZAP Docker Container
+        run: docker stop zap
