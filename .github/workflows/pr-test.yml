@@ -23,7 +23,7 @@ jobs:
         uses: cypress-io/github-action@v6
         with:
           browser: chrome
-          runTests: "--headless"
+          headless: true
 
       # Step to upload Cypress screenshots as artifacts
       - name: Upload Cypress Screenshots
@@ -31,4 +31,4 @@ jobs:
         with:
           name: cypress-screenshots
           path: cypress/screenshots
-          if-no-files-found: ignore
+          if-no-files-found: ignore  # This ignores if no screenshots exist
