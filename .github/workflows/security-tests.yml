@@ -10,11 +10,11 @@ jobs:
         uses: actions/checkout@v2
 
       - name: Pull ZAP Docker Image
-        run: docker pull owasp/zap2docker-weekly
+        run: docker pull owasp/zap2docker
 
       - name: Start ZAP Docker Container
         run: |
-          docker run -u zap -d --name zap -p 8080:8080 owasp/zap2docker-weekly zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true -config api.key=${{ secrets.ZAP_API_KEY }}
+          docker run -u zap -d --name zap -p 8080:8080 owasp/zap2docker zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true -config api.key=${{ secrets.ZAP_API_KEY }}
 
       - name: Wait for ZAP to start
         run: sleep 30
