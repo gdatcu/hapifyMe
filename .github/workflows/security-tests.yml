@@ -9,12 +9,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
-      - name: Pull ZAP Docker Image
-        run: docker pull owasp/zap2docker
+      - name: Pull OWASP ZAP Docker Image
+        run: docker pull owasp/zaproxy
 
       - name: Start ZAP Docker Container
         run: |
-          docker run -u zap -d --name zap -p 8080:8080 owasp/zap2docker zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true -config api.key=${{ secrets.ZAP_API_KEY }}
+          docker run -u zap -d --name zap -p 8080:8080 owasp/zaproxy zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true -config api.key=${{ secrets.ZAP_API_KEY }}
 
       - name: Wait for ZAP to start
         run: sleep 30
@@ -23,7 +23,7 @@ jobs:
         run: |
           curl "http://localhost:8080/JSON/ascan/action/scan/?url=https://test.hapifyme.com&apikey=${{ secrets.ZAP_API_KEY }}"
 
-      - name: Check Alerts
+      - name: Fetch Alerts
         run: |
           curl "http://localhost:8080/JSON/alert/view/alerts/?baseurl=https://test.hapifyme.com&apikey=${{ secrets.ZAP_API_KEY }}" > alerts.json
           echo "Alerts: $(cat alerts.json)"
