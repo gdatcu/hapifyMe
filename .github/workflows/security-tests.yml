@@ -7,26 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v3
 
-      - name: Pull OWASP ZAP Docker Image
-        run: docker pull owasp/zaproxy
-
-      - name: Start ZAP Docker Container
-        run: |
-          docker run -u zap -d --name zap -p 8080:8080 owasp/zaproxy zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true -config api.key=${{ secrets.ZAP_API_KEY }}
-
-      - name: Wait for ZAP to start
-        run: sleep 30
-
-      - name: Run ZAP Active Scan
-        run: |
-          curl "http://localhost:8080/JSON/ascan/action/scan/?url=https://test.hapifyme.com&apikey=${{ secrets.ZAP_API_KEY }}"
-
-      - name: Fetch Alerts
-        run: |
-          curl "http://localhost:8080/JSON/alert/view/alerts/?baseurl=https://test.hapifyme.com&apikey=${{ secrets.ZAP_API_KEY }}" > alerts.json
-          echo "Alerts: $(cat alerts.json)"
-
-      - name: Stop ZAP Docker Container
-        run: docker stop zap
+      - name: Run OWASP ZAP Scan
+        uses: zaproxy/action-full-scan@v0.6.0
+        with:
+          target: 'https://test.hapifyme.com'
+          failOnWarning: false
+          zapApiKey: ${{ secrets.ZAP_API_KEY }}
