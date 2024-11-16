@@ -9,12 +9,11 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v2
 
-    - name: Install k6 via Direct Binary Download
+    - name: Install k6 using snap
       run: |
-        curl -LO https://github.com/k6io/k6/releases/download/v0.45.0/k6-linux-amd64.tar.gz
-        tar -xvzf k6-linux-amd64.tar.gz
-        sudo mv k6 /usr/local/bin/
-        k6 version
+        sudo apt update
+        sudo apt install snapd
+        sudo snap install k6
 
     - name: Run K6 test
       run: k6 run k6-scripts/ui_load_test.js
