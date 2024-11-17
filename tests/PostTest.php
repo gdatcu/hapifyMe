@@ -25,8 +25,8 @@ class PostTest extends TestCase {
             $this->fail("Connection failed: " . $this->con->connect_error);
         }
 
-        // Create a test post
-        $this->con->query("INSERT INTO posts (body, added_by, date_added) VALUES ('This is a test post', 'test_user', NOW())");
+        // Create a test post with 'user_to' field
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to) VALUES ('This is a test post', 'test_user', NOW(), 'recipient_user')");
         $lastId = $this->con->insert_id;
 
         // Assuming Post constructor takes post ID
@@ -46,39 +46,44 @@ class PostTest extends TestCase {
     }
 
     public function testAddPostToDatabase() {
-        // Insert a new post
+        // Insert a new post with 'user_to' field
         $newPostContent = "Another test post";
-        $this->con->query("INSERT INTO posts (body, added_by, date_added) VALUES ('$newPostContent', 'test_user', NOW())");
+        $userTo = 'recipient_user';
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to) VALUES ('$newPostContent', 'test_user', NOW(), '$userTo')");
         $postId = $this->con->insert_id;
 
         // Retrieve the inserted post
-        $result = $this->con->query("SELECT body FROM posts WHERE id=$postId");
+        $result = $this->con->query("SELECT body, user_to FROM posts WHERE id=$postId");
         $row = $result->fetch_assoc();
 
-        // Assert the post content
+        // Assert the post content and user_to field
         $this->assertEquals($newPostContent, $row['body'], "Post content in the database should match.");
+        $this->assertEquals($userTo, $row['user_to'], "The 'user_to' field in the database should match.");
 
         // Clean up
         $this->con->query("DELETE FROM posts WHERE id=$postId");
     }
 
     public function testUpdatePostContent() {
-        // Update the test post's content
+        // Update the test post's content and user_to field
         $updatedContent = "Updated test post content";
-        $this->con->query("UPDATE posts SET body='$updatedContent' WHERE body='This is a test post'");
+        $updatedUserTo = 'another_user';
+        $this->con->query("UPDATE posts SET body='$updatedContent', user_to='$updatedUserTo' WHERE body='This is a test post'");
 
         // Retrieve the updated post
-        $result = $this->con->query("SELECT body FROM posts WHERE body='$updatedContent'");
+        $result = $this->con->query("SELECT body, user_to FROM posts WHERE body='$updatedContent'");
         $row = $result->fetch_assoc();
 
-        // Assert the updated content
+        // Assert the updated content and user_to field
         $this->assertEquals($updatedContent, $row['body'], "Updated post content in the database should match.");
+        $this->assertEquals($updatedUserTo, $row['user_to'], "Updated 'user_to' field should match.");
     }
 
     public function testDeletePostFromDatabase() {
         // Insert a post for deletion
         $deletePostContent = "Post to delete";
-        $this->con->query("INSERT INTO posts (body, added_by, date_added) VALUES ('$deletePostContent', 'test_user', NOW())");
+        $userTo = 'recipient_user';
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to) VALUES ('$deletePostContent', 'test_user', NOW(), '$userTo')");
         $postId = $this->con->insert_id;
 
         // Delete the post
