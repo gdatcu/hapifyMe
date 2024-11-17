@@ -1,4 +1,4 @@
-name: PHPUnit Tests
+name: PHPUnit and Database Tests
 
 on: [push, pull_request]
 
@@ -9,8 +9,8 @@ jobs:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: qazXSW@13
-          MYSQL_DATABASE: test_social
+          MYSQL_ROOT_PASSWORD: ${{ secrets.DB_PASS }}
+          MYSQL_DATABASE: ${{ secrets.DB_NAME }}
         options: >-
           --health-cmd="mysqladmin ping --silent"
           --health-interval=10s
@@ -18,11 +18,7 @@ jobs:
           --health-retries=3
         ports:
           - 3306:3306
-    env:
-      DB_HOST: 127.0.0.1
-      DB_USER: root
-      DB_PASS: qazXSW@13
-      DB_NAME: test_social
+    
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -37,16 +33,27 @@ jobs:
 
       - name: Wait for MySQL to be ready
         run: |
-          until mysqladmin ping -h127.0.0.1 -uroot -pqazXSW@13 --silent; do
+          until mysqladmin ping -h${{ secrets.DB_HOST }} -uroot -p${{ secrets.DB_PASS }} --silent; do
             echo "Waiting for MySQL...";
             sleep 5;
           done
 
       - name: Import database schema
         run: |
-          mysql -h 127.0.0.1 -uroot -pqazXSW@13 test_social < database/db_schema.sql
+          mysql -h ${{ secrets.DB_HOST }} -uroot -p${{ secrets.DB_PASS }} ${{ secrets.DB_NAME }} < database/db_schema.sql
 
-      - name: Run PHPUnit tests
+      - name: Run PHPUnit tests and generate HTML report
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+          DB_NAME: ${{ secrets.DB_NAME }}
         run: |
           chmod +x ./vendor/bin/phpunit
-          ./vendor/bin/phpunit tests/UserTest.php
+          ./vendor/bin/phpunit --testdox-html ./test-report.html tests
+
+      - name: Upload HTML test report
+        uses: actions/upload-artifact@v3
+        with:
+          name: phpunit-report-html
+          path: ./test-report.html
