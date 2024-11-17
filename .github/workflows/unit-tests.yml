@@ -52,8 +52,20 @@ jobs:
           chmod +x ./vendor/bin/phpunit
           ./vendor/bin/phpunit --log-junit ./test-report.xml tests
 
-      - name: Upload PHPUnit test report
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16'
+
+      - name: Install JUnit2Html
+        run: npm install -g junit2html
+
+      - name: Convert JUnit XML to HTML
+        run: |
+          junit2html ./test-report.xml ./test-report.html
+
+      - name: Upload HTML test report
         uses: actions/upload-artifact@v3
         with:
-          name: phpunit-report
-          path: ./test-report.xml
+          name: phpunit-report-html
+          path: ./test-report.html
