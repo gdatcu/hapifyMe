@@ -25,8 +25,8 @@ class PostTest extends TestCase {
             $this->fail("Connection failed: " . $this->con->connect_error);
         }
 
-        // Create a test post with 'user_to', 'user_closed', and 'deleted' fields
-        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to, user_closed, deleted) VALUES ('This is a test post', 'test_user', NOW(), 'recipient_user', 0, 0)");
+        // Create a test post with all required fields including 'likes', 'user_closed', and 'deleted'
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to, user_closed, deleted, likes) VALUES ('This is a test post', 'test_user', NOW(), 'recipient_user', 0, 0, 0)");
         $lastId = $this->con->insert_id;
 
         // Assuming Post constructor takes post ID
@@ -46,45 +46,49 @@ class PostTest extends TestCase {
     }
 
     public function testAddPostToDatabase() {
-        // Insert a new post with 'user_to', 'user_closed', and 'deleted' fields
+        // Insert a new post with 'likes', 'user_to', 'user_closed', and 'deleted' fields
         $newPostContent = "Another test post";
         $userTo = 'recipient_user';
         $userClosed = 0; // assuming user_closed is a boolean (0 or 1)
         $deleted = 0; // assuming deleted is a boolean (0 or 1)
-        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to, user_closed, deleted) VALUES ('$newPostContent', 'test_user', NOW(), '$userTo', '$userClosed', '$deleted')");
+        $likes = 0; // Assuming likes is an integer field
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to, user_closed, deleted, likes) VALUES ('$newPostContent', 'test_user', NOW(), '$userTo', '$userClosed', '$deleted', '$likes')");
         $postId = $this->con->insert_id;
 
         // Retrieve the inserted post
-        $result = $this->con->query("SELECT body, user_to, user_closed, deleted FROM posts WHERE id=$postId");
+        $result = $this->con->query("SELECT body, user_to, user_closed, deleted, likes FROM posts WHERE id=$postId");
         $row = $result->fetch_assoc();
 
-        // Assert the post content, user_to, user_closed, and deleted fields
+        // Assert the post content, user_to, user_closed, deleted, and likes fields
         $this->assertEquals($newPostContent, $row['body'], "Post content in the database should match.");
         $this->assertEquals($userTo, $row['user_to'], "The 'user_to' field in the database should match.");
         $this->assertEquals($userClosed, $row['user_closed'], "The 'user_closed' field in the database should match.");
         $this->assertEquals($deleted, $row['deleted'], "The 'deleted' field in the database should match.");
+        $this->assertEquals($likes, $row['likes'], "The 'likes' field in the database should match.");
 
         // Clean up
         $this->con->query("DELETE FROM posts WHERE id=$postId");
     }
 
     public function testUpdatePostContent() {
-        // Update the test post's content, user_to, user_closed, and deleted fields
+        // Update the test post's content, user_to, user_closed, deleted, and likes fields
         $updatedContent = "Updated test post content";
         $updatedUserTo = 'another_user';
         $updatedUserClosed = 1; // assuming user_closed is a boolean (0 or 1)
         $updatedDeleted = 1; // assuming deleted is a boolean (0 or 1)
-        $this->con->query("UPDATE posts SET body='$updatedContent', user_to='$updatedUserTo', user_closed='$updatedUserClosed', deleted='$updatedDeleted' WHERE body='This is a test post'");
+        $updatedLikes = 10; // Assuming likes is an integer field
+        $this->con->query("UPDATE posts SET body='$updatedContent', user_to='$updatedUserTo', user_closed='$updatedUserClosed', deleted='$updatedDeleted', likes='$updatedLikes' WHERE body='This is a test post'");
 
         // Retrieve the updated post
-        $result = $this->con->query("SELECT body, user_to, user_closed, deleted FROM posts WHERE body='$updatedContent'");
+        $result = $this->con->query("SELECT body, user_to, user_closed, deleted, likes FROM posts WHERE body='$updatedContent'");
         $row = $result->fetch_assoc();
 
-        // Assert the updated content, user_to, user_closed, and deleted fields
+        // Assert the updated content, user_to, user_closed, deleted, and likes fields
         $this->assertEquals($updatedContent, $row['body'], "Updated post content in the database should match.");
         $this->assertEquals($updatedUserTo, $row['user_to'], "Updated 'user_to' field should match.");
         $this->assertEquals($updatedUserClosed, $row['user_closed'], "Updated 'user_closed' field should match.");
         $this->assertEquals($updatedDeleted, $row['deleted'], "Updated 'deleted' field should match.");
+        $this->assertEquals($updatedLikes, $row['likes'], "Updated 'likes' field should match.");
     }
 
     public function testDeletePostFromDatabase() {
@@ -93,7 +97,8 @@ class PostTest extends TestCase {
         $userTo = 'recipient_user';
         $userClosed = 0;
         $deleted = 0; // assuming deleted is a boolean (0 or 1)
-        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to, user_closed, deleted) VALUES ('$deletePostContent', 'test_user', NOW(), '$userTo', '$userClosed', '$deleted')");
+        $likes = 0; // Assuming likes is an integer field
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to, user_closed, deleted, likes) VALUES ('$deletePostContent', 'test_user', NOW(), '$userTo', '$userClosed', '$deleted', '$likes')");
         $postId = $this->con->insert_id;
 
         // Delete the post
