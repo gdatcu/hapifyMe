@@ -27,9 +27,9 @@ class PostTest extends TestCase {
             $this->fail("Connection failed: " . $this->con->connect_error);
         }
 
-        // Create a test post and get its ID
-        $this->con->query("INSERT INTO posts (body, added_by, date_added, deleted, image, likes, user_closed) 
-                          VALUES ('This is a test post', 'test_user', NOW(), 0, '', 0, 0)");
+        // Create a test post and get its ID (Including all fields with non-default values)
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, deleted, image, likes, user_closed, user_to) 
+                          VALUES ('This is a test post', 'test_user', NOW(), 0, '', 0, 0, 'test_user_to')");
         $this->postId = $this->con->insert_id;
 
         // Instantiate the Post object with the newly created post ID
@@ -58,8 +58,8 @@ class PostTest extends TestCase {
     // Test adding a post to the database
     public function testAddPostToDatabase() {
         $newPostContent = "Another test post";
-        $this->con->query("INSERT INTO posts (body, added_by, date_added, deleted, image, likes, user_closed) 
-                          VALUES ('$newPostContent', 'test_user', NOW(), 0, '', 0, 0)");
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, deleted, image, likes, user_closed, user_to) 
+                          VALUES ('$newPostContent', 'test_user', NOW(), 0, '', 0, 0, 'test_user_to')");
 
         $newPostId = $this->con->insert_id;
         $result = $this->con->query("SELECT body FROM posts WHERE id = $newPostId");
