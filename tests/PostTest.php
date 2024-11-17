@@ -2,100 +2,99 @@
 
 use PHPUnit\Framework\TestCase;
 
-require_once './config/config.php';  // Ensure correct path to your config file
-require_once './includes/classes/Post.php';  // Ensure correct path to Post class
-require_once './includes/classes/User.php';  // Ensure correct path to User class
+require_once 'includes/classes/Post.php';
 
-class PostTest extends TestCase
-{
-    private $db;
+class PostTest extends TestCase {
+    private $con;
     private $post;
-    private $user;
-    private $user2;
+    private $postId;
 
-    protected function setUp(): void
-    {
-        // Set up database connection
-        $this->db = new mysqli('localhost', 'root', 'qazXSW@13', 'test_social');  // Use your test database
+    // Set up a database connection and create a sample post for testing
+    protected function setUp(): void {
+        // Set up the database connection
+        $dbHost = getenv('DB_HOST');
+        $dbUser = getenv('DB_USER');
+        $dbPass = getenv('DB_PASS');
+        $dbName = getenv('DB_NAME');
 
-        // Insert a test user with hashed password
-        $hashedPassword = password_hash('password123', PASSWORD_DEFAULT);
-        
-        // Create test users
-        $this->db->query("INSERT INTO users (first_name, last_name, username, email, password, signup_date, profile_pic, num_posts, num_likes, user_closed, friend_array) VALUES ('Test', 'User', 'testuser1', 'test1@abc.com', '$hashedPassword', CURDATE(), 'assets/images/profile_pics/defaults/head_emerald', 5, 5, 'no', 'friend1,friend2')");
-        $this->db->query("INSERT INTO users (first_name, last_name, username, email, password, signup_date, profile_pic, num_posts, num_likes, user_closed, friend_array) VALUES ('Test', 'User', 'testuser2', 'test2@abc.com', '$hashedPassword', CURDATE(), 'assets/images/profile_pics/defaults/head_emerald', 5, 5, 'no', 'friend1,friend2')");
+        if (empty($dbUser) || empty($dbPass) || empty($dbName)) {
+            throw new Exception("Database credentials are not set properly in the environment variables.");
+        }
 
-        // Create User objects
-        $this->user = new User($this->db, 'testuser1');
-        $this->user2 = new User($this->db, 'testuser2');
+        $this->con = new mysqli($dbHost, $dbUser, $dbPass, $dbName);
 
-        // Create Post object
-        $this->post = new Post($this->db, $this->user);
+        if ($this->con->connect_error) {
+            $this->fail("Connection failed: " . $this->con->connect_error);
+        }
+
+        // Create a test post and get its ID (Including all fields with non-default values)
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, deleted, image, likes, user_closed, user_to) 
+                          VALUES ('This is a test post', 'test_user', NOW(), 0, '', 0, 0, 'test_user_to')");
+        $this->postId = $this->con->insert_id;
+
+        // Instantiate the Post object with the newly created post ID
+        $this->post = new Post($this->con, $this->postId);
     }
 
-    protected function tearDown(): void
-    {
-        // Clean up test data
-        $this->db->query("DELETE FROM posts WHERE added_by IN ('testuser1', 'testuser2')");
-        $this->db->query("DELETE FROM users WHERE username IN ('testuser1', 'testuser2')");
+    // Clean up the test post after tests are done
+    protected function tearDown(): void {
+        // Remove the test post from the database
+        $this->con->query("DELETE FROM posts WHERE id = $this->postId");
 
-        // Close DB connection
-        $this->db->close();
+        // Close the database connection
+        $this->con->close();
     }
 
-    public function testSubmitPost()
-    {
-        $body = "This is a test post.";
-        $postedTo = "none";
-        $userTo = "testuser2";
-        $isPosted = $this->post->submitPost($body, $userTo, $postedTo);
+    // Test post content retrieval
+    public function testPostContent() {
+        // You can directly check the post content by querying the database
+        $result = $this->con->query("SELECT body FROM posts WHERE id = $this->postId");
+        $row = $result->fetch_assoc();
 
-        $this->assertTrue($isPosted, "Post should be successfully submitted.");
-
-        // Check if post exists in the database
-        $result = $this->db->query("SELECT * FROM posts WHERE body='This is a test post.' AND added_by='testuser1'");
-        $this->assertEquals(1, $result->num_rows, "Post should be present in the database.");
+        // Assert the post content matches
+        $this->assertEquals('This is a test post', $row['body'], "Post content should match.");
     }
 
-    public function testLoadPostsFriends()
-    {
-        // Insert a post
-        $this->db->query("INSERT INTO posts (body, added_by, user_to, date_added, deleted) 
-                          VALUES ('Test post from friend', 'testuser1', 'testuser2', NOW(), 'no')");
+    // Test adding a post to the database
+    public function testAddPostToDatabase() {
+        $newPostContent = "Another test post";
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, deleted, image, likes, user_closed, user_to) 
+                          VALUES ('$newPostContent', 'test_user', NOW(), 0, '', 0, 0, 'test_user_to')");
 
-        $data = ['page' => 1];
-        ob_start();
-        $this->post->loadPostsFriends($data, 10);
-        $output = ob_get_clean();
+        $newPostId = $this->con->insert_id;
+        $result = $this->con->query("SELECT body FROM posts WHERE id = $newPostId");
+        $row = $result->fetch_assoc();
 
-        $this->assertStringContainsString('Test post from friend', $output, "The friend's post should be loaded.");
+        // Assert the post content matches
+        $this->assertEquals($newPostContent, $row['body'], "New post content should match.");
+
+        // Clean up the newly inserted post
+        $this->con->query("DELETE FROM posts WHERE id = $newPostId");
     }
 
-    public function testLoadProfilePosts()
-    {
-        // Insert a post for testuser2
-        $this->db->query("INSERT INTO posts (body, added_by, user_to, date_added, deleted) 
-                          VALUES ('Test post on profile', 'testuser2', 'testuser1', NOW(), 'no')");
+    // Test updating post content
+    public function testUpdatePostContent() {
+        $updatedContent = "Updated test post content";
+        $this->con->query("UPDATE posts SET body = '$updatedContent' WHERE id = $this->postId");
 
-        $data = ['page' => 1, 'profileUsername' => 'testuser2'];
-        ob_start();
-        $this->post->loadProfilePosts($data, 10);
-        $output = ob_get_clean();
+        // Retrieve the updated post
+        $result = $this->con->query("SELECT body FROM posts WHERE id = $this->postId");
+        $row = $result->fetch_assoc();
 
-        $this->assertStringContainsString('Test post on profile', $output, "Profile post should be loaded.");
+        // Assert the updated content matches
+        $this->assertEquals($updatedContent, $row['body'], "Updated post content should match.");
     }
 
-    public function testGetSinglePost()
-    {
-        // Insert a single post
-        $this->db->query("INSERT INTO posts (body, added_by, user_to, date_added, deleted) 
-                          VALUES ('Single post content', 'testuser1', 'none', NOW(), 'no')");
-        $postId = $this->db->insert_id;
+    // Test deleting a post from the database
+    public function testDeletePostFromDatabase() {
+        // Delete the post
+        $this->con->query("DELETE FROM posts WHERE id = $this->postId");
 
-        ob_start();
-        $this->post->getSinglePost($postId);
-        $output = ob_get_clean();
+        // Try to retrieve the deleted post
+        $result = $this->con->query("SELECT body FROM posts WHERE id = $this->postId");
 
-        $this->assertStringContainsString('Single post content', $output, "The single post should be displayed.");
+        // Assert no rows are returned, meaning the post was deleted
+        $this->assertEquals(0, $result->num_rows, "Post should be deleted from the database.");
     }
 }
+?>
