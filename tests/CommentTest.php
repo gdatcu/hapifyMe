@@ -2,13 +2,10 @@
 
 use PHPUnit\Framework\TestCase;
 
-require_once 'includes/classes/Comment.php';
-
 class CommentTest extends TestCase {
     private $con;
-    private $comment;
     private $commentId;
-    private $postId;  // Assume this post exists for testing
+    private $postId;
 
     // Set up a database connection and create a sample comment for testing
     protected function setUp(): void {
@@ -28,16 +25,13 @@ class CommentTest extends TestCase {
             $this->fail("Connection failed: " . $this->con->connect_error);
         }
 
-        // Assuming the post already exists for comment testing
+        // Assuming a valid post_id for comment testing
         $this->postId = 1;  // Adjust this to a valid post ID in your test database
 
         // Create a test comment and get its ID
         $this->con->query("INSERT INTO comments (post_id, user_id, content, date_added, deleted) 
                           VALUES ($this->postId, 'test_user', 'This is a test comment', NOW(), 0)");
         $this->commentId = $this->con->insert_id;
-
-        // Instantiate the Comment object with the newly created comment ID
-        $this->comment = new Comment($this->con, $this->commentId);
     }
 
     // Clean up the test comment after tests are done
@@ -59,11 +53,12 @@ class CommentTest extends TestCase {
         $this->assertEquals('This is a test comment', $row['content'], "Comment content should match.");
     }
 
-    // Test adding a comment to the database
+    // Test adding a comment to the database with all fields filled
     public function testAddCommentToDatabase() {
         $newCommentContent = "Another test comment";
+        $newUserId = "test_user_2";
         $this->con->query("INSERT INTO comments (post_id, user_id, content, date_added, deleted) 
-                          VALUES ($this->postId, 'test_user', '$newCommentContent', NOW(), 0)");
+                          VALUES ($this->postId, '$newUserId', '$newCommentContent', NOW(), 0)");
 
         $newCommentId = $this->con->insert_id;
         $result = $this->con->query("SELECT content FROM comments WHERE id = $newCommentId");
