@@ -25,8 +25,8 @@ class PostTest extends TestCase {
             $this->fail("Connection failed: " . $this->con->connect_error);
         }
 
-        // Create a test post with 'user_to' field
-        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to) VALUES ('This is a test post', 'test_user', NOW(), 'recipient_user')");
+        // Create a test post with 'user_to' and 'user_closed' fields
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to, user_closed) VALUES ('This is a test post', 'test_user', NOW(), 'recipient_user', 0)");
         $lastId = $this->con->insert_id;
 
         // Assuming Post constructor takes post ID
@@ -46,44 +46,49 @@ class PostTest extends TestCase {
     }
 
     public function testAddPostToDatabase() {
-        // Insert a new post with 'user_to' field
+        // Insert a new post with 'user_to' and 'user_closed' fields
         $newPostContent = "Another test post";
         $userTo = 'recipient_user';
-        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to) VALUES ('$newPostContent', 'test_user', NOW(), '$userTo')");
+        $userClosed = 0; // assuming user_closed is a boolean (0 or 1)
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to, user_closed) VALUES ('$newPostContent', 'test_user', NOW(), '$userTo', '$userClosed')");
         $postId = $this->con->insert_id;
 
         // Retrieve the inserted post
-        $result = $this->con->query("SELECT body, user_to FROM posts WHERE id=$postId");
+        $result = $this->con->query("SELECT body, user_to, user_closed FROM posts WHERE id=$postId");
         $row = $result->fetch_assoc();
 
-        // Assert the post content and user_to field
+        // Assert the post content, user_to, and user_closed fields
         $this->assertEquals($newPostContent, $row['body'], "Post content in the database should match.");
         $this->assertEquals($userTo, $row['user_to'], "The 'user_to' field in the database should match.");
+        $this->assertEquals($userClosed, $row['user_closed'], "The 'user_closed' field in the database should match.");
 
         // Clean up
         $this->con->query("DELETE FROM posts WHERE id=$postId");
     }
 
     public function testUpdatePostContent() {
-        // Update the test post's content and user_to field
+        // Update the test post's content, user_to, and user_closed fields
         $updatedContent = "Updated test post content";
         $updatedUserTo = 'another_user';
-        $this->con->query("UPDATE posts SET body='$updatedContent', user_to='$updatedUserTo' WHERE body='This is a test post'");
+        $updatedUserClosed = 1; // assuming user_closed is a boolean (0 or 1)
+        $this->con->query("UPDATE posts SET body='$updatedContent', user_to='$updatedUserTo', user_closed='$updatedUserClosed' WHERE body='This is a test post'");
 
         // Retrieve the updated post
-        $result = $this->con->query("SELECT body, user_to FROM posts WHERE body='$updatedContent'");
+        $result = $this->con->query("SELECT body, user_to, user_closed FROM posts WHERE body='$updatedContent'");
         $row = $result->fetch_assoc();
 
-        // Assert the updated content and user_to field
+        // Assert the updated content, user_to, and user_closed fields
         $this->assertEquals($updatedContent, $row['body'], "Updated post content in the database should match.");
         $this->assertEquals($updatedUserTo, $row['user_to'], "Updated 'user_to' field should match.");
+        $this->assertEquals($updatedUserClosed, $row['user_closed'], "Updated 'user_closed' field should match.");
     }
 
     public function testDeletePostFromDatabase() {
         // Insert a post for deletion
         $deletePostContent = "Post to delete";
         $userTo = 'recipient_user';
-        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to) VALUES ('$deletePostContent', 'test_user', NOW(), '$userTo')");
+        $userClosed = 0;
+        $this->con->query("INSERT INTO posts (body, added_by, date_added, user_to, user_closed) VALUES ('$deletePostContent', 'test_user', NOW(), '$userTo', '$userClosed')");
         $postId = $this->con->insert_id;
 
         // Delete the post
