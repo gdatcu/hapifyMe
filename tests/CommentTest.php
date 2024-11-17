@@ -29,8 +29,8 @@ class CommentTest extends TestCase {
         $this->postId = 1;  // Adjust this to a valid post ID in your test database
 
         // Create a test comment and get its ID
-        $this->con->query("INSERT INTO comments (post_id, user_id, content, date_added, deleted) 
-                          VALUES ($this->postId, 'test_user', 'This is a test comment', NOW(), 0)");
+        $this->con->query("INSERT INTO comments (post_body, posted_by, posted_to, date_added, removed, post_id) 
+                          VALUES ('This is a test comment', 'test_user', 'test_user_2', NOW(), 'no', $this->postId)");
         $this->commentId = $this->con->insert_id;
     }
 
@@ -46,26 +46,27 @@ class CommentTest extends TestCase {
     // Test comment content retrieval
     public function testCommentContent() {
         // Retrieve the content directly from the database
-        $result = $this->con->query("SELECT content FROM comments WHERE id = $this->commentId");
+        $result = $this->con->query("SELECT post_body FROM comments WHERE id = $this->commentId");
         $row = $result->fetch_assoc();
 
         // Assert the comment content matches
-        $this->assertEquals('This is a test comment', $row['content'], "Comment content should match.");
+        $this->assertEquals('This is a test comment', $row['post_body'], "Comment content should match.");
     }
 
     // Test adding a comment to the database with all fields filled
     public function testAddCommentToDatabase() {
         $newCommentContent = "Another test comment";
-        $newUserId = "test_user_2";
-        $this->con->query("INSERT INTO comments (post_id, user_id, content, date_added, deleted) 
-                          VALUES ($this->postId, '$newUserId', '$newCommentContent', NOW(), 0)");
+        $newPostedBy = "test_user_3";  
+        $newPostedTo = "test_user_4";  // Adjust this to match the correct user
+        $this->con->query("INSERT INTO comments (post_body, posted_by, posted_to, date_added, removed, post_id) 
+                          VALUES ('$newCommentContent', '$newPostedBy', '$newPostedTo', NOW(), 'no', $this->postId)");
 
         $newCommentId = $this->con->insert_id;
-        $result = $this->con->query("SELECT content FROM comments WHERE id = $newCommentId");
+        $result = $this->con->query("SELECT post_body FROM comments WHERE id = $newCommentId");
         $row = $result->fetch_assoc();
 
         // Assert the comment content matches
-        $this->assertEquals($newCommentContent, $row['content'], "New comment content should match.");
+        $this->assertEquals($newCommentContent, $row['post_body'], "New comment content should match.");
 
         // Clean up the newly inserted comment
         $this->con->query("DELETE FROM comments WHERE id = $newCommentId");
@@ -74,14 +75,14 @@ class CommentTest extends TestCase {
     // Test updating comment content
     public function testUpdateCommentContent() {
         $updatedContent = "Updated test comment content";
-        $this->con->query("UPDATE comments SET content = '$updatedContent' WHERE id = $this->commentId");
+        $this->con->query("UPDATE comments SET post_body = '$updatedContent' WHERE id = $this->commentId");
 
         // Retrieve the updated comment
-        $result = $this->con->query("SELECT content FROM comments WHERE id = $this->commentId");
+        $result = $this->con->query("SELECT post_body FROM comments WHERE id = $this->commentId");
         $row = $result->fetch_assoc();
 
         // Assert the updated content matches
-        $this->assertEquals($updatedContent, $row['content'], "Updated comment content should match.");
+        $this->assertEquals($updatedContent, $row['post_body'], "Updated comment content should match.");
     }
 
     // Test deleting a comment from the database
@@ -90,7 +91,7 @@ class CommentTest extends TestCase {
         $this->con->query("DELETE FROM comments WHERE id = $this->commentId");
 
         // Try to retrieve the deleted comment
-        $result = $this->con->query("SELECT content FROM comments WHERE id = $this->commentId");
+        $result = $this->con->query("SELECT post_body FROM comments WHERE id = $this->commentId");
 
         // Assert no rows are returned, meaning the comment was deleted
         $this->assertEquals(0, $result->num_rows, "Comment should be deleted from the database.");
