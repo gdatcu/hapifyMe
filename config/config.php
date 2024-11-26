@@ -18,7 +18,7 @@ $timezone = date_default_timezone_set("Europe/Bucharest");
 $servername = "localhost";
 $username = "ggehgokt_adm";
 $password = "qazXSW@1393";
-$dbname = "ggehgokt_testsocial";
+$dbname = "ggehgokt_izabelasocial";
 
 // Create connection
 $con = new mysqli($servername, $username, $password, $dbname);
