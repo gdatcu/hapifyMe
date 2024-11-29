@@ -1,6 +1,9 @@
 name: UI Performance [Load, Stress, Spike] Tests
 
-on: [push]
+on:
+  schedule:
+    - cron: '0 6 * * *' # Run at 6:00 AM UTC daily
+    - cron: '0 18 * * *' # Run at 6:00 PM UTC daily
 
 jobs:
   k6-tests:
@@ -9,14 +12,14 @@ jobs:
       matrix:
         script: [ui_load_test.js, ui_spike_test.js, ui_stress_test.js]
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v2
+      - name: Checkout code
+        uses: actions/checkout@v2
 
-    - name: Install k6 using snap
-      run: |
-        sudo apt update
-        sudo apt install snapd
-        sudo snap install k6
+      - name: Install k6 using snap
+        run: |
+          sudo apt update
+          sudo apt install snapd
+          sudo snap install k6
 
-    - name: Run K6 Test
-      run: k6 run k6-scripts/${{ matrix.script }}
+      - name: Run K6 Test
+        run: k6 run k6-scripts/${{ matrix.script }}
