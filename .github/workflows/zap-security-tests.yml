@@ -1,8 +1,8 @@
 name: Security Testing with ZAP full scan
 
 on:
-  push:
   schedule:
+    - cron: '0 3 * * 6' # Run every Saturday at 3 AM
     - cron: '0 3 * * 0' # Run every Sunday at 3 AM
 
 jobs:
