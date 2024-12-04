@@ -5615,3 +5615,51 @@ Stack trace:
 [03-Dec-2024 14:27:01 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/index.php on line 63
 [03-Dec-2024 14:27:01 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/index.php on line 63
 [03-Dec-2024 14:27:01 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/index.php on line 115
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 53
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 69
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 73
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 77
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/includes/classes/User.php on line 23
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 82
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 83
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 83
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 88
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 95
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 126
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/index.php on line 52
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/index.php on line 52
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/index.php on line 52
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/index.php on line 55
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/index.php on line 57
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/index.php on line 57
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/index.php on line 57
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/index.php on line 57
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/index.php on line 62
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/index.php on line 62
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/index.php on line 63
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/index.php on line 63
+[04-Dec-2024 03:19:43 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/index.php on line 115
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 53
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 69
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 73
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 77
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/includes/classes/User.php on line 23
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 82
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 83
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 83
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 88
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 95
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/includes/header.php on line 126
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/index.php on line 52
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/index.php on line 52
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/index.php on line 52
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/index.php on line 55
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/index.php on line 57
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/index.php on line 57
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/index.php on line 57
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/index.php on line 57
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/index.php on line 62
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/index.php on line 62
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/demo.hapifyme.com/index.php on line 63
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/demo.hapifyme.com/index.php on line 63
+[04-Dec-2024 03:19:44 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/demo.hapifyme.com/index.php on line 115
