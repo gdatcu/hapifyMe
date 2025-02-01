@@ -23,7 +23,7 @@ header("Content-Type: application/json");  // Set the Content-Type header to JSO
 // Handle OPTIONS request (CORS preflight)
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     header("Access-Control-Allow-Origin: *");
-    header("Access-Control-Allow-Methods: POST, OPTIONS");
+    header("Access-Control-Allow-Methods: GET, OPTIONS");
     header("Access-Control-Allow-Headers: Content-Type, Authorization");
     header("Access-Control-Allow-Credentials: true");
     header("Access-Control-Max-Age: 86400");
