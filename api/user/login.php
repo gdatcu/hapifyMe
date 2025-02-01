@@ -2,8 +2,11 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-require_once('/test.hapifyme.com/api/config.php'); 
-require_once('/test.hapifyme.com/vendor/autoload.php');
+// require_once('/test.hapifyme.com/api/config.php'); 
+// require_once('/test.hapifyme.com/vendor/autoload.php');
+
+require_once '../config.php';
+require_once('/home/ggehgokt/test.hapifyme.com/vendor/autoload.php');
 
 use Firebase\JWT\JWT;
 
