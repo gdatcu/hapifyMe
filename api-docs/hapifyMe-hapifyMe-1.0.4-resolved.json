@@ -58,7 +58,7 @@
         },
         "responses": {
           "201": {
-            "description": "Successful registration",
+            "description": "User registered successfully",
             "content": {
               "application/json": {
                 "schema": {
@@ -68,13 +68,34 @@
             }
           },
           "400": {
-            "description": "Bad request - validation error or missing fields"
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/inline_response_400_1"
+                }
+              }
+            }
           },
           "409": {
-            "description": "Conflict - username or email already exists"
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/inline_response_409_1"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error"
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/inline_response_500"
+                }
+              }
+            }
           }
         }
       }
@@ -102,27 +123,34 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful confirmation",
+            "description": "Email confirmed successfully.",
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_200_2"
+                  "$ref": "#/components/schemas/SuccessResponseToken"
                 }
               }
             }
           },
           "400": {
-            "description": "Invalid or expired token",
+            "description": "Bad Request.",
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_1"
+                  "$ref": "#/components/schemas/inline_response_400_2"
                 }
               }
             }
           },
           "500": {
-            "description": "Server error"
+            "description": "Internal Server Error.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseServer"
+                }
+              }
+            }
           }
         }
       }
@@ -154,7 +182,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_200_3"
+                  "$ref": "#/components/schemas/inline_response_200_2"
                 }
               }
             }
@@ -164,7 +192,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_2"
+                  "$ref": "#/components/schemas/inline_response_400_3"
                 }
               }
             }
@@ -204,7 +232,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_500"
+                  "$ref": "#/components/schemas/inline_response_500_1"
                 }
               }
             }
@@ -241,7 +269,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_200_4"
+                  "$ref": "#/components/schemas/inline_response_200_3"
                 }
               }
             }
@@ -251,7 +279,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_3"
+                  "$ref": "#/components/schemas/inline_response_400_4"
                 }
               }
             }
@@ -261,7 +289,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_3"
+                  "$ref": "#/components/schemas/inline_response_400_4"
                 }
               }
             }
@@ -294,41 +322,41 @@
         },
         "responses": {
           "200": {
-            "description": "Password updated successfully.",
+            "description": "Password reset successful",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_3"
+                  "$ref": "#/components/schemas/inline_response_200_4"
                 }
               }
             }
           },
           "400": {
-            "description": "Bad Request. Token or new password is missing.",
+            "description": "Bad Request – Invalid or missing fields",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_3"
+                  "$ref": "#/components/schemas/inline_response_400_5"
                 }
               }
             }
           },
           "401": {
-            "description": "Unauthorized. Invalid or missing API key.",
+            "description": "Unauthorized – Invalid or missing API key",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_3"
+                  "$ref": "#/components/schemas/inline_response_401_1"
                 }
               }
             }
           },
-          "404": {
-            "description": "Invalid or expired token.",
+          "403": {
+            "description": "Forbidden – Invalid or expired reset token",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_400_3"
+                  "$ref": "#/components/schemas/inline_response_403_1"
                 }
               }
             }
@@ -391,7 +419,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_500_1"
+                  "$ref": "#/components/schemas/inline_response_500_2"
                 }
               }
             }
@@ -683,7 +711,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/inline_response_401_1"
+                  "$ref": "#/components/schemas/inline_response_401_2"
                 }
               }
             }
@@ -714,8 +742,7 @@
           "email",
           "first_name",
           "last_name",
-          "password",
-          "username"
+          "password"
         ],
         "type": "object",
         "properties": {
@@ -729,20 +756,16 @@
             "description": "Last name of the user",
             "example": "Doe"
           },
-          "username": {
-            "type": "string",
-            "description": "Unique username for the user",
-            "example": "jane.doe"
-          },
           "email": {
             "type": "string",
             "description": "Email address of the user",
+            "format": "email",
             "example": "jane.doe@example.com"
           },
           "password": {
             "type": "string",
-            "description": "Password for the user account",
-            "example": "5trong3stPa55w0rdEv3r"
+            "description": "Password must meet the following criteria:\n- Minimum length: 8 characters\n- At least one uppercase letter\n- At least one lowercase letter\n- At least one number\n- At least one special character (!@#$%^&*(),.?\":{}|<>)\n- Cannot contain whitespace or any of the following characters: ; : ' \" \\ / [ ] { } ~ - _\n",
+            "format": "password"
           }
         }
       },
@@ -903,6 +926,62 @@
           }
         }
       },
+      "SuccessResponseToken": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "success"
+          },
+          "message": {
+            "type": "string",
+            "example": "Email confirmed successfully. You can now log in."
+          }
+        },
+        "description": "The response sent when the email confirmation succeeds."
+      },
+      "ErrorResponseTokenMissing": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "Confirmation token is required."
+          }
+        },
+        "description": "The response sent when no token is provided in the request."
+      },
+      "ErrorResponseTokenInvalid": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "Invalid or expired confirmation token."
+          }
+        },
+        "description": "The response sent when the token is invalid or expired."
+      },
+      "ErrorResponseServer": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "An error occurred while processing your request. Please try again later."
+          }
+        },
+        "description": "The response sent when an internal server error occurs."
+      },
       "inline_response_201": {
         "type": "object",
         "properties": {
@@ -916,26 +995,19 @@
           },
           "api_key": {
             "type": "string",
-            "description": "API key for the user",
-            "example": "8918f7f4c41173b8cc0608363276b8643dc3292c14c371a6462ccf6b252fdbfa"
+            "example": "1234567890abcdef1234567890abcdef12345678"
           },
           "confirmation_token": {
             "type": "string",
-            "description": "Token for confirming the user's email",
-            "example": "9b8f789e4b8c472a841de9a2a4a1b5d2"
-          }
-        }
-      },
-      "inline_response_200_2": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "example": "success"
+            "example": "abcdef1234567890abcdef1234567890"
           },
-          "message": {
+          "username": {
             "type": "string",
-            "example": "Email confirmed successfully. You can now log in."
+            "example": "john_doe"
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
           }
         }
       },
@@ -948,11 +1020,50 @@
           },
           "message": {
             "type": "string",
-            "example": "Invalid confirmation link."
+            "enum": [
+              "Password, email, first name, and last name are required.",
+              "Password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters."
+            ]
           }
         }
       },
-      "inline_response_200_3": {
+      "inline_response_409_1": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "Email already exists."
+          }
+        }
+      },
+      "inline_response_500": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "Internal server error. Please try again later."
+          }
+        }
+      },
+      "inline_response_400_2": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ErrorResponseTokenMissing"
+          },
+          {
+            "$ref": "#/components/schemas/ErrorResponseTokenInvalid"
+          }
+        ]
+      },
+      "inline_response_200_2": {
         "type": "object",
         "properties": {
           "status": {
@@ -965,7 +1076,7 @@
           }
         }
       },
-      "inline_response_400_2": {
+      "inline_response_400_3": {
         "type": "object",
         "properties": {
           "status": {
@@ -1017,7 +1128,7 @@
           }
         }
       },
-      "inline_response_500": {
+      "inline_response_500_1": {
         "type": "object",
         "properties": {
           "status": {
@@ -1043,7 +1154,7 @@
           }
         }
       },
-      "inline_response_200_4": {
+      "inline_response_200_3": {
         "type": "object",
         "properties": {
           "status": {
@@ -1058,7 +1169,7 @@
           }
         }
       },
-      "inline_response_400_3": {
+      "inline_response_400_4": {
         "type": "object",
         "properties": {
           "status": {
@@ -1078,12 +1189,66 @@
         "properties": {
           "token": {
             "type": "string",
-            "description": "The password reset token."
+            "description": "The password reset token received by the user.",
+            "format": "password"
           },
           "new_password": {
             "type": "string",
-            "description": "The new password for the user.",
-            "format": "password"
+            "description": "The new password for the user. Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.\n",
+            "format": "password",
+            "example": "Password123!"
+          }
+        }
+      },
+      "inline_response_200_4": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "success"
+          },
+          "message": {
+            "type": "string",
+            "example": "Password updated successfully."
+          }
+        }
+      },
+      "inline_response_400_5": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "Password must be at least 8 characters long and include \nuppercase letters, lowercase letters, numbers, and special characters.\n"
+          }
+        }
+      },
+      "inline_response_401_1": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "API key is required or Invalid or inactive API key."
+          }
+        }
+      },
+      "inline_response_403_1": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "error"
+          },
+          "message": {
+            "type": "string",
+            "example": "Invalid or expired reset token."
           }
         }
       },
@@ -1103,7 +1268,7 @@
           }
         }
       },
-      "inline_response_500_1": {
+      "inline_response_500_2": {
         "type": "object",
         "properties": {
           "status": {
@@ -1115,7 +1280,7 @@
             "example": "System has issues"
           },
           "services": {
-            "$ref": "#/components/schemas/inline_response_500_1_services"
+            "$ref": "#/components/schemas/inline_response_500_2_services"
           }
         }
       },
@@ -1132,7 +1297,7 @@
           }
         }
       },
-      "inline_response_401_1": {
+      "inline_response_401_2": {
         "type": "object",
         "properties": {
           "status": {
@@ -1225,7 +1390,7 @@
           }
         }
       },
-      "inline_response_500_1_services_disk_space": {
+      "inline_response_500_2_services_disk_space": {
         "type": "object",
         "properties": {
           "status": {
@@ -1238,7 +1403,7 @@
           }
         }
       },
-      "inline_response_500_1_services": {
+      "inline_response_500_2_services": {
         "type": "object",
         "properties": {
           "database": {
@@ -1254,7 +1419,7 @@
             "example": "down"
           },
           "disk_space": {
-            "$ref": "#/components/schemas/inline_response_500_1_services_disk_space"
+            "$ref": "#/components/schemas/inline_response_500_2_services_disk_space"
           }
         }
       }
