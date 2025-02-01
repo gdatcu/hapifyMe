@@ -38,10 +38,15 @@ if (empty($username_or_email)) {
 
 // Fetch the stored API key for the user based on their username or email
 try {
-    $stmt = $pdo->prepare("SELECT api_key FROM users WHERE username = ? OR email = ?");
+    $stmt = $pdo->prepare("
+        SELECT ak.api_key 
+        FROM users u
+        JOIN api_keys ak ON u.id = ak.user_id
+        WHERE u.username = ? OR u.email = ? AND ak.is_active = 1
+    ");
     $stmt->execute([$username_or_email, $username_or_email]);
     
-    // Check if the user exists
+    // Check if the user exists and has an active API key
     if ($stmt->rowCount() > 0) {
         $stored_api_key = $stmt->fetchColumn();
 
@@ -58,7 +63,7 @@ try {
         http_response_code(404);
         echo json_encode([
             "status" => "error",
-            "message" => "No user found with the provided username or email."
+            "message" => "No active API key found for the provided username or email."
         ]);
         exit;
     }
