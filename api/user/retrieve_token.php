@@ -13,23 +13,13 @@ header("Access-Control-Allow-Headers: Authorization, Content-Type");
 
 // API key validation
 $provided_api_key = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-$valid_api_key = '16751b74d1e933e2b403d6273c88ce97550724ae542ffa53e8ea629e23dc0dce'; // Replace with your actual API key
 
-if ($provided_api_key !== $valid_api_key) {
-    http_response_code(403);
+// Ensure the API key is provided
+if (empty($provided_api_key)) {
+    http_response_code(400);
     echo json_encode([
         "status" => "error",
-        "message" => "Invalid API key."
-    ]);
-    exit;
-}
-
-// Ensure that the request method is GET
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-    http_response_code(405);
-    echo json_encode([
-        "status" => "error",
-        "message" => "Method Not Allowed."
+        "message" => "API key is required."
     ]);
     exit;
 }
@@ -46,7 +36,53 @@ if (empty($username_or_email)) {
     exit;
 }
 
-// Prepare and execute the SQL query
+// Fetch the stored API key for the user based on their username or email
+try {
+    $stmt = $pdo->prepare("SELECT api_key FROM users WHERE username = ? OR email = ?");
+    $stmt->execute([$username_or_email, $username_or_email]);
+    
+    // Check if the user exists
+    if ($stmt->rowCount() > 0) {
+        $stored_api_key = $stmt->fetchColumn();
+
+        // Validate the provided API key
+        if ($provided_api_key !== $stored_api_key) {
+            http_response_code(403);
+            echo json_encode([
+                "status" => "error",
+                "message" => "Invalid API key."
+            ]);
+            exit;
+        }
+    } else {
+        http_response_code(404);
+        echo json_encode([
+            "status" => "error",
+            "message" => "No user found with the provided username or email."
+        ]);
+        exit;
+    }
+} catch (PDOException $e) {
+    // Handle any SQL errors
+    http_response_code(500);
+    echo json_encode([
+        "status" => "error",
+        "message" => "Internal Server Error: " . $e->getMessage()
+    ]);
+    exit;
+}
+
+// Ensure that the request method is GET
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    http_response_code(405);
+    echo json_encode([
+        "status" => "error",
+        "message" => "Method Not Allowed."
+    ]);
+    exit;
+}
+
+// Prepare and execute the SQL query to get the confirmation token
 try {
     $stmt = $pdo->prepare("SELECT confirmation_token FROM users WHERE username = ? OR email = ?");
     $stmt->execute([$username_or_email, $username_or_email]);
@@ -74,6 +110,4 @@ try {
         "message" => "Internal Server Error: " . $e->getMessage()
     ]);
 }
-
-
 ?>
