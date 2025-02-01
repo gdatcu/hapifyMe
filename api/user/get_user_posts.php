@@ -14,23 +14,29 @@ use Firebase\JWT\Key;
 $keys = include('/home/ggehgokt/random/keys.php');
 $jwt_secret_key = $keys['jwt_secret_key'];
 
-// Allow all origins, methods, and headers
-header("Access-Control-Allow-Origin: *"); // Allow all origins (you can restrict this if needed)
-header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS"); // Allow all necessary methods
-header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With"); // Allow these headers
+// Allow requests from a specific origin
+header("Access-Control-Allow-Origin: *");
+
+// Allow all methods (GET, POST, PUT, DELETE, OPTIONS)
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+
+// Allow specific headers (Content-Type, Authorization, etc.)
+header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+
+// Allow credentials if needed (cookies, auth tokens, etc.)
+header("Access-Control-Allow-Credentials: true");
+
 
 // For preflight requests (OPTIONS)
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
-    if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
-        // Handle preflight request
-        header("Access-Control-Allow-Origin: *");
-        header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
-        header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
-        header("Access-Control-Allow-Credentials: true"); // Allow credentials
-        header("Access-Control-Max-Age: 86400"); // Cache preflight response for 24 hours
-        http_response_code(200);  // Send 200 OK for OPTIONS request
-        exit();  // Exit to stop further execution
-    }
+    // Handle preflight request
+    header("Access-Control-Allow-Origin: https://hapifyme.com"); // or "*" for all origins
+    header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+    header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+    header("Access-Control-Allow-Credentials: true");
+    header("Access-Control-Max-Age: 86400"); // Cache preflight response for 24 hours
+    http_response_code(200);  // Send 200 OK for OPTIONS request
+    exit();  // Exit to stop further execution
 }
 
 // Set Content-Type as JSON
