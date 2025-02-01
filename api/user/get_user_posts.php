@@ -21,11 +21,16 @@ header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-W
 
 // For preflight requests (OPTIONS)
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
-    // Handle preflight request
-    header("Access-Control-Allow-Credentials: true");
-    header("Access-Control-Max-Age: 86400"); // Cache preflight response for 24 hours
-    http_response_code(200);  // Send 200 OK for OPTIONS request
-    exit();  // Exit to stop further execution
+    if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+        // Handle preflight request
+        header("Access-Control-Allow-Origin: *");
+        header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+        header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+        header("Access-Control-Allow-Credentials: true"); // Allow credentials
+        header("Access-Control-Max-Age: 86400"); // Cache preflight response for 24 hours
+        http_response_code(200);  // Send 200 OK for OPTIONS request
+        exit();  // Exit to stop further execution
+    }
 }
 
 // Set Content-Type as JSON
