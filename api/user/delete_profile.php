@@ -4,7 +4,16 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Set CORS headers
+// Handle preflight OPTIONS request
+if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+    header("Access-Control-Allow-Origin: *");
+    header("Access-Control-Allow-Methods: DELETE, OPTIONS");
+    header("Access-Control-Allow-Headers: Authorization, Content-Type");
+    http_response_code(200);  // Return 200 OK for OPTIONS request
+    exit();  // Exit to prevent further execution of the script
+}
+
+// Set CORS headers for DELETE requests
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Authorization, Content-Type");
