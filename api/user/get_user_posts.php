@@ -31,16 +31,16 @@ $jwt_secret_key = $keys['jwt_secret_key'];
 //     exit;
 // }
 
-// Allow CORS and required headers (allow all origins)
-header("Access-Control-Allow-Origin: *");
+// Enable CORS
+header("Access-Control-Allow-Origin: *");  // Allow all origins
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS"); // Allow these HTTP methods
-header("Access-Control-Allow-Headers: Content-Type, Authorization"); // Allow these headers
-header("Content-Type: application/json"); // Return JSON response
+header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With"); // Allow necessary headers
+header("Content-Type: application/json"); // Set JSON as content type
 
-// Handle OPTIONS request for preflight (CORS preflight)
+// Handle OPTIONS requests for preflight CORS
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
-    http_response_code(200);  // Respond to preflight requests with 200 OK
-    exit; // Exit to prevent further script execution
+    http_response_code(200);  // Send OK response for OPTIONS request
+    exit();  // Exit to stop further script execution for preflight
 }
 
 // Restrict other methods (GET, PUT, DELETE)
