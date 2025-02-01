@@ -602,14 +602,6 @@ paths:
                     type: string
                     example: An error occurred while processing your request.
 
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
-
   /user/get_profile.php:
     get:
       tags:
@@ -737,6 +729,10 @@ components:
 
 components:
   securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
     ApiKeyAuth:
       type: apiKey
       in: header
