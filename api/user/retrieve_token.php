@@ -6,10 +6,26 @@ require_once '../config.php';
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Set CORS headers
+// // Set CORS headers
+// header("Access-Control-Allow-Origin: *");
+// header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+// header("Access-Control-Allow-Headers: Authorization, Content-Type");
+
+
+// Allow requests from specific origin (in your case, hapifyme.com)
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
-header("Access-Control-Allow-Headers: Authorization, Content-Type");
+
+// Allow methods you want to support, e.g., GET, POST, OPTIONS
+header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+
+// Allow headers (including Authorization and other necessary headers)
+header("Access-Control-Allow-Headers: Authorization, Content-Type, X-Requested-With");
+
+// Handle preflight OPTIONS requests
+if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+    http_response_code(200);  // Respond OK for the OPTIONS request
+    exit;
+}
 
 // API key validation
 $provided_api_key = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
