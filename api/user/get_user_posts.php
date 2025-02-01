@@ -15,14 +15,14 @@ $keys = include('/home/ggehgokt/random/keys.php');
 $jwt_secret_key = $keys['jwt_secret_key'];
 
 // Allow CORS and required headers
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET, OPTIONS"); // Only POST and OPTIONS are allowed
+header("Access-Control-Allow-Origin: *");  // Allow all origins
+header("Access-Control-Allow-Methods: GET, OPTIONS"); // Only GET and OPTIONS allowed
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 header("Content-Type: application/json");  // Set the Content-Type header to JSON
 
 // Handle OPTIONS request (CORS preflight)
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
-    header("Access-Control-Allow-Origin: *");
+    header("Access-Control-Allow-Origin: *"); // Allow all origins
     header("Access-Control-Allow-Methods: GET, OPTIONS");
     header("Access-Control-Allow-Headers: Content-Type, Authorization");
     header("Access-Control-Allow-Credentials: true");
@@ -125,4 +125,5 @@ echo json_encode([
     'status' => 'success',
     'posts' => $posts
 ]);
+
 ?>
