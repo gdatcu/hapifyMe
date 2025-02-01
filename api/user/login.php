@@ -10,7 +10,7 @@ require_once('/home/ggehgokt/test.hapifyme.com/vendor/autoload.php');
 
 use Firebase\JWT\JWT;
 
-$keys = include('/random/keys.php');
+$keys = include('/home/ggehgokt/random/keys.php');
 $jwt_secret_key = $keys['jwt_secret_key'];
 
 header("Access-Control-Allow-Origin: *");
