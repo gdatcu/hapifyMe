@@ -686,6 +686,67 @@
         }
       }
     },
+    "/get_user_posts.php" : {
+  "get" : {
+    "tags" : [ "User Management" ],
+    "summary" : "Fetch a user's posts and their friends' posts",
+    "operationId" : "getUserPosts",
+    "description" : "This API endpoint retrieves posts made by a user and their friends, based on the provided JWT authorization token.",
+    "parameters" : [
+      {
+        "name" : "Authorization",
+        "in" : "header",
+        "required" : true,
+        "schema" : {
+          "type" : "string"
+        },
+        "description" : "The Bearer token used for authenticating the user"
+      }
+    ],
+    "responses" : {
+      "200" : {
+        "description" : "Successfully fetched posts",
+        "content" : {
+          "application/json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/SuccessResponsePosts"
+            }
+          }
+        }
+      },
+      "401" : {
+        "description" : "Unauthorized access. Missing or invalid token.",
+        "content" : {
+          "application/json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorResponseUnauthorized"
+            }
+          }
+        }
+      },
+      "404" : {
+        "description" : "User not found.",
+        "content" : {
+          "application/json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorResponseUserNotFound"
+            }
+          }
+        }
+      },
+      "500" : {
+        "description" : "Internal Server Error.",
+        "content" : {
+          "application/json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorResponseServer"
+            }
+          }
+        }
+      }
+    }
+  }
+},
     "/user/get_profile.php" : {
       "get" : {
         "tags" : [ "User Management" ],
