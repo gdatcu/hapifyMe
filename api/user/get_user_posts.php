@@ -30,7 +30,7 @@ header("Access-Control-Allow-Credentials: true");
 // For preflight requests (OPTIONS)
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     // Handle preflight request
-    header("Access-Control-Allow-Origin: https://hapifyme.com"); // or "*" for all origins
+    header("Access-Control-Allow-Origin: *"); // or "*" for all origins
     header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
     header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
     header("Access-Control-Allow-Credentials: true");
