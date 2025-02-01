@@ -6,7 +6,7 @@ ini_set('display_errors', 1);
 
 // Set CORS headers
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
+header("Access-Control-Allow-Methods: GET, OPTIONS");
 header("Access-Control-Allow-Headers: Authorization, Content-Type");
 
 require_once('../config.php');

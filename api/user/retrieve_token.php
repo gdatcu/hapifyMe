@@ -16,10 +16,11 @@ ini_set('display_errors', 1);
 header("Access-Control-Allow-Origin: *");
 
 // Allow methods you want to support, e.g., GET, POST, OPTIONS
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+header("Access-Control-Allow-Methods: GET, OPTIONS");
 
 // Allow headers (including Authorization and other necessary headers)
 header("Access-Control-Allow-Headers: Authorization, Content-Type, X-Requested-With");
+header("Content-Type: application/json");  // Set the Content-Type header to JSON
 
 // Handle preflight OPTIONS requests
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {

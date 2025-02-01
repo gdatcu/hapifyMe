@@ -16,13 +16,28 @@ $jwt_secret_key = $keys['jwt_secret_key'];
 
 // Allow CORS and required headers
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: POST, OPTIONS");
+header("Access-Control-Allow-Methods: POST, OPTIONS"); // Only POST and OPTIONS are allowed
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 header("Content-Type: application/json");  // Set the Content-Type header to JSON
 
-// Handle OPTIONS request
+// Handle OPTIONS request (CORS preflight)
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+    header("Access-Control-Allow-Origin: *");
+    header("Access-Control-Allow-Methods: POST, OPTIONS");
+    header("Access-Control-Allow-Headers: Content-Type, Authorization");
+    header("Access-Control-Allow-Credentials: true");
+    header("Access-Control-Max-Age: 86400");
     http_response_code(200);
+    exit;
+}
+
+// Restrict other methods (GET, PUT, DELETE)
+if ($_SERVER['REQUEST_METHOD'] != 'POST' && $_SERVER['REQUEST_METHOD'] != 'OPTIONS') {
+    http_response_code(405); // Method Not Allowed
+    echo json_encode([
+        "status" => "error",
+        "message" => "Method Not Allowed. Only POST and OPTIONS are allowed."
+    ]);
     exit;
 }
 
@@ -110,5 +125,4 @@ echo json_encode([
     'status' => 'success',
     'posts' => $posts
 ]);
-
 ?>
