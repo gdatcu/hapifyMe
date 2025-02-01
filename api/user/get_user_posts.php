@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] != 'GET' && $_SERVER['REQUEST_METHOD'] != 'OPTION
     http_response_code(405); // Method Not Allowed
     echo json_encode([
         "status" => "error",
-        "message" => "Method Not Allowed. Only POST and OPTIONS are allowed."
+        "message" => "Method Not Allowed. Only GET and OPTIONS are allowed."
     ]);
     exit;
 }
