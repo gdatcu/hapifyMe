@@ -18,6 +18,7 @@ $jwt_secret_key = $keys['jwt_secret_key'];
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
+header("Content-Type: application/json");  // Set the Content-Type header to JSON
 
 // Handle OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
