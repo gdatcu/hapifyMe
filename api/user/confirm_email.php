@@ -2,22 +2,23 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Set allowed origins
-$allowedOrigins = ['https://test.hapifyme.com', 'https://hapifyme.com'];
+// // Set allowed origins
+// $allowedOrigins = ['https://test.hapifyme.com', 'https://hapifyme.com'];
 
-// Get the origin of the request
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+// // Get the origin of the request
+// $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
-// Check if the origin is in the allowed list
-if (in_array($origin, $allowedOrigins)) {
-    header("Access-Control-Allow-Origin: $origin");
-} else {
-    // Optionally, send a 403 Forbidden response if the origin is not allowed
-    http_response_code(403);
-    echo json_encode(["status" => "error", "message" => "Origin not allowed."]);
-    exit;
-}
+// // Check if the origin is in the allowed list
+// if (in_array($origin, $allowedOrigins)) {
+//     header("Access-Control-Allow-Origin: $origin");
+// } else {
+//     // Optionally, send a 403 Forbidden response if the origin is not allowed
+//     http_response_code(403);
+//     echo json_encode(["status" => "error", "message" => "Origin not allowed."]);
+//     exit;
+// }
 
+header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, OPTIONS");
 header("Access-Control-Allow-Headers: Authorization, Content-Type, X-Requested-With");
 header("Access-Control-Allow-Credentials: true");
