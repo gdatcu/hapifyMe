@@ -16,7 +16,7 @@ $jwt_secret_key = $keys['jwt_secret_key'];
 
 // Allow CORS and required headers
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: POST, OPTIONS"); // Only POST and OPTIONS are allowed
+header("Access-Control-Allow-Methods: GET, OPTIONS"); // Only POST and OPTIONS are allowed
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 header("Content-Type: application/json");  // Set the Content-Type header to JSON
 
