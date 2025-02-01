@@ -3,7 +3,7 @@ window.onload = function() {
 
   // the following lines will be replaced by docker/configurator, when it runs in a docker-container
   window.ui = SwaggerUIBundle({
-    url: "hapifyMe-hapifyMe-1.0.5-swagger.yaml",
+    url: "hapifyMe-hapifyMe-1.0.4-swagger.yaml",
     dom_id: '#swagger-ui',
     deepLinking: true,
     presets: [
