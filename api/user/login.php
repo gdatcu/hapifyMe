@@ -2,12 +2,12 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-require_once('/home/ggehgokt/test.hapifyme.com/api/config.php'); 
-require_once('/home/ggehgokt/test.hapifyme.com/vendor/autoload.php');
+require_once('/test.hapifyme.com/api/config.php'); 
+require_once('/test.hapifyme.com/vendor/autoload.php');
 
 use Firebase\JWT\JWT;
 
-$keys = include('/home/ggehgokt/random/keys.php');
+$keys = include('/random/keys.php');
 $jwt_secret_key = $keys['jwt_secret_key'];
 
 header("Access-Control-Allow-Origin: *");

@@ -3,8 +3,8 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 // Include database configuration and the Composer autoload file
-require_once('/home/ggehgokt/test.hapifyme.com/api/config.php'); 
-require_once('/home/ggehgokt/test.hapifyme.com/vendor/autoload.php');
+require_once('/test.hapifyme.com/api/config.php'); 
+require_once('/test.hapifyme.com/vendor/autoload.php');
 
 // Use the Firebase JWT namespace
 use Firebase\JWT\JWT;
