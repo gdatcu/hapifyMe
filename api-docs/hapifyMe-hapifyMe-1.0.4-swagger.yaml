@@ -521,8 +521,6 @@ paths:
       - User Management
       summary: Retrieve posts from a user and their friends
       description: This API endpoint fetches posts made by the authenticated user and their friends. The user must provide a valid Bearer token in the Authorization header for authentication.
-  Example:
-    Authorization: Bearer <token>
       operationId: getUserPosts
       security:
       - bearerAuth: []
