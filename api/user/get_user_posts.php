@@ -14,23 +14,6 @@ use Firebase\JWT\Key;
 $keys = include('/home/ggehgokt/random/keys.php');
 $jwt_secret_key = $keys['jwt_secret_key'];
 
-// // Allow CORS and required headers
-// header("Access-Control-Allow-Origin: *");  // Allow all origins
-// header("Access-Control-Allow-Methods: GET, OPTIONS"); // Only GET and OPTIONS allowed
-// header("Access-Control-Allow-Headers: Content-Type, Authorization");
-// header("Content-Type: application/json");  // Set the Content-Type header to JSON
-
-// // Handle OPTIONS request (CORS preflight)
-// if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
-//     header("Access-Control-Allow-Origin: *"); // Allow all origins
-//     header("Access-Control-Allow-Methods: GET, OPTIONS");
-//     header("Access-Control-Allow-Headers: Content-Type, Authorization");
-//     header("Access-Control-Allow-Credentials: true");
-//     header("Access-Control-Max-Age: 86400");
-//     http_response_code(200);
-//     exit;
-// }
-
 // Allow all origins, methods, and headers
 header("Access-Control-Allow-Origin: *"); // Allow all origins (you can restrict this if needed)
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS"); // Allow all necessary methods
@@ -38,6 +21,9 @@ header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-W
 
 // For preflight requests (OPTIONS)
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+    // Handle preflight request
+    header("Access-Control-Allow-Credentials: true");
+    header("Access-Control-Max-Age: 86400"); // Cache preflight response for 24 hours
     http_response_code(200);  // Send 200 OK for OPTIONS request
     exit();  // Exit to stop further execution
 }
