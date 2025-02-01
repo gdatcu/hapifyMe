@@ -515,7 +515,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/inline_response_405'
 
-  /get_user_posts.php:
+  /user/get_user_posts.php:
     get:
       tags:
       - User Management
