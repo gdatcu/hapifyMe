@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
 }
 
 // Restrict other methods (GET, PUT, DELETE)
-if ($_SERVER['REQUEST_METHOD'] != 'POST' && $_SERVER['REQUEST_METHOD'] != 'OPTIONS') {
+if ($_SERVER['REQUEST_METHOD'] != 'GET' && $_SERVER['REQUEST_METHOD'] != 'OPTIONS') {
     http_response_code(405); // Method Not Allowed
     echo json_encode([
         "status" => "error",
