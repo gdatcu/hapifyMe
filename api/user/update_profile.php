@@ -4,7 +4,16 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Set CORS headers
+// Handle preflight OPTIONS request
+if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+    header("Access-Control-Allow-Origin: *");
+    header("Access-Control-Allow-Methods: PUT, OPTIONS");
+    header("Access-Control-Allow-Headers: Authorization, Content-Type");
+    http_response_code(200);  // Return 200 OK for OPTIONS request
+    exit();  // Exit to prevent further execution of the script
+}
+
+// Set CORS headers for PUT requests
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: PUT, OPTIONS");
 header("Access-Control-Allow-Headers: Authorization, Content-Type");
@@ -52,6 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
     $stmt = $pdo->prepare("UPDATE users SET first_name = ?, last_name = ?, email = ?, profile_pic = ? WHERE id = ?");
     $profilePic = isset($data['profile_pic']) ? $data['profile_pic'] : null; // Allow null if no profile pic is provided
     $stmt->execute([$data['first_name'], $data['last_name'], $data['email'], $profilePic, $data['user_id']]);
+
 
     if ($stmt->rowCount() > 0) {
         echo json_encode(['status' => 'success', 'message' => 'Profile updated successfully.']);
