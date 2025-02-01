@@ -14,21 +14,33 @@ use Firebase\JWT\Key;
 $keys = include('/home/ggehgokt/random/keys.php');
 $jwt_secret_key = $keys['jwt_secret_key'];
 
-// Allow CORS and required headers
-header("Access-Control-Allow-Origin: *");  // Allow all origins
-header("Access-Control-Allow-Methods: GET, OPTIONS"); // Only GET and OPTIONS allowed
-header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header("Content-Type: application/json");  // Set the Content-Type header to JSON
+// // Allow CORS and required headers
+// header("Access-Control-Allow-Origin: *");  // Allow all origins
+// header("Access-Control-Allow-Methods: GET, OPTIONS"); // Only GET and OPTIONS allowed
+// header("Access-Control-Allow-Headers: Content-Type, Authorization");
+// header("Content-Type: application/json");  // Set the Content-Type header to JSON
 
-// Handle OPTIONS request (CORS preflight)
+// // Handle OPTIONS request (CORS preflight)
+// if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+//     header("Access-Control-Allow-Origin: *"); // Allow all origins
+//     header("Access-Control-Allow-Methods: GET, OPTIONS");
+//     header("Access-Control-Allow-Headers: Content-Type, Authorization");
+//     header("Access-Control-Allow-Credentials: true");
+//     header("Access-Control-Max-Age: 86400");
+//     http_response_code(200);
+//     exit;
+// }
+
+// Allow CORS and required headers (allow all origins)
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS"); // Allow these HTTP methods
+header("Access-Control-Allow-Headers: Content-Type, Authorization"); // Allow these headers
+header("Content-Type: application/json"); // Return JSON response
+
+// Handle OPTIONS request for preflight (CORS preflight)
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
-    header("Access-Control-Allow-Origin: *"); // Allow all origins
-    header("Access-Control-Allow-Methods: GET, OPTIONS");
-    header("Access-Control-Allow-Headers: Content-Type, Authorization");
-    header("Access-Control-Allow-Credentials: true");
-    header("Access-Control-Max-Age: 86400");
-    http_response_code(200);
-    exit;
+    http_response_code(200);  // Respond to preflight requests with 200 OK
+    exit; // Exit to prevent further script execution
 }
 
 // Restrict other methods (GET, PUT, DELETE)
