@@ -3,7 +3,7 @@ name: Security Testing with OWASP ZAP
 on:
   pull_request:
     branches:
-      - test-hapifyme  # Runs on pull request to this branch
+      - test-hapifyme  ## Runs on pull request to this branch
   workflow_dispatch:  # Allows manual execution
   schedule:
     - cron: '35 21 * * 3'  # Runs every Wednesday at 21:35 UTC (23:35 EET)
