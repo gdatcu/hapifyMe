@@ -1,6 +1,10 @@
 name: Security Testing
 
-on: [push, pull_request]
+on:
+  push:
+    branches:
+      - test-hapifyme  # Triggers only on direct commits to this branch
+  workflow_dispatch:  # Allows manual execution
 
 jobs:
   zap-security-test:
@@ -11,7 +15,7 @@ jobs:
         uses: actions/checkout@v3
 
       - name: Print Debug Info
-        run: echo "Workflow triggered at $(date -u)"
+        run: echo "Workflow triggered by direct push at $(date -u)"
 
       - name: Run OWASP ZAP Scan
         uses: zaproxy/action-full-scan@v0.6.0
