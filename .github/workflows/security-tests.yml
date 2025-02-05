@@ -1,13 +1,13 @@
 name: Security Testing
 
 on:
-  push:
+  pull_request:
     branches:
       - test-hapifyme  # Runs on direct commits to this branch
   workflow_dispatch:  # Allows manual execution
   schedule:
-    - cron: '30 19 * * *'  # Runs at 21:30 EET during Winter (UTC+2)
-    - cron: '30 18 * * *'  # Runs at 21:30 EEST during Summer (UTC+3)
+    - cron: '45 19 * * *'  # Runs at 21:30 EET during Winter (UTC+2)
+    - cron: '45 18 * * *'  # Runs at 21:30 EEST during Summer (UTC+3)
 
 jobs:
   zap-security-test:
