@@ -1,6 +1,9 @@
 name: Security Testing
 
-on: push
+on:
+  push:
+  schedule:
+    - cron: '0 17 * * 3,0'  # Runs every Wednesday (3) and Sunday (0) at 17:00 UTC (19:00 EET)
 
 jobs:
   zap:
