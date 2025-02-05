@@ -1,12 +1,7 @@
 name: Security Testing
 
-on:
-  push:
-    branches:
-      - test-hapifyme # Replace with the actual branch name
-  pull_request:
-    branches:
-      - test-hapifyme ## Runs on merge to this branch
+on: [push, pull_request]
+
   flow_dispatch:  # Allows manual execution
 
 jobs:
