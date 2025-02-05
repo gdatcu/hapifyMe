@@ -1,21 +1,22 @@
-name: Security Testing
+name: Security Testing with OWASP ZAP
 
 on:
   push:
     branches:
-      - test-hapifyme  # Triggers only on direct commits to this branch
+      - test-hapifyme # Replace with the actual branch name
+  schedule:
+    - cron: '0 17 * * 3,0'  # Runs at 19:00 EET (Winter: UTC+2)
+    - cron: '0 16 * * 3,0'  # Runs at 19:00 EEST (Summer: UTC+3)
   workflow_dispatch:  # Allows manual execution
 
 jobs:
-  zap-security-test:
+  zap:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
-
-      - name: Print Debug Info
-        run: echo "Workflow triggered by direct push at $(date -u)"
+        with:
+          ref: test-hapifyme  # Ensures the correct branch is checked out
 
       - name: Run OWASP ZAP Scan
         uses: zaproxy/action-full-scan@v0.6.0
