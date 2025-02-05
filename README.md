@@ -81,5 +81,5 @@ hapifyMe-automation/
 This project is licensed under the MIT License.
 
 8. Contact
-For any inquiries or issues, please contact: contact@hapifyme.com
+For any inquiries or issues, please contact: contact@hapifyme.com / me@georgedatcu.com
 
