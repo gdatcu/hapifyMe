@@ -2,16 +2,13 @@ name: Security Testing
 
 on: [push, pull_request]
 
-  flow_dispatch:  # Allows manual execution
-
 jobs:
-  zap:
+  zap-security-test:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
-        with:
-          ref: test-hapifyme  # Ensures the correct branch is checked out
 
       - name: Print Debug Info
         run: echo "Workflow triggered at $(date -u)"
