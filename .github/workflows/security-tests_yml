@@ -1,9 +1,12 @@
-name: Security Testing with OWASP ZAP
+name: Security Testing
 
 on:
   push:
     branches:
-      - test-hapifyme ## Replace with the actual branch name
+      - test-hapifyme # Replace with the actual branch name
+  pull_request:
+    branches:
+      - test-hapifyme # Runs on merge to this branch
   schedule:
     - cron: '0 17 * * 3,0'  # Runs at 19:00 EET (Winter: UTC+2)
     - cron: '0 16 * * 3,0'  # Runs at 19:00 EEST (Summer: UTC+3)
@@ -17,6 +20,9 @@ jobs:
         uses: actions/checkout@v3
         with:
           ref: your-branch-name  # Ensures the correct branch is checked out
+
+      - name: Print Debug Info
+        run: echo "Workflow triggered at $(date -u)"
 
       - name: Run OWASP ZAP Scan
         uses: zaproxy/action-full-scan@v0.6.0
