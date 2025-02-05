@@ -6,7 +6,7 @@ on:
       - test-hapifyme # Replace with the actual branch name
   pull_request:
     branches:
-      - test-hapifyme # Runs on merge to this branch
+      - test-hapifyme ## Runs on merge to this branch
   schedule:
     - cron: '0 17 * * 3,0'  # Runs at 19:00 EET (Winter: UTC+2)
     - cron: '0 16 * * 3,0'  # Runs at 19:00 EEST (Summer: UTC+3)
