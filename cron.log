@@ -11061,3 +11061,18 @@ Rebase failed due to conflict. Attempting to resolve automatically.
 fatal: No rebase in progress?
 Already up to date.
 Merge completed successfully after rebase failure.
+[releases 20e28dae] Automatic commit to release branch
+ 2 files changed, 444 insertions(+)
+remote: 
+remote: GitHub found 44 vulnerabilities on gdatcu/hapifyMe's default branch (6 critical, 12 high, 20 moderate, 6 low). To find out more, visit:        
+remote:      https://github.com/gdatcu/hapifyMe/security/dependabot        
+remote: 
+To https://github.com/gdatcu/hapifyMe.git
+   e51d8aa1..20e28dae  releases -> releases
+Changes committed and pushed successfully.
+error: cannot rebase: You have unstaged changes.
+error: Please commit or stash them.
+Rebase failed due to conflict. Attempting to resolve automatically.
+fatal: No rebase in progress?
+Already up to date.
+Merge completed successfully after rebase failure.
