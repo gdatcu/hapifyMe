@@ -11408,3 +11408,24 @@ Rebase failed due to conflict. Attempting to resolve automatically.
 fatal: No rebase in progress?
 Already up to date.
 Merge completed successfully after rebase failure.
+[releases 367a2ca7] Automatic commit to release branch
+ 9 files changed, 1896 insertions(+)
+ create mode 100644 phpMyAdmin/tmp/twig/05/0595e31bd0406c5a4f25d64b15faf4fb.php
+ create mode 100644 phpMyAdmin/tmp/twig/13/1328d90ace339b8f4f0ccebb98119ad3.php
+ create mode 100644 phpMyAdmin/tmp/twig/8a/8a7835d1e41f9aa631fcb8b8e5d28441.php
+ create mode 100644 phpMyAdmin/tmp/twig/90/90a32e8c3d138da87c5de6e35fb7b87a.php
+ create mode 100644 phpMyAdmin/tmp/twig/f3/f3ca4a18f0d49dbaf6c8a3e5d1acdf8c.php
+ create mode 100644 phpMyAdmin/tmp/twig/fe/fe44225da57cd6bc1a5f734fb45380d1.php
+remote: 
+remote: GitHub found 44 vulnerabilities on gdatcu/hapifyMe's default branch (6 critical, 12 high, 20 moderate, 6 low). To find out more, visit:        
+remote:      https://github.com/gdatcu/hapifyMe/security/dependabot        
+remote: 
+To https://github.com/gdatcu/hapifyMe.git
+   08cd4223..367a2ca7  releases -> releases
+Changes committed and pushed successfully.
+error: cannot rebase: You have unstaged changes.
+error: Please commit or stash them.
+Rebase failed due to conflict. Attempting to resolve automatically.
+fatal: No rebase in progress?
+Already up to date.
+Merge completed successfully after rebase failure.
