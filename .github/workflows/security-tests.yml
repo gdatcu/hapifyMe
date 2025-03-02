@@ -11,27 +11,23 @@ on:
 jobs:
   zap-security-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 60  # Prevents long-running scans
+    timeout-minutes: 60  # Prevent long-running scans
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Debug Docker Installation
+      - name: Install OWASP ZAP
         run: |
-          docker --version
-          docker info
-
-      - name: Remove Conflicting Old ZAP Images
-        run: docker rmi -f $(docker images -q zaproxy/* || true)
-
-      - name: Pull Latest OWASP ZAP Image
-        run: docker pull zaproxy/zap-stable
+          sudo apt update
+          sudo apt install -y zaproxy
 
       - name: Run OWASP ZAP Baseline Scan
-        uses: zaproxy/action-baseline@v0.7.0
+        run: |
+          zap-baseline.py -t https://test.hapifyme.com -r zap_report.html || true
+
+      - name: Upload ZAP Report
+        uses: actions/upload-artifact@v3
         with:
-          target: 'https://test.hapifyme.com'
-          docker_name: 'zaproxy/zap-stable'
-          fail_action: false
-          cmd_options: '-a -z "-config api.disablekey=true"'
+          name: ZAP Report
+          path: zap_report.html
