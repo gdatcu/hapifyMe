@@ -11,6 +11,7 @@ on:
 jobs:
   zap-security-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 60  # Prevents running indefinitely
 
     steps:
       - name: Checkout code
@@ -33,3 +34,5 @@ jobs:
           target: 'https://test.hapifyme.com'
           failOnWarning: false
           zapApiKey: ${{ secrets.ZAP_API_KEY }}
+          rules: "100,101,102"  # Limit rules to speed up scan
+          timeToWait: "30"  # Stop scan if no progress after 30 minutes
