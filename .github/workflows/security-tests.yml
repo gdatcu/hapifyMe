@@ -16,11 +16,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Check Docker Status
-        run: docker info
+      - name: Verify Docker Installation
+        run: |
+          docker --version
+          docker info
 
-      - name: Remove Old ZAP Images (if exists)
-        run: docker rmi -f $(docker images -q zaproxy/* || true)
+      - name: Check Available ZAP Images
+        run: docker search zaproxy
+
+      - name: Pull Latest ZAP Image
+        run: docker pull zaproxy/zap-stable
 
       - name: Run OWASP ZAP Baseline Scan
         uses: zaproxy/action-baseline@v0.7.0
