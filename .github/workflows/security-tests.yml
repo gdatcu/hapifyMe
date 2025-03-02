@@ -11,23 +11,24 @@ on:
 jobs:
   zap-security-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 60  # Prevent long-running scans
+    timeout-minutes: 60  
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4  # Updated to latest
+        uses: actions/checkout@v4  
 
-      - name: Install OWASP ZAP
+      - name: Download OWASP ZAP
         run: |
-          sudo apt update
-          sudo apt install -y zaproxy
+          wget -q https://github.com/zaproxy/zaproxy/releases/latest/download/ZAP_2_14_0_Linux.tar.gz
+          tar -xzf ZAP_2_14_0_Linux.tar.gz
+          mv ZAP_2.14.0 zaproxy
 
       - name: Run OWASP ZAP Baseline Scan
         run: |
-          zap-baseline.py -t https://test.hapifyme.com -r zap_report.html || true
+          zaproxy/zap.sh -cmd -quickurl https://test.hapifyme.com -quickprogress -quickout zap_report.html || true
 
       - name: Upload ZAP Report
-        uses: actions/upload-artifact@v4  # ✅ Updated to v4
+        uses: actions/upload-artifact@v4  
         with:
           name: ZAP-Report
           path: zap_report.html
