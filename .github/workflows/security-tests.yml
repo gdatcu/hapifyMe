@@ -3,25 +3,50 @@ name: Security Testing with OWASP ZAP
 on:
   pull_request:
     branches:
-      - test-hapifyme  ## Runs on pull request to this branch
+      - test-hapifyme  ## Runs a baseline scan on PRs (faster)
   workflow_dispatch:  # Allows manual execution
   schedule:
     - cron: '35 21 * * 3'  # Runs every Wednesday at 21:35 UTC (23:35 EET)
 
 jobs:
-  zap-security-test:
+  zap-baseline-test:
     runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
 
       - name: Print Debug Info
-        run: echo "Workflow triggered at $(date -u)"
+        run: echo "Running ZAP Baseline Scan on $(date -u)"
 
-      - name: Run OWASP ZAP Scan
+      - name: Run OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.6.0
+        with:
+          target: 'https://test.hapifyme.com'
+          failOnWarning: false
+          zapApiKey: ${{ secrets.ZAP_API_KEY }}
+
+  zap-full-scan:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Print Debug Info
+        run: echo "Running ZAP Full Scan on $(date -u)"
+
+      - name: Run OWASP ZAP Full Scan with Limits
         uses: zaproxy/action-full-scan@v0.6.0
         with:
           target: 'https://test.hapifyme.com'
           failOnWarning: false
           zapApiKey: ${{ secrets.ZAP_API_KEY }}
+          cmdOptions: >-
+            -config api.disablekey=true
+            -config scanner.threadPerHost=5
+            -config timeoutInSecs=1800
+            -config zap.spider.maxDepth=3
+            -config zap.spider.maxDuration=30
