@@ -179018,3 +179018,150 @@ Stack trace:
 #2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
 #3 {main}
   thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 12:03:23 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 12:06:49 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 13:15:06 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 13:22:20 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 14:06:47 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 15:06:45 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 16:06:43 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 17:06:44 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 17:54:11 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 18:06:50 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 19:06:47 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 19:19:49 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 19:37:37 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 20:06:45 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 21:06:43 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 21:29:01 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 21:36:26 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 21:36:26 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 22:06:43 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 22:27:04 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[09-Apr-2025 23:06:44 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
