@@ -13,6 +13,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
+// Add this line!
+header("Content-Type: application/json");
+
 require_once('../config.php');
 
 function isValidPassword($password) {
