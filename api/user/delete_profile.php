@@ -4,55 +4,86 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Handle preflight OPTIONS request
-if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
-    header("Access-Control-Allow-Origin: *");
-    header("Access-Control-Allow-Methods: DELETE, OPTIONS");
-    header("Access-Control-Allow-Headers: Authorization, Content-Type");
-    http_response_code(200);  // Return 200 OK for OPTIONS request
-    exit();  // Exit to prevent further execution of the script
-}
+// Include dependințele necesare
+require_once('../config.php');
+require_once('/home/ggehgokt/test.hapifyme.com/vendor/autoload.php'); // Composer Autoloader
 
-// Set CORS headers for DELETE requests
+// Folosește namespace-ul Firebase JWT
+use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
+
+// Încarcă cheia secretă JWT
+$keys = include('/home/ggehgokt/random/keys.php');
+$jwt_secret_key = $keys['jwt_secret_key'];
+
+// Setare headere CORS și Content-Type
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Authorization, Content-Type");
+header("Content-Type: application/json");
 
-require_once('../config.php');
+// Gestionare cerere preflight OPTIONS
+if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+    http_response_code(200);
+    exit();
+}
 
-// Check for API key in headers
-$apiKey = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-
-if (!$apiKey) {
-    header('HTTP/1.1 401 Unauthorized');
-    echo json_encode(['status' => 'error', 'message' => 'API key is required.']);
+// Restricționează la metoda DELETE
+if ($_SERVER['REQUEST_METHOD'] != 'DELETE') {
+    http_response_code(405); // Method Not Allowed
+    echo json_encode([
+        "status" => "error",
+        "message" => "Method Not Allowed. Only DELETE is allowed."
+    ]);
     exit;
 }
 
-// Validate the API key and get the associated user ID
-$stmt = $pdo->prepare("SELECT user_id FROM api_keys WHERE api_key = ? AND is_active = 1");
-$stmt->execute([$apiKey]);
-$user = $stmt->fetch();
-
-if (!$user) {
-    header('HTTP/1.1 401 Unauthorized');
-    echo json_encode(['status' => 'error', 'message' => 'Invalid or inactive API key.']);
+// **MODIFICARE 1: Logica de autentificare cu JWT**
+// =======================================================
+// Verifică header-ul de autorizare
+$headers = getallheaders();
+if (!isset($headers['Authorization'])) {
+    http_response_code(401);
+    echo json_encode(['status' => 'error', 'message' => 'Authorization token is required.']);
     exit;
 }
 
-// Get the user ID from the retrieved data
-$userId = $user['user_id'];
+// Extrage token-ul JWT
+$authHeader = $headers['Authorization'];
+list($jwt) = sscanf($authHeader, 'Bearer %s');
 
-// Delete the user
+if (empty($jwt)) {
+    http_response_code(401);
+    echo json_encode(['status' => 'error', 'message' => 'Invalid token format.']);
+    exit;
+}
+
+try {
+    // Decodează token-ul JWT
+    $decoded = JWT::decode($jwt, new Key($jwt_secret_key, 'HS256'));
+    // Extrage user ID din payload-ul token-ului
+    $userId = $decoded->user_id;
+} catch (Exception $e) {
+    http_response_code(401);
+    echo json_encode(['status' => 'error', 'message' => 'Invalid or expired token: ' . $e->getMessage()]);
+    exit;
+}
+// =======================================================
+
+
+// **MODIFICARE 2: Logica de ștergere folosește $userId din JWT**
+// =======================================================
+// Șterge utilizatorul din tabela `users`
 $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
 $stmt->execute([$userId]);
 
 if ($stmt->rowCount() > 0) {
-    // Deactivate the API key
-    $stmt = $pdo->prepare("UPDATE api_keys SET is_active = 0 WHERE user_id = ?");
-    $stmt->execute([$userId]);
+    // **MODIFICARE 3: S-a eliminat dezactivarea API Key**
+    // Acum nu mai este necesar să interacționăm cu tabela `api_keys`
     
-    echo json_encode(['status' => 'success', 'message' => 'User deleted successfully.']);
+    http_response_code(200); // OK
+    echo json_encode(['status' => 'success', 'message' => 'User profile deleted successfully.']);
 } else {
+    http_response_code(404); // Not Found
     echo json_encode(['status' => 'error', 'message' => 'User not found or could not be deleted.']);
 }
