@@ -3,20 +3,36 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 // Set CORS headers
-// header("Access-Control-Allow-Origin: https://hapifyme.com");
-header("Access-Control-Allow-Origin: *"); // or specify "http://localhost:60124" for more security
+header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Authorization, Content-Type");
+
+// Important: Set output Content-Type to json
+header("Content-Type: application/json");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit;
 }
 
-// Add this line!
-header("Content-Type: application/json");
-
 require_once('../config.php');
+
+// MODIFICARE 1: Citeste raw input si decodeaza JSON
+// =======================================================
+$json_data = file_get_contents('php://input');
+$data = json_decode($json_data, true); // 'true' pentru a obtine un array asociativ
+
+// Verificam daca JSON-ul este valid
+if (json_last_error() !== JSON_ERROR_NONE) {
+    http_response_code(400); // Bad Request
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Invalid JSON format provided.'
+    ]);
+    exit;
+}
+// =======================================================
+
 
 function isValidPassword($password) {
     if (strlen($password) < 8) return false; // Minimum length
@@ -27,9 +43,10 @@ function isValidPassword($password) {
     return true;
 }
 
+// MODIFICARE 2: Inlocuieste $_POST cu $data
 // Check if required fields are provided
-if (!isset($_POST['password']) || !isset($_POST['email']) || !isset($_POST['first_name']) || !isset($_POST['last_name'])) {
-    header('HTTP/1.1 400 Bad Request');
+if (!isset($data['password']) || !isset($data['email']) || !isset($data['first_name']) || !isset($data['last_name'])) {
+    http_response_code(400); // Bad Request
     echo json_encode([
         'status' => 'error',
         'message' => 'Password, email, first name, and last name are required.'
@@ -38,8 +55,8 @@ if (!isset($_POST['password']) || !isset($_POST['email']) || !isset($_POST['firs
 }
 
 // Validate password
-if (!isValidPassword($_POST['password'])) {
-    header('HTTP/1.1 400 Bad Request');
+if (!isValidPassword($data['password'])) {
+    http_response_code(400);
     echo json_encode([
         'status' => 'error',
         'message' => 'Password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters.'
@@ -47,11 +64,12 @@ if (!isValidPassword($_POST['password'])) {
     exit;
 }
 
+// MODIFICARE 3: Colecteaza datele din $data
 // Collect input data
-$password = password_hash($_POST['password'], PASSWORD_BCRYPT);
-$email = $_POST['email'];
-$firstName = $_POST['first_name'];
-$lastName = $_POST['last_name'];
+$password = password_hash($data['password'], PASSWORD_BCRYPT);
+$email = $data['email'];
+$firstName = $data['first_name'];
+$lastName = $data['last_name'];
 $profilePic = 'default_profile_pic.png'; // Default value
 
 // Generate initial username (based on first and last name)
@@ -73,7 +91,7 @@ do {
 $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
 $stmt->execute([$email]);
 if ($stmt->fetch()) {
-    header('HTTP/1.1 409 Conflict');
+    http_response_code(409); // Conflict
     echo json_encode([
         'status' => 'error',
         'message' => 'Email already exists.'
@@ -86,7 +104,7 @@ $confirmationToken = bin2hex(random_bytes(16));
 
 // Register the user
 $stmt = $pdo->prepare("INSERT INTO users (username, password, email, first_name, last_name, profile_pic, signup_date, confirmed, confirmation_token) 
-                       VALUES (?, ?, ?, ?, ?, ?, NOW(), 0, ?)");
+                      VALUES (?, ?, ?, ?, ?, ?, NOW(), 0, ?)");
 $stmt->execute([$username, $password, $email, $firstName, $lastName, $profilePic, $confirmationToken]);
 
 // Get the newly created user's ID
