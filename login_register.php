@@ -41,8 +41,29 @@ require 'includes/form_handlers/login_handler.php';
 <h1>hapifyMe.</h1>
 Login or sign up below!
         </div>
+            <div id="first">
 
-        <div id="second">
+            <form action="login_register.php" method="POST">
+                <input type="email" name="log_email" placeholder="Email Address" id="emailId" value="<?php 
+                    if(isset($_SESSION['log_email']))
+                    {
+                        echo $_SESSION['log_email'];
+                    }
+                    ?>" required>
+                <br>
+                <input type="password" name="log_password" placeholder="Password" id="passwordId">
+                <br>
+                <input type="submit" class="btn-default" name="login_button" value="Login">
+                <br>
+                <?php 
+                if(in_array("Email or password was incorrect<br>", $error_array)) echo "<h3 class='log_err'><p id='log_inv'>Email or password was incorrect</p></h3><br>";
+                ?>
+                <a href="#" id="signup" class="signup">Need an account? Register here!</a>
+            </form>
+
+            </div>
+
+            <div id="second">
             <form action="login_register.php" method="POST">
     <input type="text" name="reg_fname" placeholder="First Name" value="<?php 
     if(isset($_SESSION['reg_fname'])) {
@@ -114,29 +135,6 @@ Login or sign up below!
 </form>
 
             </div>
-            <div id="first">
-
-            <form action="login_register.php" method="POST">
-                <input type="email" name="log_email" placeholder="Email Address" id="emailId" value="<?php 
-                    if(isset($_SESSION['log_email']))
-                    {
-                        echo $_SESSION['log_email'];
-                    }
-                    ?>" required>
-                <br>
-                <input type="password" name="log_password" placeholder="Password" id="passwordId">
-                <br>
-                <input type="submit" class="btn-default" name="login_button" value="Login">
-                <br>
-                <?php 
-                if(in_array("Email or password was incorrect<br>", $error_array)) echo "<h3 class='log_err'><p id='log_inv'>Email or password was incorrect</p></h3><br>";
-                ?>
-                <a href="#" id="signup" class="signup">Need an account? Register here!</a>
-            </form>
-
-            </div>
-
-            
             </div>
         </div>
     </body>
