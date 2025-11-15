@@ -102,9 +102,9 @@ Login or sign up below!
     else if(in_array("Emails don't match.<br>", $error_array)) 
         echo "<h3 class='log_err'><p id='em_match'>Emails don't match.</p></h3><br>"; ?>
 
-    <input type="password" name="reg_password" placeholder="Password" required>
+    <input id="reg_password" type="password" name="reg_password" placeholder="Password" required>
     <br>
-    <input type="password" name="reg_password2" placeholder="Confirm Password" required>
+    <input id="reg_password2" type="password" name="reg_password2" placeholder="Confirm Password" required>
     <br>
     <?php if(in_array("Your passwords do not match.<br>", $error_array)) 
         echo "<h3 class='log_err'><p id='pass_match'>Your passwords do not match.</p></h3><br>";
