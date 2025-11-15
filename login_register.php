@@ -53,7 +53,7 @@ Login or sign up below!
                 <br>
                 <input type="password" name="log_password" placeholder="Password" id="passwordId">
                 <br>
-                <input type="submit" name="login_button" value="Login">
+                <input type="submit" class="btn-default" name="login_button" value="Login">
                 <br>
                 <?php 
                 if(in_array("Email or password was incorrect<br>", $error_array)) echo "<h3 class='log_err'><p id='log_inv'>Email or password was incorrect</p></h3><br>";
@@ -113,7 +113,7 @@ Login or sign up below!
     else if(in_array("Your password must be between 8 and 30 characters.<br>", $error_array)) 
         echo "<h3 class='log_err'><p id='pass_len'>Your password must be between 8 and 30 characters.</p></h3><br>"; ?>
 
-    <input type="submit" name="register_button" value="Register">
+    <input type="submit" class="btn-default" name="register_button" value="Register">
     <br>
 
      <!-- Display the success message container only if there is a success message -->
