@@ -43,7 +43,7 @@ Login or sign up below!
         </div>
             <div id="first">
 
-            <form action="login_register.php" method="POST">
+            <form id="login_form" action="login_register.php" method="POST">
                 <input type="email" name="log_email" placeholder="Email Address" id="emailId" value="<?php 
                     if(isset($_SESSION['log_email']))
                     {
@@ -64,7 +64,7 @@ Login or sign up below!
             </div>
 
             <div id="second">
-            <form action="login_register.php" method="POST">
+            <form id="register_form" action="login_register.php" method="POST">
     <input type="text" name="reg_fname" placeholder="First Name" value="<?php 
     if(isset($_SESSION['reg_fname'])) {
         echo $_SESSION['reg_fname'];
