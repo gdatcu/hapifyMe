@@ -13,16 +13,37 @@ include("includes/header.php");
         <ul style="list-style-type: none; padding-left: 0;">
             
             <li style="margin-bottom: 10px;">
-                <a href="assets/docs/your-file-name.pdf" target="_blank" style="font-size: 16px; display: flex; align-items: center;">
+                <a href="assets/docs/hapifyMe-RequirementsUser-Manuals.pdf" target="_blank" style="font-size: 16px; display: flex; align-items: center;">
                     <i class="fa fa-file-pdf-o fa-lg" style="color: #d9534f; margin-right: 10px;"></i>
-                    Title of Your First PDF
+                    hapifyMe Requirements & User-Manuals
                 </a>
             </li>
 
             <li style="margin-bottom: 10px;">
-                <a href="assets/docs/another-file.pdf" target="_blank" style="font-size: 16px; display: flex; align-items: center;">
+                <a href="assets/docs/hapifyMe-Documentatie-experienta-utilizator.pdf" target="_blank" style="font-size: 16px; display: flex; align-items: center;">
                     <i class="fa fa-file-pdf-o fa-lg" style="color: #d9534f; margin-right: 10px;"></i>
-                    Title of Your Second PDF
+                    hapifyMe UX Documentation
+                </a>
+            </li>
+			
+			<li style="margin-bottom: 10px;">
+                <a href="assets/docs/hapifyMe-Prezentare-Proces-Testare-Test-Plan.pdf" target="_blank" style="font-size: 16px; display: flex; align-items: center;">
+                    <i class="fa fa-file-pdf-o fa-lg" style="color: #d9534f; margin-right: 10px;"></i>
+                    hapifyMe Testing Process intro
+                </a>
+            </li>
+			
+			<li style="margin-bottom: 10px;">
+                <a href="assets/docs/hapifyMe-TestPlan-sugestie.pdf" target="_blank" style="font-size: 16px; display: flex; align-items: center;">
+                    <i class="fa fa-file-pdf-o fa-lg" style="color: #d9534f; margin-right: 10px;"></i>
+                    hapifyMe TestPlan - suggestion
+                </a>
+            </li>
+			
+			<li style="margin-bottom: 10px;">
+                <a href="assets/docs/hapifyMe-TestPlan-Chirps-Comments-Logout.pdf" target="_blank" style="font-size: 16px; display: flex; align-items: center;">
+                    <i class="fa fa-file-pdf-o fa-lg" style="color: #d9534f; margin-right: 10px;"></i>
+                    hapifyMe TestPlan - full example
                 </a>
             </li>
 
