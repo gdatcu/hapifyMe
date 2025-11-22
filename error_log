@@ -234032,3 +234032,92 @@ Stack trace:
 #2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
 #3 {main}
   thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[22-Nov-2025 15:49:03 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[22-Nov-2025 15:49:19 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/profile.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[22-Nov-2025 19:04:41 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[22-Nov-2025 19:10:11 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[22-Nov-2025 20:06:28 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Access denied for user 'ggehgokt_adm'@'localhost' to database 'ggehgokt_social' in /home/ggehgokt/public_html/config/config.php:7
+Stack trace:
+#0 /home/ggehgokt/public_html/config/config.php(7): mysqli_connect()
+#1 /home/ggehgokt/public_html/includes/header.php(2): require('/home/ggehgokt/...')
+#2 /home/ggehgokt/public_html/index.php(2): include('/home/ggehgokt/...')
+#3 {main}
+  thrown in /home/ggehgokt/public_html/config/config.php on line 7
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 53
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 69
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 73
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 77
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/includes/classes/User.php on line 23
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 82
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/includes/header.php on line 83
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/includes/header.php on line 83
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 88
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 95
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 126
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/index.php on line 52
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/index.php on line 52
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/index.php on line 52
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/index.php on line 55
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/index.php on line 57
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/index.php on line 57
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/index.php on line 57
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/index.php on line 57
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/index.php on line 62
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/index.php on line 62
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/index.php on line 63
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/index.php on line 63
+[22-Nov-2025 20:21:18 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/index.php on line 115
+[22-Nov-2025 20:23:00 Europe/Bucharest] PHP Fatal error:  Uncaught mysqli_sql_exception: Column count doesn't match value count at row 1 in /home/ggehgokt/public_html/includes/form_handlers/register_handler.php:122
+Stack trace:
+#0 /home/ggehgokt/public_html/includes/form_handlers/register_handler.php(122): mysqli_query()
+#1 /home/ggehgokt/public_html/login_register.php(3): require('/home/ggehgokt/...')
+#2 {main}
+  thrown in /home/ggehgokt/public_html/includes/form_handlers/register_handler.php on line 122
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 53
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 69
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 73
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 77
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/includes/classes/User.php on line 23
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 82
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/includes/header.php on line 83
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/includes/header.php on line 83
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 88
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 95
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/includes/header.php on line 126
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/index.php on line 52
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/index.php on line 52
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/index.php on line 52
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/index.php on line 55
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/index.php on line 57
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/index.php on line 57
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/index.php on line 57
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/index.php on line 57
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/index.php on line 62
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/index.php on line 62
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $user in /home/ggehgokt/public_html/index.php on line 63
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Trying to access array offset on value of type null in /home/ggehgokt/public_html/index.php on line 63
+[22-Nov-2025 23:05:39 Europe/Bucharest] PHP Warning:  Undefined variable $userLoggedIn in /home/ggehgokt/public_html/index.php on line 115

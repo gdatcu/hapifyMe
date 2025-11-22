@@ -4,7 +4,7 @@ session_start();
 
 $timezone = date_default_timezone_set("Europe/Bucharest");
 
- $con = mysqli_connect("localhost", "ggehgokt_adm", "qazXSW@1393", "ggehgokt_social");
+ $con = mysqli_connect("localhost", "ggehgokt_adm", "qazXSW@1393", "ggehgokt_testsocial");
 // $con = mysqli_connect("localhost", "root", "qazXSW@13", "social");
 
 if(mysqli_connect_errno()) {
