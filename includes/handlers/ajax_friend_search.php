@@ -1,14 +1,6 @@
 <?php
 include("includes/header.php");
 
-// --- LINIE TEMPORARĂ DE DEBUG ---
-// Dacă apare "array(0) { }" pe ecran, înseamnă că serverul blochează parametrii.
-// Dacă apare array cu "q" => string... atunci codul are o altă problemă.
-echo "<pre style='background:white; color:black; padding:10px; border:2px solid red; z-index:9999; position:relative;'>DEBUG GET: ";
-var_dump($_GET);
-echo "</pre>";
-// --------------------------------
-
 if(isset($_GET['q'])) {
     $query = $_GET['q'];
 }
