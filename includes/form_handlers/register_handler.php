@@ -97,8 +97,8 @@ if (isset($_POST['register_button'])) {
         $confirmationToken = bin2hex(random_bytes(16));
 
         // Insert user into database
-        $stmt = $con->prepare("INSERT INTO users (first_name, last_name, username, email, password, signup_date, profile_pic, confirmed, confirmation_token) 
-                                VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)");
+        $stmt = $con->prepare("INSERT INTO users (first_name, last_name, username, email, password, signup_date, profile_pic, confirmed, confirmation_token, user_closed) 
+                        VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, 'no')");
         $stmt->bind_param("ssssssss", $fname, $lname, $username, $em, $password, $date, $profile_pic, $confirmationToken);
         $stmt->execute();
 
