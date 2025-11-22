@@ -3,6 +3,8 @@ include("../../config/config.php");
 include("../classes/User.php");
 
 $query = $_POST['query'];
+$query = mysqli_real_escape_string($con, $query); // <--- Added escaping
+
 $userLoggedIn = $_POST['userLoggedIn'];
 
 $names = explode(" ", $query);
