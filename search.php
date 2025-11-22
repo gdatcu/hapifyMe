@@ -24,12 +24,15 @@ else {
 		echo "You must enter something in the search box.";
 	else {
 
+		// *** FIX 1: Sanitizare input pentru a preveni erori SQL ***
+		$query = strip_tags($query); // Elimină tag-uri HTML
+		$query = mysqli_real_escape_string($con, $query); // Previne SQL Injection și erori de sintaxă
 
-
-		//If query contains an underscore, assume user is searching for usernames
-		if($type == "username") 
-			$usersReturnedQuery = mysqli_query($con, "SELECT * FROM users WHERE username LIKE '$query%' AND user_closed='no' LIMIT 8");
-		//If there are two words, assume they are first and last names respectively
+		// *** FIX 2: Detectare automată username (la fel ca în live search) ***
+		// Dacă query-ul conține '_', îl tratăm automat ca username, chiar dacă type-ul nu e setat
+		if($type == "username" || strpos($query, '_') !== false) {
+			$usersReturnedQuery = mysqli_query($con, "SELECT * FROM users WHERE username LIKE '$query%' AND user_closed='no'");
+		}
 		else {
 
 			$names = explode(" ", $query);
@@ -125,7 +128,5 @@ else {
 
 
 	?>
-
-
 
 </div>
