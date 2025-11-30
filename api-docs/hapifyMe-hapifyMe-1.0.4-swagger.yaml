@@ -34,7 +34,7 @@ paths:
       requestBody:
         required: true
         content:
-          application/x-www-form-urlencoded:
+          application/json:
             schema:
               $ref: '#/components/schemas/register_php_body'
       responses:
@@ -53,16 +53,16 @@ paths:
                     example: User registered successfully. Use the token to confirm your account.
                   api_key:
                     type: string
-                    example: 1234567890abcdef1234567890abcdef12345678
+                    example: c18db7d7df8f6260dbb1ee34797d1095016ceddb8bb2ed8bd4b1ce52d76b210e
                   confirmation_token:
                     type: string
-                    example: abcdef1234567890abcdef1234567890
+                    example: e5a3bf051e4485dcb66fb185807a597d
                   username:
                     type: string
-                    example: john_doe
+                    example: john1764512276895_doe1764512276895
                   user_id:
-                    type: integer
-                    example: 1
+                    type: string
+                    example: "18981"
         '400':
           description: Bad Request
           content:
@@ -122,13 +122,13 @@ paths:
         '200':
           description: Email confirmed successfully.
           content:
-            text/html:
+            application/json:
               schema:
                 $ref: '#/components/schemas/SuccessResponseToken'
         '400':
           description: Bad Request.
           content:
-            text/html:
+            application/json:
               schema:
                 oneOf:
                   - $ref: '#/components/schemas/ErrorResponseTokenMissing'
@@ -136,7 +136,7 @@ paths:
         '500':
           description: Internal Server Error.
           content:
-            text/html:
+            application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponseServer'
 
@@ -169,6 +169,7 @@ paths:
                     example: success
                   confirmation_token:
                     type: string
+                    nullable: true
                     example: "your_confirmation_token_here"
         "400":
           description: Bad Request
@@ -267,11 +268,20 @@ paths:
                 properties:
                   status:
                     type: string
+                    example: success
                   message:
                     type: string
+                    example: Password reset token generated successfully.
                   reset_token:
                     type: string
                     description: "The token used to reset the password."
+                    example: "e902de940109cba6132386bc3755f4f1c82e1710cf6c8ddcec0868f30bd011fb"
+                  reset_token_expiry:
+                    type: string
+                    example: "2025-11-30 17:43:12"
+                  user_affected:
+                    type: string
+                    example: "john1764513771263_doe1764513771263"
         '400':
           description: "Bad Request. Email is required."
           content:
@@ -392,6 +402,17 @@ paths:
       responses:
         '200':
           description: API key successfully revoked.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: API key has been successfully revoked.
         '401':
           description: Unauthorized - Invalid API key.
         '500':
@@ -402,7 +423,7 @@ paths:
         - System Health
       summary: Check system health
       operationId: healthCheck
-      description: This API checks the health status of the system, including database connectivity, file system access, external API, and disk space.
+      description: This API checks the health status of the system, including database connectivity, disk space, and cache.
       security:
         - ApiKeyAuth: []
       responses:
@@ -418,28 +439,25 @@ paths:
                     example: success
                   message:
                     type: string
-                    example: System is healthy
-                  services:
+                    example: System health check successful.
+                  data:
                     type: object
                     properties:
                       database:
                         type: string
-                        example: operational
-                      file_system:
+                        example: up
+                      cache:
                         type: string
-                        example: operational
-                      external_api:
-                        type: string
-                        example: operational
+                        example: up
                       disk_space:
-                        type: object
-                        properties:
-                          status:
-                            type: string
-                            example: operational
-                          free_space_mb:
-                            type: number
-                            example: 12000
+                        type: string
+                        example: healthy
+                      uptime:
+                        type: string
+                        example: not available
+                      timestamp:
+                        type: string
+                        example: "2025-11-30T16:29:15+02:00"
         '500':
           description: System has issues
           content:
@@ -453,27 +471,6 @@ paths:
                   message:
                     type: string
                     example: System has issues
-                  services:
-                    type: object
-                    properties:
-                      database:
-                        type: string
-                        example: down
-                      file_system:
-                        type: string
-                        example: down
-                      external_api:
-                        type: string
-                        example: down
-                      disk_space:
-                        type: object
-                        properties:
-                          status:
-                            type: string
-                            example: low space
-                          free_space_mb:
-                            type: number
-                            example: 80
   /user/login.php:
     post:
       tags:
@@ -607,17 +604,10 @@ paths:
       tags:
         - User Management
       operationId: getProfile
-      summary: Get User Profile by Id
-      description: Retrieves the profile of a specific user by their ID.
+      summary: Get User Profile
+      description: Retrieves the profile of the currently authenticated user based on the API Key.
       security:
-        - ApiKeyAuth: []  # Ensure this matches the name defined in components
-      parameters:
-        - name: user_id
-          in: query
-          required: true
-          description: The ID of the user whose profile is being retrieved.
-          schema:
-            type: integer
+        - ApiKeyAuth: []
       responses:
         "200":
           description: Profile retrieved successfully
@@ -626,7 +616,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/inline_response_200'
         "401":
-          description: Unauthorized - Invalid username or password
+          description: Unauthorized - Invalid or missing API key
           content:
             application/json:
               schema:
@@ -643,9 +633,9 @@ paths:
         - User Management
       operationId: updateProfile
       summary: Update User Profile
-      description: Updates the profile information of an authenticated user (First name, Last name, Email, Profile picture) using the user Id.
+      description: Updates the profile information of an authenticated user (First name, Last name, Email, Profile picture).
       security:
-        - ApiKeyAuth: []  # Ensure this matches the name defined in components
+        - ApiKeyAuth: []
       requestBody:
         required: true
         content:
@@ -666,7 +656,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/inline_response_400'
         "401":
-          description: Unauthorized - Invalid username or password
+          description: Unauthorized - Invalid API Key
           content:
             application/json:
               schema:
@@ -683,9 +673,9 @@ paths:
         - User Management
       operationId: deleteProfile
       summary: Delete user profile
-      description: This API allows an authenticated user to delete their profile based on the apiKey provided.
+      description: This API allows an authenticated user to delete their profile based on the token/key provided.
       security:
-        - ApiKeyAuth: []  # Ensure this matches the name defined in components
+        - bearerAuth: []
       responses:
         '200':
           description: Profile deletion successful
@@ -701,7 +691,7 @@ paths:
                     type: string
                     example: User profile deleted successfully.
         '401':
-          description: Unauthorized - Invalid username or password
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -712,9 +702,9 @@ paths:
                     example: error
                   message:
                     type: string
-                    example: Unauthorized - Invalid username or password.
-        '405':
-          description: Invalid request method
+                    example: Unauthorized.
+        '500':
+          description: User not found or could not be deleted
           content:
             application/json:
               schema:
@@ -725,7 +715,7 @@ paths:
                     example: error
                   message:
                     type: string
-                    example: Invalid request method. Use DELETE.              
+                    example: User not found or could not be deleted.              
 
 components:
   securitySchemes:
@@ -750,16 +740,16 @@ components:
         first_name:
           type: string
           description: First name of the user
-          example: Jane
+          example: John1764512276895
         last_name:
           type: string
           description: Last name of the user
-          example: Doe
+          example: Doe1764512276895
         email:
           type: string
           format: email
           description: Email address of the user
-          example: jane.doe@example.com
+          example: user_1764512276895@example.com
         password:
           type: string
           format: password
@@ -770,7 +760,6 @@ components:
                     - At least one lowercase letter
                     - At least one number
                     - At least one special character (!@#$%^&*(),.?":{}|<>)
-                    - Cannot contain whitespace or any of the following characters: ; : ' " \ / [ ] { } ~ - _
     inline_response_200:
       type: object
       properties:
@@ -780,6 +769,31 @@ components:
         message:
           type: string
           example: Profile retrieved successfully.
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+              example: "18981"
+            first_name:
+              type: string
+              example: "John1764512276895"
+            last_name:
+              type: string
+              example: "Doe1764512276895"
+            username:
+              type: string
+              example: "john1764512276895_doe1764512276895"
+            email:
+              type: string
+              example: "user_1764512276895@example.com"
+            signup_date:
+              type: string
+              format: date
+              example: "2025-11-30"
+            profile_pic:
+              type: string
+              example: "default_profile_pic.png"
     inline_response_400:
       type: object
       properties:
@@ -807,6 +821,7 @@ components:
         username:
           type: string
           description: Unique username of the user
+          example: "john1764512276895_doe1764512276895"
         password:
           type: string
           description: Password for the user account
@@ -818,32 +833,22 @@ components:
           example: success
         message:
           type: string
-          example: Login successful.
+          example: Login successful
+        token:
+          type: string
+          example: "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
         user:
           type: object
           properties:
             id:
-              type: integer
-              example: 1
-            first_name:
               type: string
-              example: George
-            last_name:
-              type: string
-              example: Datcu
+              example: "18981"
             username:
               type: string
-              example: george.datcu
+              example: "john1764512276895_doe1764512276895"
             email:
               type: string
-              example: george.datcu@hotmail.com
-            signup_date:
-              type: string
-              format: date
-              example: 2024-09-24
-            profile_pic:
-              type: string
-              example: /images/profile_pics/default.jpg
+              example: "user_1764512276895@example.com"
     inline_response_401:
       type: object
       properties:
@@ -875,15 +880,20 @@ components:
       type: object
       properties:
         user_id:
-          type: integer
+          type: string
+          example: "189821"
         first_name:
           type: string
+          example: "MiaJohn1764513771263"
         last_name:
           type: string
+          example: "Jon"
         email:
           type: string
+          example: "miajonhs@string.com"
         profile_pic:
           type: string
+          example: "string"
     SuccessResponse:
       type: object
       properties:
