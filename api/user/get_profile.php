@@ -4,6 +4,9 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
+// 1. Set the correct Content-Type to JSON
+header('Content-Type: application/json; charset=utf-8');
+
 // Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     header("Access-Control-Allow-Origin: *");
