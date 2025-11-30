@@ -5,7 +5,7 @@ info:
     The User Management API allows applications to register users, manage logins, handle password resets, and more. 
     It offers security mechanisms such as API key authentication for safe access and various response codes for better debugging.
     Suitable for systems with user profile management, such as web apps, SaaS platforms, and mobile backends.
-  version: 1.0.4
+  version: 1.0.6
 servers:
   - url: https://test.hapifyme.com/api
     description: Testing environment
@@ -170,7 +170,7 @@ paths:
                   confirmation_token:
                     type: string
                     nullable: true
-                    example: "your_confirmation_token_here"
+                    example: "e5a3bf051e4485dcb66fb185807a597d"
         "400":
           description: Bad Request
           content:
@@ -242,13 +242,13 @@ paths:
         - User Management
       summary: Request password reset
       operationId: requestPasswordReset
-      description: This API endpoint generates a password reset token for a user based on their email..
+      description: This API endpoint generates a password reset token for a user based on their email.
       security:
         - ApiKeyAuth: []
       requestBody:
         required: true
         content:
-          application/x-www-form-urlencoded:
+          application/json:
             schema:
               type: object
               properties:
@@ -316,7 +316,7 @@ paths:
       requestBody:
         required: true
         content:
-          application/x-www-form-urlencoded:
+          application/json:
             schema:
               type: object
               properties:
@@ -633,7 +633,7 @@ paths:
         - User Management
       operationId: updateProfile
       summary: Update User Profile
-      description: Updates the profile information of an authenticated user (First name, Last name, Email, Profile picture).
+      description: Updates the profile information of an authenticated user.
       security:
         - ApiKeyAuth: []
       requestBody:
@@ -673,7 +673,7 @@ paths:
         - User Management
       operationId: deleteProfile
       summary: Delete user profile
-      description: This API allows an authenticated user to delete their profile based on the token/key provided.
+      description: This API allows an authenticated user to delete their profile based on the Bearer token provided.
       security:
         - bearerAuth: []
       responses:
