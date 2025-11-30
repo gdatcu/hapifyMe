@@ -1,272 +1,485 @@
 openapi: 3.0.1
 info:
   title: User Management API
-  description: "The User Management API allows applications to register users, manage logins, handle password resets, and more. \nIt offers security mechanisms such as API key authentication for safe access and various response codes for better debugging.\nSuitable for systems with user profile management, such as web apps, SaaS platforms, and mobile backends.\n"
+  description: |
+    The User Management API allows applications to register users, manage logins, handle password resets, and more. 
+    It offers security mechanisms such as API key authentication for safe access and various response codes for better debugging.
+    Suitable for systems with user profile management, such as web apps, SaaS platforms, and mobile backends.
   version: 1.0.4
 servers:
-- url: https://test.hapifyme.com/api
-  description: Testing environment
-- url: http://localhost:8080/hapifyMe/api
-  description: Local environment
-- url: https://demo.hapifyme.com/api
-  description: Demo environment
-- url: https://hapifyme.com/api
-  description: Production environment
-- url: https://virtserver.swaggerhub.com/hapifyMe/hapifyMe/1.0.4
-  description: SwaggerHub API Auto Mocking
+  - url: https://test.hapifyme.com/api
+    description: Testing environment
+  - url: http://localhost:8080/hapifyMe/api
+    description: Local environment
+  - url: https://demo.hapifyme.com/api
+    description: Demo environment
+  - url: https://hapifyme.com/api
+    description: Production environment
+  - url: https://virtserver.swaggerhub.com/hapifyMe/hapifyMe/1.0.4
+    description: SwaggerHub API Auto Mocking
 tags:
-- name: User Management
-  description: "Operations related to user registration, login, and profile management."
-- name: System Health
-  description: Endpoints for monitoring system health and performance.
+  - name: User Management
+    description: Operations related to user registration, login, and profile management.
+  - name: System Health
+    description: Endpoints for monitoring system health and performance.
+
 paths:
   /user/register.php:
     post:
-      tags:
+      tags: 
       - User Management
       summary: Register a new user
-      description: This API endpoint allow to register a new user to the application.
       operationId: registerUser
+      description: This API endpoint allow to register a new user to the application.
       requestBody:
+        required: true
         content:
-          application/x-www-form-urlencoded:
+          application/json:
             schema:
               $ref: '#/components/schemas/register_php_body'
-        required: true
       responses:
-        "201":
+        '201':
           description: User registered successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_201'
-        "400":
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: User registered successfully. Use the token to confirm your account.
+                  api_key:
+                    type: string
+                    example: c18db7d7df8f6260dbb1ee34797d1095016ceddb8bb2ed8bd4b1ce52d76b210e
+                  confirmation_token:
+                    type: string
+                    example: e5a3bf051e4485dcb66fb185807a597d
+                  username:
+                    type: string
+                    example: john1764512276895_doe1764512276895
+                  user_id:
+                    type: string
+                    example: "18981"
+        '400':
           description: Bad Request
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_1'
-        "409":
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    enum:
+                      - Password, email, first name, and last name are required.
+                      - Password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters.
+        '409':
           description: Conflict
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_409_1'
-        "500":
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Email already exists.
+        '500':
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_500'
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "error"
+                  message:
+                    type: string
+                    example: "Internal server error. Please try again later."
   /user/confirm_email.php:
     get:
       tags:
-      - User Management
+        - User Management
       summary: Confirm a user's email address using the confirmation token
-      description: This API endpoint helps to confirm the user's email address using the confirmation token.
       operationId: confirmEmail
+      description: This API endpoint helps to confirm the user's email address using the confirmation token. 
       parameters:
-      - name: token
-        in: query
-        description: The token returned during user registration for verification
-        required: true
-        style: form
-        explode: true
-        schema:
-          type: string
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+          description: The token returned during user registration for verification
       responses:
-        "200":
+        '200':
           description: Email confirmed successfully.
           content:
-            text/html:
+            application/json:
               schema:
                 $ref: '#/components/schemas/SuccessResponseToken'
-        "400":
+        '400':
           description: Bad Request.
           content:
-            text/html:
+            application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_2'
-        "500":
+                oneOf:
+                  - $ref: '#/components/schemas/ErrorResponseTokenMissing'
+                  - $ref: '#/components/schemas/ErrorResponseTokenInvalid'
+        '500':
           description: Internal Server Error.
           content:
-            text/html:
+            application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponseServer'
+
   /user/retrieve_token.php:
     get:
       tags:
-      - User Management
+        - User Management
       summary: Retrieve confirmation token needed for account activation.
-      description: This API endpoint retrieves the confirmation token for a user based on their username or email. Requires a valid pre-defined API key.
       operationId: retrieveToken
+      description: This API endpoint retrieves the confirmation token for a user based on their username or email. Requires a valid pre-defined API key.
       parameters:
-      - name: username_or_email
-        in: query
-        description: The username or email of the user to retrieve the confirmation token.
-        required: true
-        style: form
-        explode: true
-        schema:
-          type: string
+        - name: username_or_email
+          in: query
+          required: true
+          description: The username or email of the user to retrieve the confirmation token.
+          schema:
+            type: string
+      security:
+        - ApiKeyAuth: []
       responses:
         "200":
           description: Confirmation token retrieved successfully
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_200_2'
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  confirmation_token:
+                    type: string
+                    nullable: true
+                    example: "your_confirmation_token_here"
         "400":
           description: Bad Request
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_3'
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: "Username or Email is required."
         "403":
           description: Forbidden - Invalid API key
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_403'
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: "Invalid API key."
         "404":
           description: Not Found - No token found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_404_1'
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: "No confirmation token found for the provided username or email."
         "405":
           description: Method Not Allowed
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_405_1'
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: "Method Not Allowed."
         "500":
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_500_1'
-      security:
-      - ApiKeyAuth: []
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: "Internal Server Error: <error_message>"
   /user/request_password_reset.php:
     post:
       tags:
-      - User Management
+        - User Management
       summary: Request password reset
-      description: This API endpoint generates a password reset token for a user based on their email..
       operationId: requestPasswordReset
+      description: This API endpoint generates a password reset token for a user based on their email..
+      security:
+        - ApiKeyAuth: []
       requestBody:
+        required: true
         content:
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/user_request_password_reset_php_body'
-        required: true
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: "The user's email address."
+              required:
+                - email
       responses:
-        "200":
-          description: Password reset token generated successfully.
+        '200':
+          description: "Password reset token generated successfully."
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_200_3'
-        "400":
-          description: Bad Request. Email is required.
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Password reset token generated successfully.
+                  reset_token:
+                    type: string
+                    description: "The token used to reset the password."
+                    example: "e902de940109cba6132386bc3755f4f1c82e1710cf6c8ddcec0868f30bd011fb"
+                  reset_token_expiry:
+                    type: string
+                    example: "2025-11-30 17:43:12"
+                  user_affected:
+                    type: string
+                    example: "john1764513771263_doe1764513771263"
+        '400':
+          description: "Bad Request. Email is required."
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_4'
-        "401":
-          description: Unauthorized. Invalid or missing API key.
+                type: object
+                properties:
+                  status:
+                    type: string
+                  message:
+                    type: string
+        '401':
+          description: "Unauthorized. Invalid or missing API key."
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_4'
-      security:
-      - ApiKeyAuth: []
+                type: object
+                properties:
+                  status:
+                    type: string
+                  message:
+                    type: string
   /user/reset_password.php:
     post:
       tags:
-      - User Management
+        - User Management
       summary: Reset password
-      description: This API endpoint resets the user's password after verifying the reset token.
       operationId: resetPassword
+      description: This API endpoint resets the user's password after verifying the reset token.
+      security:
+        - ApiKeyAuth: []
       requestBody:
+        required: true
         content:
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/user_reset_password_php_body'
-        required: true
+              type: object
+              properties:
+                token:
+                  type: string
+                  format: password
+                  description: "The password reset token received by the user."
+                new_password:
+                  type: string
+                  format: password
+                  description: >
+                    The new password for the user. Password must be at least 8 characters long
+                    and include at least one uppercase letter, one lowercase letter, one number,
+                    and one special character.
+                  example: Password123!
+              required:
+                - token
+                - new_password
       responses:
-        "200":
+        '200':
           description: Password reset successful
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_200_4'
-        "400":
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Password updated successfully.
+        '400':
           description: Bad Request – Invalid or missing fields
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_400_5'
-        "401":
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: |
+                      Password must be at least 8 characters long and include 
+                      uppercase letters, lowercase letters, numbers, and special characters.
+        '401':
           description: Unauthorized – Invalid or missing API key
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_401_1'
-        "403":
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: API key is required or Invalid or inactive API key.
+        '403':
           description: Forbidden – Invalid or expired reset token
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_403_1'
-      security:
-      - ApiKeyAuth: []
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Invalid or expired reset token.
   /user/revoke_api_key.php:
     post:
       tags:
-      - User Management
+        - User Management
       summary: Revoke the current API key
-      description: This API endpoint help to revoke/disable the current user's API Key.
       operationId: revokeApiKey
-      responses:
-        "200":
-          description: API key successfully revoked.
-        "401":
-          description: Unauthorized - Invalid API key.
-        "500":
-          description: Failed to revoke API key.
+      description: This API endpoint help to revoke/disable the current user's API Key.
       security:
-      - ApiKeyAuth: []
+        - ApiKeyAuth: []
+      responses:
+        '200':
+          description: API key successfully revoked.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: API key has been successfully revoked.
+        '401':
+          description: Unauthorized - Invalid API key.
+        '500':
+          description: Failed to revoke API key.
   /system/health_check.php:
     get:
       tags:
-      - System Health
+        - System Health
       summary: Check system health
-      description: "This API checks the health status of the system, including database connectivity, file system access, external API, and disk space."
       operationId: healthCheck
+      description: This API checks the health status of the system, including database connectivity, disk space, and cache.
+      security:
+        - ApiKeyAuth: []
       responses:
-        "200":
+        '200':
           description: System is healthy
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_200_5'
-        "500":
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: System health check successful.
+                  data:
+                    type: object
+                    properties:
+                      database:
+                        type: string
+                        example: up
+                      cache:
+                        type: string
+                        example: up
+                      disk_space:
+                        type: string
+                        example: healthy
+                      uptime:
+                        type: string
+                        example: not available
+                      timestamp:
+                        type: string
+                        example: "2025-11-30T16:29:15+02:00"
+        '500':
           description: System has issues
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_500_2'
-      security:
-      - ApiKeyAuth: []
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: System has issues
   /user/login.php:
     post:
       tags:
-      - User Management
+        - User Management
       summary: User Login using username and password
-      description: This API endpoint allows an existing user to log in.
       operationId: userLogin
+      description: This API endpoint allows an existing user to log in.
+      security:
+        - ApiKeyAuth: []
       requestBody:
         content:
           application/json:
@@ -298,15 +511,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/inline_response_405'
-      security:
-      - ApiKeyAuth: []
 
-      /get_user_posts.php:
+  /user/get_user_posts.php:
     get:
       tags:
       - User Management
       summary: Retrieve posts from a user and their friends
-      description: This API endpoint fetches posts made by the authenticated user and their friends.
+      description: This API endpoint fetches posts made by the authenticated user and their friends. The user must provide a valid Bearer token in the Authorization header for authentication.
       operationId: getUserPosts
       security:
       - bearerAuth: []
@@ -387,29 +598,16 @@ paths:
                   message:
                     type: string
                     example: An error occurred while processing your request.
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
 
   /user/get_profile.php:
     get:
       tags:
-      - User Management
-      summary: Get User Profile by Id
-      description: Retrieves the profile of a specific user by their ID.
+        - User Management
       operationId: getProfile
-      parameters:
-      - name: user_id
-        in: query
-        description: The ID of the user whose profile is being retrieved.
-        required: true
-        style: form
-        explode: true
-        schema:
-          type: integer
+      summary: Get User Profile
+      description: Retrieves the profile of the currently authenticated user based on the API Key.
+      security:
+        - ApiKeyAuth: []
       responses:
         "200":
           description: Profile retrieved successfully
@@ -418,7 +616,7 @@ components:
               schema:
                 $ref: '#/components/schemas/inline_response_200'
         "401":
-          description: Unauthorized - Invalid username or password
+          description: Unauthorized - Invalid or missing API key
           content:
             application/json:
               schema:
@@ -429,21 +627,21 @@ components:
             application/json:
               schema:
                 $ref: '#/components/schemas/inline_response_404'
-      security:
-      - ApiKeyAuth: []
   /user/update_profile.php:
     put:
       tags:
-      - User Management
-      summary: Update User Profile
-      description: "Updates the profile information of an authenticated user (First name, Last name, Email, Profile picture) using the user Id."
+        - User Management
       operationId: updateProfile
+      summary: Update User Profile
+      description: Updates the profile information of an authenticated user (First name, Last name, Email, Profile picture).
+      security:
+        - ApiKeyAuth: []
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/update_profile_php_body'
-        required: true
       responses:
         "200":
           description: Profile updated successfully
@@ -458,7 +656,7 @@ components:
               schema:
                 $ref: '#/components/schemas/inline_response_400'
         "401":
-          description: Unauthorized - Invalid username or password
+          description: Unauthorized - Invalid API Key
           content:
             application/json:
               schema:
@@ -469,37 +667,67 @@ components:
             application/json:
               schema:
                 $ref: '#/components/schemas/inline_response_404'
-      security:
-      - ApiKeyAuth: []
   /user/delete_profile.php:
     delete:
       tags:
-      - User Management
-      summary: Delete user profile
-      description: This API allows an authenticated user to delete their profile based on the apiKey provided.
+        - User Management
       operationId: deleteProfile
+      summary: Delete user profile
+      description: This API allows an authenticated user to delete their profile based on the token/key provided.
+      security:
+        - bearerAuth: []
       responses:
-        "200":
+        '200':
           description: Profile deletion successful
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_200_6'
-        "401":
-          description: Unauthorized - Invalid username or password
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: User profile deleted successfully.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_401_2'
-        "405":
-          description: Invalid request method
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: Unauthorized.
+        '500':
+          description: User not found or could not be deleted
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/inline_response_405_2'
-      security:
-      - ApiKeyAuth: []
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: User not found or could not be deleted.              
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      
   schemas:
     register_php_body:
       required:
@@ -512,27 +740,26 @@ components:
         first_name:
           type: string
           description: First name of the user
-          example: Jane
+          example: John1764512276895
         last_name:
           type: string
           description: Last name of the user
-          example: Doe
+          example: Doe1764512276895
         email:
           type: string
-          description: Email address of the user
           format: email
-          example: jane.doe@example.com
+          description: Email address of the user
+          example: user_1764512276895@example.com
         password:
           type: string
-          description: |
-            Password must meet the following criteria:
-            - Minimum length: 8 characters
-            - At least one uppercase letter
-            - At least one lowercase letter
-            - At least one number
-            - At least one special character (!@#$%^&*(),.?":{}|<>)
-            - Cannot contain whitespace or any of the following characters: ; : ' " \ / [ ] { } ~ - _
           format: password
+          description: |
+                    Password must meet the following criteria:
+                    - Minimum length: 8 characters
+                    - At least one uppercase letter
+                    - At least one lowercase letter
+                    - At least one number
+                    - At least one special character (!@#$%^&*(),.?":{}|<>)
     inline_response_200:
       type: object
       properties:
@@ -542,6 +769,31 @@ components:
         message:
           type: string
           example: Profile retrieved successfully.
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+              example: "18981"
+            first_name:
+              type: string
+              example: "John1764512276895"
+            last_name:
+              type: string
+              example: "Doe1764512276895"
+            username:
+              type: string
+              example: "john1764512276895_doe1764512276895"
+            email:
+              type: string
+              example: "user_1764512276895@example.com"
+            signup_date:
+              type: string
+              format: date
+              example: "2025-11-30"
+            profile_pic:
+              type: string
+              example: "default_profile_pic.png"
     inline_response_400:
       type: object
       properties:
@@ -569,6 +821,7 @@ components:
         username:
           type: string
           description: Unique username of the user
+          example: "john1764512276895_doe1764512276895"
         password:
           type: string
           description: Password for the user account
@@ -580,9 +833,22 @@ components:
           example: success
         message:
           type: string
-          example: Login successful.
+          example: Login successful
+        token:
+          type: string
+          example: "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
         user:
-          $ref: '#/components/schemas/inline_response_200_1_user'
+          type: object
+          properties:
+            id:
+              type: string
+              example: "18981"
+            username:
+              type: string
+              example: "john1764512276895_doe1764512276895"
+            email:
+              type: string
+              example: "user_1764512276895@example.com"
     inline_response_401:
       type: object
       properties:
@@ -614,15 +880,20 @@ components:
       type: object
       properties:
         user_id:
-          type: integer
+          type: string
+          example: "189821"
         first_name:
           type: string
+          example: "MiaJohn1764513771263"
         last_name:
           type: string
+          example: "Jon"
         email:
           type: string
+          example: "miajonhs@string.com"
         profile_pic:
           type: string
+          example: "string"
     SuccessResponse:
       type: object
       properties:
@@ -632,6 +903,7 @@ components:
         message:
           type: string
           example: Password reset link has been sent to your email.
+
     ErrorResponse:
       type: object
       properties:
@@ -641,6 +913,7 @@ components:
         message:
           type: string
           example: Description of the error.
+          
     SuccessResponseToken:
       type: object
       properties:
@@ -651,6 +924,7 @@ components:
           type: string
           example: Email confirmed successfully. You can now log in.
       description: The response sent when the email confirmation succeeds.
+
     ErrorResponseTokenMissing:
       type: object
       properties:
@@ -661,6 +935,7 @@ components:
           type: string
           example: Confirmation token is required.
       description: The response sent when no token is provided in the request.
+
     ErrorResponseTokenInvalid:
       type: object
       properties:
@@ -671,6 +946,7 @@ components:
           type: string
           example: Invalid or expired confirmation token.
       description: The response sent when the token is invalid or expired.
+
     ErrorResponseServer:
       type: object
       properties:
@@ -681,314 +957,3 @@ components:
           type: string
           example: An error occurred while processing your request. Please try again later.
       description: The response sent when an internal server error occurs.
-    inline_response_201:
-      type: object
-      properties:
-        status:
-          type: string
-          example: success
-        message:
-          type: string
-          example: User registered successfully. Use the token to confirm your account.
-        api_key:
-          type: string
-          example: 1234567890abcdef1234567890abcdef12345678
-        confirmation_token:
-          type: string
-          example: abcdef1234567890abcdef1234567890
-        username:
-          type: string
-          example: john_doe
-        user_id:
-          type: integer
-          example: 1
-    inline_response_400_1:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          enum:
-          - "Password, email, first name, and last name are required."
-          - "Password must be at least 8 characters long and include uppercase letters, lowercase letters, numbers, and special characters."
-    inline_response_409_1:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: Email already exists.
-    inline_response_500:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: Internal server error. Please try again later.
-    inline_response_400_2:
-      oneOf:
-      - $ref: '#/components/schemas/ErrorResponseTokenMissing'
-      - $ref: '#/components/schemas/ErrorResponseTokenInvalid'
-    inline_response_200_2:
-      type: object
-      properties:
-        status:
-          type: string
-          example: success
-        confirmation_token:
-          type: string
-          example: your_confirmation_token_here
-    inline_response_400_3:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: Username or Email is required.
-    inline_response_403:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: Invalid API key.
-    inline_response_404_1:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: No confirmation token found for the provided username or email.
-    inline_response_405_1:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: Method Not Allowed.
-    inline_response_500_1:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: "Internal Server Error: <error_message>"
-    user_request_password_reset_php_body:
-      required:
-      - email
-      type: object
-      properties:
-        email:
-          type: string
-          description: The user's email address.
-          format: email
-    inline_response_200_3:
-      type: object
-      properties:
-        status:
-          type: string
-        message:
-          type: string
-        reset_token:
-          type: string
-          description: The token used to reset the password.
-    inline_response_400_4:
-      type: object
-      properties:
-        status:
-          type: string
-        message:
-          type: string
-    user_reset_password_php_body:
-      required:
-      - new_password
-      - token
-      type: object
-      properties:
-        token:
-          type: string
-          description: The password reset token received by the user.
-          format: password
-        new_password:
-          type: string
-          description: |
-            The new password for the user. Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.
-          format: password
-          example: Password123!
-    inline_response_200_4:
-      type: object
-      properties:
-        status:
-          type: string
-          example: success
-        message:
-          type: string
-          example: Password updated successfully.
-    inline_response_400_5:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: "Password must be at least 8 characters long and include \nuppercase letters, lowercase letters, numbers, and special characters.\n"
-    inline_response_401_1:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: API key is required or Invalid or inactive API key.
-    inline_response_403_1:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: Invalid or expired reset token.
-    inline_response_200_5:
-      type: object
-      properties:
-        status:
-          type: string
-          example: success
-        message:
-          type: string
-          example: System is healthy
-        services:
-          $ref: '#/components/schemas/inline_response_200_5_services'
-    inline_response_500_2:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: System has issues
-        services:
-          $ref: '#/components/schemas/inline_response_500_2_services'
-    inline_response_200_6:
-      type: object
-      properties:
-        status:
-          type: string
-          example: success
-        message:
-          type: string
-          example: User profile deleted successfully.
-    inline_response_401_2:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: Unauthorized - Invalid username or password.
-    inline_response_405_2:
-      type: object
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: Invalid request method. Use DELETE.
-    inline_response_200_1_user:
-      type: object
-      properties:
-        id:
-          type: integer
-          example: 1
-        first_name:
-          type: string
-          example: George
-        last_name:
-          type: string
-          example: Datcu
-        username:
-          type: string
-          example: george.datcu
-        email:
-          type: string
-          example: george.datcu@hotmail.com
-        signup_date:
-          type: string
-          format: date
-          example: 2024-09-24
-        profile_pic:
-          type: string
-          example: /images/profile_pics/default.jpg
-    inline_response_200_5_services_disk_space:
-      type: object
-      properties:
-        status:
-          type: string
-          example: operational
-        free_space_mb:
-          type: number
-          example: 12000
-    inline_response_200_5_services:
-      type: object
-      properties:
-        database:
-          type: string
-          example: operational
-        file_system:
-          type: string
-          example: operational
-        external_api:
-          type: string
-          example: operational
-        disk_space:
-          $ref: '#/components/schemas/inline_response_200_5_services_disk_space'
-    inline_response_500_2_services_disk_space:
-      type: object
-      properties:
-        status:
-          type: string
-          example: low space
-        free_space_mb:
-          type: number
-          example: 80
-    inline_response_500_2_services:
-      type: object
-      properties:
-        database:
-          type: string
-          example: down
-        file_system:
-          type: string
-          example: down
-        external_api:
-          type: string
-          example: down
-        disk_space:
-          $ref: '#/components/schemas/inline_response_500_2_services_disk_space'
-  securitySchemes:
-    ApiKeyAuth:
-      type: apiKey
-      name: Authorization
-      in: header
