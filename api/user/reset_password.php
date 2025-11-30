@@ -2,6 +2,9 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
+// Important: Set output Content-Type to json
+header("Content-Type: application/json");
+
 // Set CORS headers
 header("Access-Control-Allow-Origin: *"); // Replace with your actual domain
 header("Access-Control-Allow-Methods: POST, OPTIONS");
