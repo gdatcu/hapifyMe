@@ -1,24 +1,26 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+// api/auth/forgot_password.php (or similar)
 
-// Set CORS headers
-header("Access-Control-Allow-Origin: *"); // Replace with your actual domain
+error_reporting(E_ALL);
+ini_set('display_errors', 0); // Disable display_errors to prevent breaking JSON output
+
+// 1. Set Headers
+header("Content-Type: application/json; charset=UTF-8");
+header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Authorization, Content-Type");
 
-// Handle preflight request for OPTIONS method
+// 2. Handle Preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
-    exit; // Stop processing for preflight requests
+    exit;
 }
 
 require_once('../config.php');
 
-header("Content-Type: application/json");
-
-// Check for API key in headers
-$apiKey = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+// 3. Authorization Check
+$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+$apiKey = str_replace('Bearer ', '', $authHeader);
 
 if (!$apiKey) {
     http_response_code(401);
@@ -26,20 +28,55 @@ if (!$apiKey) {
     exit;
 }
 
-// Validate the API key
-$stmt = $pdo->prepare("SELECT * FROM api_keys WHERE api_key = ? AND is_active = 1");
-$stmt->execute([$apiKey]);
-$client = $stmt->fetch();
+// 4. Validate API Key
+try {
+    $stmt = $pdo->prepare("SELECT * FROM api_keys WHERE api_key = ? AND is_active = 1");
+    $stmt->execute([$apiKey]);
+    $client = $stmt->fetch();
 
-if (!$client) {
-    http_response_code(401);
-    echo json_encode(['status' => 'error', 'message' => 'Invalid or inactive API key.']);
+    if (!$client) {
+        http_response_code(401);
+        echo json_encode(['status' => 'error', 'message' => 'Invalid or inactive API key.']);
+        exit;
+    }
+} catch (PDOException $e) {
+    http_response_code(500);
+    echo json_encode(['status' => 'error', 'message' => 'Database error during auth check.']);
     exit;
 }
 
-// Proceed with the password reset logic
-if (isset($_POST['email'])) {
-    $email = $_POST['email'];
+// ---------------------------------------------------------
+// 5. NEW: Handle JSON Request Body
+// ---------------------------------------------------------
+
+// Read the raw body
+$jsonContent = file_get_contents('php://input');
+
+// Decode JSON into an associative array
+$input = json_decode($jsonContent, true);
+
+// Check if JSON is valid
+if (json_last_error() !== JSON_ERROR_NONE) {
+    http_response_code(400);
+    echo json_encode(['status' => 'error', 'message' => 'Invalid JSON format.']);
+    exit;
+}
+
+// Check for required 'email' field
+if (!isset($input['email']) || empty($input['email'])) {
+    http_response_code(400);
+    echo json_encode(['status' => 'error', 'message' => 'Email is required.']);
+    exit;
+}
+
+$email = $input['email'];
+
+// ---------------------------------------------------------
+// End JSON Handling
+// ---------------------------------------------------------
+
+try {
+    // Check if user exists
     $stmt = $pdo->prepare("SELECT id, username FROM users WHERE email = ?");
     $stmt->execute([$email]);
     $user = $stmt->fetch();
@@ -59,6 +96,7 @@ if (isset($_POST['email'])) {
     $stmt->execute([$resetToken, $resetExpiry, $user['id']]);
 
     // Return the reset token (for manual distribution)
+    http_response_code(200);
     echo json_encode([
         'status' => 'success',
         'message' => 'Password reset token generated successfully.',
@@ -66,8 +104,10 @@ if (isset($_POST['email'])) {
         'reset_token_expiry' => $resetExpiry,
         'user_affected' => $user['username']
     ]);
-} else {
-    http_response_code(400);
-    echo json_encode(['status' => 'error', 'message' => 'Email is required.']);
+
+} catch (PDOException $e) {
+    http_response_code(500);
+    echo json_encode(['status' => 'error', 'message' => 'Database error.']);
+    error_log($e->getMessage());
 }
 ?>
