@@ -8,7 +8,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
 // Include your database config
-require $_SERVER['DOCUMENT_ROOT'] . 'hapifyme/config/config.php'; // Absolute path
+require $_SERVER['DOCUMENT_ROOT'] . '/hapifyme/config/config.php'; // Absolute path
 
 // Declaring variables to prevent errors
 $fname = ""; // First name
