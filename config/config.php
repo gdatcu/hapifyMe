@@ -1,5 +1,5 @@
 <?php
-require_once('/home/ggehgokt/test.hapifyme.com/vendor/autoload.php'); // Adjust path if necessary
+require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php'); // Adjust path if necessary
 
 
 // $dotenv = Dotenv\Dotenv::createImmutable(__DIR__); // Use the directory where your .env file is located
