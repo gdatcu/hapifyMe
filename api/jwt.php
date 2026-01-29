@@ -1,5 +1,5 @@
 <?php
-require_once('/home/ggehgokt/test.hapifyme.com/vendor/autoload.php');
+require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php');
 
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
