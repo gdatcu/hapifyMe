@@ -6,7 +6,7 @@ ini_set('display_errors', 1);
 // require_once('/test.hapifyme.com/vendor/autoload.php');
 
 require_once '../config.php';
-require_once('/home/ggehgokt/test.hapifyme.com/vendor/autoload.php');
+require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.phpp');
 
 use Firebase\JWT\JWT;
 
