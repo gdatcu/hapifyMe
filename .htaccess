@@ -1,3 +1,16 @@
-RewriteEngine On
-RewriteRule ^([a-zA-Z0-9_-]+)$ profile.php?profile_username=$1
-RewriteRule ^([a-zA-Z0-9_-]+)/$ profile.php?profile_username=$1
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Setează baza la noul subfolder
+    RewriteBase /hapifyme/
+
+    # Dacă cineva accesează rădăcina folderului, trimite-l la login
+    RewriteRule ^$ login_register.php [L,R=301]
+
+    # Reguli standard pentru a ignora fișierele și directoarele existente
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    
+    # Redirecționarea restului cererilor (dacă aplicația folosește rute)
+    RewriteRule . index.php [L]
+</IfModule>
