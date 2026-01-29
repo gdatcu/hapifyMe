@@ -32,11 +32,10 @@
 // For hosted app (test)
 
 $host = 'localhost';
-$db   = 'ggehgokt_testsocial';
-$user = 'ggehgokt_adm';
+$db   = 'gbrmlvka_testsocial';
+$user = 'gbrmlvka_hapifymeadm';
 $pass = 'qazXSW@1393';
 $charset = 'utf8mb4';
-
 
 $options = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
