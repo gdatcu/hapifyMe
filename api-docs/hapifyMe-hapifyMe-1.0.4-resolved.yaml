@@ -7,14 +7,10 @@ info:
     Suitable for systems with user profile management, such as web apps, SaaS platforms, and mobile backends.
   version: 1.0.6
 servers:
-  - url: https://test.hapifyme.com/api
+  - url: https://apps.qualiadept.eu/hapifyme/api
     description: Testing environment
   - url: http://localhost:8080/hapifyMe/api
     description: Local environment
-  - url: https://demo.hapifyme.com/api
-    description: Demo environment
-  - url: https://hapifyme.com/api
-    description: Production environment
   - url: https://virtserver.swaggerhub.com/hapifyMe/hapifyMe/1.0.4
     description: SwaggerHub API Auto Mocking
 tags:
