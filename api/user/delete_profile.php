@@ -4,33 +4,46 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Include dependințele necesare
-require_once('../config.php');
+/**
+ * 1. LOADING DEPENDENCIES
+ * Using absolute paths to ensure the server finds them correctly.
+ */
+require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/api/config.php');
 require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php');
+require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/keys.php');
 
-// Folosește namespace-ul Firebase JWT
+// Use the Firebase JWT namespace
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
-// Încarcă cheia secretă JWT
-$keys = include('/home/ggehgokt/random/keys.php');
-$jwt_secret_key = $keys['jwt_secret_key'];
+/**
+ * 2. JWT KEY SETUP
+ * We use $config['jwt_key'] to match your keys.php file.
+ */
+$jwt_secret_key = $config['jwt_key'] ?? null;
 
-// Setare headere CORS și Content-Type
+if (!$jwt_secret_key) {
+    header("Content-Type: application/json");
+    http_response_code(500);
+    echo json_encode(['status' => 'error', 'message' => 'Internal Server Error: Secret keys missing.']);
+    exit;
+}
+
+// Set CORS and Content-Type headers
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Authorization, Content-Type");
 header("Content-Type: application/json");
 
-// Gestionare cerere preflight OPTIONS
+// Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
-// Restricționează la metoda DELETE
+// Restrict to DELETE method
 if ($_SERVER['REQUEST_METHOD'] != 'DELETE') {
-    http_response_code(405); // Method Not Allowed
+    http_response_code(405);
     echo json_encode([
         "status" => "error",
         "message" => "Method Not Allowed. Only DELETE is allowed."
@@ -38,9 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] != 'DELETE') {
     exit;
 }
 
-// **MODIFICARE 1: Logica de autentificare cu JWT**
-// =======================================================
-// Verifică header-ul de autorizare
+// 3. AUTHENTICATION LOGIC
 $headers = getallheaders();
 if (!isset($headers['Authorization'])) {
     http_response_code(401);
@@ -48,7 +59,7 @@ if (!isset($headers['Authorization'])) {
     exit;
 }
 
-// Extrage token-ul JWT
+// Extract JWT token
 $authHeader = $headers['Authorization'];
 list($jwt) = sscanf($authHeader, 'Bearer %s');
 
@@ -59,31 +70,24 @@ if (empty($jwt)) {
 }
 
 try {
-    // Decodează token-ul JWT
+    // Decode JWT token
     $decoded = JWT::decode($jwt, new Key($jwt_secret_key, 'HS256'));
-    // Extrage user ID din payload-ul token-ului
     $userId = $decoded->user_id;
 } catch (Exception $e) {
     http_response_code(401);
     echo json_encode(['status' => 'error', 'message' => 'Invalid or expired token: ' . $e->getMessage()]);
     exit;
 }
-// =======================================================
 
-
-// **MODIFICARE 2: Logica de ștergere folosește $userId din JWT**
-// =======================================================
-// Șterge utilizatorul din tabela `users`
+// 4. DELETE LOGIC
+// Delete user from the `users` table
 $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
 $stmt->execute([$userId]);
 
 if ($stmt->rowCount() > 0) {
-    // **MODIFICARE 3: S-a eliminat dezactivarea API Key**
-    // Acum nu mai este necesar să interacționăm cu tabela `api_keys`
-    
-    http_response_code(200); // OK
+    http_response_code(200);
     echo json_encode(['status' => 'success', 'message' => 'User profile deleted successfully.']);
 } else {
-    http_response_code(404); // Not Found
-    echo json_encode(['status' => 'error', 'message' => 'User not found or could not be deleted.']);
+    http_response_code(404);
+    echo json_encode(['status' => 'error', 'message' => 'User not found or already deleted.']);
 }
