@@ -2,11 +2,12 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Include database configuration and the Composer autoload file
-require_once '../config.php';
+// 1. Load the database configuration using the full path
+require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/api/config.php');
+
+// 2. Load the Composer autoloader
 require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php');
 
-// Use the Firebase JWT namespace
 // 3. Load your secret keys
 require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/keys.php');
 
@@ -21,6 +22,7 @@ if (!$jwt_secret_key) {
 }
 
 use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 
 // Allow requests from a specific origin
 header("Access-Control-Allow-Origin: *");
