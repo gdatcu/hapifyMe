@@ -7,12 +7,20 @@ require_once '../config.php';
 require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php');
 
 // Use the Firebase JWT namespace
-use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
+// 3. Load your secret keys
+require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/keys.php');
 
-// Load the JWT secret key from an external file
-$keys = include('/home/ggehgokt/random/keys.php');
-$jwt_secret_key = $keys['jwt_secret_key'];
+$jwt_secret_key = $config['jwt_key'] ?? null;
+
+// Validation to prevent the Fatal Error if the key is missing from the array
+if (!$jwt_secret_key) {
+    header("Content-Type: application/json");
+    http_response_code(500);
+    echo json_encode(['status' => 'error', 'message' => 'JWT secret key is not defined in keys.php']);
+    exit;
+}
+
+use Firebase\JWT\JWT;
 
 // Allow requests from a specific origin
 header("Access-Control-Allow-Origin: *");
