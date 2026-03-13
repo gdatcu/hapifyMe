@@ -6,7 +6,7 @@ ini_set('display_errors', 1);
 
 // Include dependințele necesare
 require_once('../config.php');
-require_once('/home/ggehgokt/test.hapifyme.com/vendor/autoload.php'); // Composer Autoloader
+require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php');
 
 // Folosește namespace-ul Firebase JWT
 use Firebase\JWT\JWT;
