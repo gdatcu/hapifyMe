@@ -2,32 +2,22 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// 1. Load the database configuration (Assumes config.php is in the project root)
-require_once __DIR__ . '/../../config.php';
+// 1. Load the database configuration
+require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/api/config.php');
 
 // 2. Load the Composer autoloader
-require_once __DIR__ . '/../../vendor/autoload.php';
+require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php');
 
-// 3. Load your keys from the project root
-$key_file = __DIR__ . '/../../keys.php';
+// 3. Load your secret keys
+require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/keys.php');
 
-if (file_exists($key_file)) {
-    // We include it once to get the $config array defined in that file
-    include_once($key_file);
-} else {
-    header("Content-Type: application/json");
-    http_response_code(500);
-    echo json_encode(['status' => 'error', 'message' => 'Internal Server Error: Secret keys missing.']);
-    exit;
-}
-
-// 4. Set the secret key from the config array
 $jwt_secret_key = $config['jwt_key'] ?? null;
 
+// Validation to prevent the Fatal Error if the key is missing from the array
 if (!$jwt_secret_key) {
     header("Content-Type: application/json");
     http_response_code(500);
-    echo json_encode(['status' => 'error', 'message' => 'Internal Server Error: JWT key not defined.']);
+    echo json_encode(['status' => 'error', 'message' => 'JWT secret key is not defined in keys.php']);
     exit;
 }
 
@@ -56,7 +46,7 @@ if (!isset($data['username']) || !isset($data['password'])) {
 $username = $data['username'];
 $password = $data['password'];
 
-// Use the $pdo variable (assumed to be defined in your config.php)
+// Use the $pdo variable (defined in your config.php)
 $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
 $stmt->execute([$username]);
 $user = $stmt->fetch();
