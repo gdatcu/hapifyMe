@@ -44,7 +44,7 @@ Login or sign up below!
             <div id="first">
 
             <form id="login_form" action="login_register.php" method="POST">
-                <input type="email" name="log_email" placeholder="Email Address" id="emailId_v2" value="<?php 
+                <input type="email" name="log_email" placeholder="Email Address" id="emailId" value="<?php 
                     if(isset($_SESSION['log_email']))
                     {
                         echo $_SESSION['log_email'];
