@@ -1,6 +1,6 @@
 module.exports = {
-  BASE_URL: 'https://test.hapifyme.com',
-  LOGIN_PAGE_URL: 'https://test.hapifyme.com/login_register.php',
+  BASE_URL: 'https://apps.qualiadept.eu/hapifyme',
+  LOGIN_PAGE_URL: 'https://apps.qualiadept.eu/hapifyme/login_register.php',
   TIMEOUT: 10000,
   VALID_USERNAME: 'george.datcu@abc.com',
   VALID_PASSWORD: 'qazXSW13',

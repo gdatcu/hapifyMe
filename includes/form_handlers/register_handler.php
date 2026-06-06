@@ -119,9 +119,9 @@ if (isset($_POST['register_button'])) {
             $mail->addAddress($em, $fname . ' ' . $lname);
             $mail->isHTML(true);
             $mail->Subject = 'Confirm your account';
-            $confirmation_link = "https://test.hapifyme.com/confirm_account.php?token=$confirmationToken";
+            $confirmation_link = "https://apps.qualiadept.eu/hapifyme/confirm_account.php?token=$confirmationToken";
 
-            $confirmation_page = "https://test.hapifyme.com/confirm_account.php";
+            $confirmation_page = "https://apps.qualiadept.eu/hapifyme/confirm_account.php";
             // $mail->Body = "Thank you for registering, $fname!<br><br>
             //                Please confirm your account using the following link:<br>
             //                <a href='$confirmation_link'>Account confirmation link</a><br><br>
@@ -199,7 +199,7 @@ $mail->Body = "
     <div class='container'>
         <!-- Email Header with Logo -->
         <div class='header'>
-            <img src='https://test.hapifyme.com/media/logo/logo_3.png' alt='hapifyMe Logo'>
+            <img src='https://apps.qualiadept.eu/hapifyme/assets/images/logo_3.png' alt='hapifyMe Logo'>
         </div>
 
         <!-- Email Content -->

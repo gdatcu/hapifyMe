@@ -36,6 +36,6 @@ module.exports = defineConfig({
       });
     },
     // Specify your base URL if needed
-    baseUrl: 'https://test.hapifyme.com/',  // Change this to match your web app's URL
+    baseUrl: 'https://apps.qualiadept.eu/hapifyme/',  // Change this to match your web app's URL
   }
 });

@@ -11,7 +11,7 @@ export const options = {
 
 export default function () {
   // Ensure the URL is correct and accessible
-  const res = http.get('https://test.hapifyme.com');
+  const res = http.get('https://apps.qualiadept.eu/hapifyme');
   
   // Check if the response status is 200
   check(res, {

@@ -32,7 +32,7 @@ require 'includes/form_handlers/confirm_handler.php'; // Include handler
 
             // Make the AJAX request to confirm the email
             $.ajax({
-                url: 'https://test.hapifyme.com/api/user/confirm_email.php',
+                url: 'https://apps.qualiadept.eu/hapifyme/api/user/confirm_email.php',
                 method: 'GET',
                 data: {
                     token: confirmationToken
@@ -56,7 +56,7 @@ require 'includes/form_handlers/confirm_handler.php'; // Include handler
     <div class="wrapper">
         <div class="confirm_box">
             <div class="confirm_header">
-                <img src="https://test.hapifyme.com/media/logo/logo_3.png" alt="hapifyMe logo" class="logo">
+                <img src="https://apps.qualiadept.eu/hapifyme/assets/images/logo_3.png" alt="hapifyMe logo" class="logo">
                 <h1>hapifyMe.</h1>
             </div>
             <p class="confirm_text">Confirm your account below!</p>

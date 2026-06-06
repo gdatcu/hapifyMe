@@ -9,7 +9,7 @@ if (isset($_POST['confirm_button'])) {
         $token = strip_tags($_POST['confirmation_token']); // Get the token
 
         // Define the API endpoint
-        $api_url = 'https://test.hapifyme.com/api/user/confirm_email.php?token=' . urlencode($token);
+        $api_url = 'https://apps.qualiadept.eu/hapifyme/api/user/confirm_email.php?token=' . urlencode($token);
 
         // Initialize cURL
         $ch = curl_init();

@@ -10,7 +10,7 @@ export let options = {
 };
 
 export default function () {
-    const url = 'https://test.hapifyme.com';
+    const url = 'https://apps.qualiadept.eu/hapifyme';
     const response = http.get(url);
 
     check(response, {

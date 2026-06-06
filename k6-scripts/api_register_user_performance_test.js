@@ -17,7 +17,7 @@ export let options = {
 };
 
 export default function () {
-    const url = 'https://test.hapifyme.com/api/user/register.php';
+    const url = 'https://apps.qualiadept.eu/hapifyme/api/user/register.php';
 
     // Generate random values for first name, last name, and email
     const firstName = `TestUser_${generateRandomString(5)}`;
