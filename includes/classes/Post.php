@@ -205,7 +205,7 @@ class Post {
 					$user_row = mysqli_fetch_array($user_details_query);
 					$first_name = $user_row['first_name'];
 					$last_name = $user_row['last_name'];
-					$profile_pic = $user_row['profile_pic'];
+					$profile_pic = (!empty($user_row['profile_pic']) && file_exists($user_row['profile_pic'])) ? $user_row['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png';
 
 
 					?>
@@ -308,7 +308,7 @@ class Post {
 					
 					$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
 								<div class='post_profile_pic'>
-									<img src='$profile_pic' width='50'>
+									<img src='$profile_pic' width='50' height='50' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
 								</div>
 
 								<div class='posted_by' style='color:#ACACAC;'>
@@ -422,7 +422,7 @@ class Post {
 					$user_row = mysqli_fetch_array($user_details_query);
 					$first_name = $user_row['first_name'];
 					$last_name = $user_row['last_name'];
-					$profile_pic = $user_row['profile_pic'];
+					$profile_pic = (!empty($user_row['profile_pic']) && file_exists($user_row['profile_pic'])) ? $user_row['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png';
 
 
 					?>
@@ -513,7 +513,7 @@ class Post {
 
 					$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
 								<div class='post_profile_pic'>
-									<img src='$profile_pic' width='50'>
+									<img src='$profile_pic' width='50' height='50' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
 								</div>
 
 								<div class='posted_by' style='color:#ACACAC;'>
@@ -622,7 +622,7 @@ class Post {
 					$user_row = mysqli_fetch_array($user_details_query);
 					$first_name = $user_row['first_name'];
 					$last_name = $user_row['last_name'];
-					$profile_pic = $user_row['profile_pic'];
+					$profile_pic = (!empty($user_row['profile_pic']) && file_exists($user_row['profile_pic'])) ? $user_row['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png';
 
 
 					?>
@@ -713,7 +713,7 @@ class Post {
 
 					$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
 								<div class='post_profile_pic'>
-									<img src='$profile_pic' width='50'>
+									<img src='$profile_pic' width='50' height='50' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
 								</div>
 
 								<div class='posted_by' style='color:#ACACAC;'>

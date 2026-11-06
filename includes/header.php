@@ -31,7 +31,7 @@ else {
 	<script>
 	(function() {
 		var savedTheme = localStorage.getItem('hapify_theme');
-		if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+		if (savedTheme === 'dark') {
 			document.documentElement.setAttribute('data-theme', 'dark');
 		} else {
 			document.documentElement.setAttribute('data-theme', 'light');

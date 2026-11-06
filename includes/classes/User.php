@@ -46,11 +46,15 @@ class User {
 	}
 
 	public function getProfilePic() {
-		if (!$this->userFound) return "default_profile_pic.jpg";  // Return a default profile picture
+		if (!$this->userFound) return "assets/images/profile_pics/defaults/head_deep_blue.png";
 		$username = $this->user['username'];
 		$query = mysqli_query($this->con, "SELECT profile_pic FROM users WHERE username='$username'");
 		$row = mysqli_fetch_array($query);
-		return $row['profile_pic'] ?? "default_profile_pic.jpg";  // Return a default profile picture
+		$pic = $row['profile_pic'] ?? '';
+		if ($pic == '' || !file_exists($pic)) {
+			return "assets/images/profile_pics/defaults/head_deep_blue.png";
+		}
+		return $pic;
 	}
 
 	public function getFriendArray() {

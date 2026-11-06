@@ -57,7 +57,8 @@ if(isset($_POST['post_message'])) {
  	</style>
 	
  	<div class="profile_left">
- 		<img src="<?php echo $user_array['profile_pic']; ?>">
+ 		<?php $profile_pic_display = (!empty($user_array['profile_pic']) && file_exists($user_array['profile_pic'])) ? $user_array['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>
+		<img src="<?php echo $profile_pic_display; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'">
 
  		<div class="profile_info">
  			<p><?php echo "Posts: " . $user_array['num_posts']; ?></p>

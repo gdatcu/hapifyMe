@@ -5,7 +5,7 @@
 	<script>
 	(function() {
 		var savedTheme = localStorage.getItem('hapify_theme');
-		if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+		if (savedTheme === 'dark') {
 			document.documentElement.setAttribute('data-theme', 'dark');
 		} else {
 			document.documentElement.setAttribute('data-theme', 'light');
@@ -192,7 +192,7 @@
 			?>
 			<div class="comment_section">
 				<a href="<?php echo $posted_by?>" target="_parent">
-					<img src="<?php echo $user_obj->getProfilePic();?>" title="<?php echo $posted_by; ?>" style="float:left;" height="30" class="profile_pic">
+					<img src="<?php echo $user_obj->getProfilePic();?>" title="<?php echo $posted_by; ?>" style="float:left;" height="30" class="profile_pic" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'">
 				</a>
 				<a href="<?php echo $posted_by?>" target="_parent">
 					<b class="user_full_name"><?php echo $user_obj->getFirstAndLastName(); ?></b>
