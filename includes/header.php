@@ -25,13 +25,56 @@ else {
 	<!-- Fonts & Icons -->
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" />
 
 	<script>
-	// Reset any dark theme to clean signature light theme
-	try { localStorage.removeItem('hapify_theme'); } catch(e){}
-	document.documentElement.removeAttribute('data-theme');
+	(function() {
+		try {
+			var saved = localStorage.getItem('hapify_theme');
+			if (saved === 'dark') {
+				document.documentElement.setAttribute('data-theme', 'dark');
+			} else {
+				document.documentElement.setAttribute('data-theme', 'light');
+			}
+		} catch(e){}
+	})();
+
+	function toggleTheme() {
+		var doc = document.documentElement;
+		var current = doc.getAttribute('data-theme') || 'light';
+		var next = (current === 'dark') ? 'light' : 'dark';
+		doc.setAttribute('data-theme', next);
+		try { localStorage.setItem('hapify_theme', next); } catch(e){}
+		syncThemeUi(next);
+	}
+
+	function syncThemeUi(theme) {
+		var icon = document.querySelector('.theme_icon');
+		if (icon) {
+			if (theme === 'dark') {
+				icon.className = 'fa fa-sun-o theme_icon';
+			} else {
+				icon.className = 'fa fa-moon-o theme_icon';
+			}
+		}
+	}
+
+	document.addEventListener('DOMContentLoaded', function() {
+		var current = document.documentElement.getAttribute('data-theme') || 'light';
+		syncThemeUi(current);
+	});
+
+	document.addEventListener('keydown', function(e) {
+		if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+			e.preventDefault();
+			var searchInput = document.getElementById('search_text_input');
+			if (searchInput) {
+				searchInput.focus();
+				searchInput.select();
+			}
+		}
+	});
 	</script>
 
 	<!-- Javascript -->
@@ -66,26 +109,25 @@ else {
 			<a href="index.php" class="brand_logo">
 				<img src="assets/images/logo_1.png" alt="hapifyMe Logo" class="logo-img">
 				<span class="logo_text">hapify<span class="logo_accent">Me</span><span class="logo_dot">.</span></span>
+				<span class="tech_version_badge"><span class="pulse_dot"></span>v2.0</span>
 			</a>
 		</div>
 
-
 		<div class="search">
-			<form action="search.php" method="GET" name="search_form">
+			<form action="search.php" method="GET" name="search_form" class="tech_search_form">
+				<i class="fa fa-terminal search_terminal_icon"></i>
 				<input type="text" onkeyup="getLiveSearchUsers(this.value, '<?php echo $userLoggedIn; ?>')" name="q" placeholder="Search..." autocomplete="off" id="search_text_input">
-
+				<span class="search_kbd_hint" onclick="document.getElementById('search_text_input').focus();"><kbd>Ctrl</kbd><kbd>K</kbd></span>
 				<div class="button_holder">
-					<img src="assets/images/icons/magnifying_glass.png" alt="">
+					<img src="assets/images/icons/magnifying_glass.png" alt="Search">
 				</div>
 			</form>
 
-			<div class="search_results">
-			</div>
-
-			<div class="search_results_footer_empty">
-			</div>
+			<div class="search_results"></div>
+			<div class="search_results_footer_empty"></div>
 		</div>
-		<nav>
+
+		<nav class="top_nav_tech">
 			<?php
 				//Unread messages 
 				$messages = new Message($con, $userLoggedIn);
@@ -100,48 +142,47 @@ else {
 				$num_requests = $user_obj->getNumberOfFriendRequest();
 			?>
 
-
-			<a href="<?php echo $userLoggedIn; ?>" class="user_nav_pill" title="My Profile">
-				<img src="<?php echo (!empty($user['profile_pic']) && file_exists(__DIR__ . '/../' . $user['profile_pic'])) ? $user['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" class="nav_avatar" alt="Profile">
-				<span class="user_nav_name"><?php echo htmlspecialchars($user['first_name']); ?></span>
-			</a>
-			<a href="index.php">
-				<i class="fa fa-home fa-lg"></i>
-			</a>
-			<a href="javascript:void(0);" onclick="getDropdownData('<?php echo $userLoggedIn; ?>', 'message')">
-				<i class="fa fa-envelope fa-lg"></i>
-				<?php
-				if($num_messages > 0)
-				 echo '<span class="notification_badge" id="unread_message">' . $num_messages . '</span>';
-				?>
-			</a>
-			<a href="javascript:void(0);" onclick="getDropdownData('<?php echo $userLoggedIn; ?>', 'notification')">
-				<i class="fa fa-bell fa-lg"></i>
+			<!-- Quick Notification Dropdown Trigger -->
+			<a href="javascript:void(0);" onclick="getDropdownData('<?php echo $userLoggedIn; ?>', 'notification')" class="nav_icon_btn" title="Notifications">
+				<i class="fa fa-bell-o"></i>
 				<?php
 				if($num_notifications > 0)
-				 echo '<span class="notification_badge" id="unread_notification">' . $num_notifications . '</span>';
+				 echo '<span class="tech_counter_pill" id="unread_notification">' . $num_notifications . '</span>';
 				?>
 			</a>
-			<a href="requests.php">
-				<i class="fa fa-users fa-lg"></i>
+
+			<!-- Quick Message Dropdown Trigger -->
+			<a href="javascript:void(0);" onclick="getDropdownData('<?php echo $userLoggedIn; ?>', 'message')" class="nav_icon_btn" title="Messages">
+				<i class="fa fa-envelope-o"></i>
 				<?php
-				if($num_requests > 0)
-				 echo '<span class="notification_badge" id="unread_request">' . $num_requests . '</span>';
+				if($num_messages > 0)
+				 echo '<span class="tech_counter_pill" id="unread_message">' . $num_messages . '</span>';
 				?>
 			</a>
-			<a href="settings.php" title="Settings">
-				<i class="fa fa-cog fa-lg"></i>
-			</a>
-			<a id="logout_button" href="includes/handlers/logout.php">
-				<i class="fa fa-sign-out fa-lg"></i>
-			</a>
+
+			<!-- Theme Toggle Button -->
+			<button type="button" id="theme_toggle_btn" class="nav_icon_btn theme_toggle_btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+				<i class="fa fa-moon-o theme_icon"></i>
+			</button>
+
+			<!-- User Profile Pill with Online Dot and Logout -->
+			<div class="user_tech_pill_wrap">
+				<a href="<?php echo $userLoggedIn; ?>" class="user_nav_pill user_tech_pill" title="My Profile">
+					<div class="avatar_badge_container">
+						<img src="<?php echo (!empty($user['profile_pic']) && file_exists(__DIR__ . '/../' . $user['profile_pic'])) ? $user['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" class="nav_avatar" alt="Profile">
+						<span class="online_indicator_dot"></span>
+					</div>
+					<span class="user_nav_name"><?php echo htmlspecialchars($user['first_name']); ?></span>
+				</a>
+				<a id="logout_button" href="includes/handlers/logout.php" class="logout_tech_btn" title="Sign Out">
+					<i class="fa fa-sign-out"></i>
+				</a>
+			</div>
 
 		</nav>
 
 		<div class="dropdown_data_window" style="height:0px; border:none;"></div>
 		<input type="hidden" id="dropdown_data_type" value="">
-
-
 	</div>
 
 

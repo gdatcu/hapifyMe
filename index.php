@@ -52,9 +52,12 @@ if(isset($_POST['post'])){
 		<!-- Left Column: User Profile & Quick Nav -->
 		<aside class="feed_left_column">
 			<div class="user_profile_card modern_card user_details column">
-				<div class="profile_card_banner"></div>
+				<div class="profile_card_banner tech_banner">
+					<div class="banner_grid_overlay"></div>
+					<span class="banner_status_pill"><span class="pulse_green_dot"></span>ACTIVE</span>
+				</div>
 				<div class="profile_card_avatar_wrap">
-					<a href="<?php echo $userLoggedIn; ?>">
+					<a href="<?php echo $userLoggedIn; ?>" class="avatar_pulse_wrap">
 						<img src="<?php echo (!empty($user['profile_pic']) && file_exists(__DIR__ . '/' . $user['profile_pic'])) ? $user['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" class="profile_card_avatar" alt="User avatar">
 					</a>
 				</div>
@@ -64,25 +67,35 @@ if(isset($_POST['post'])){
 					</a>
 					<span class="profile_card_handle">@<?php echo htmlspecialchars($userLoggedIn); ?></span>
 					<div class="profile_card_stats">
-						<div class="stat_chip">
-							<span class="stat_num"><?php echo $user["num_posts"]; ?></span>
-							<span class="stat_label">Posts</span>
+						<div class="stat_chip tech_stat_chip">
+							<span class="stat_label">POSTS</span>
+							<span class="stat_num mono_num"><?php echo $user["num_posts"]; ?></span>
 						</div>
-						<div class="stat_chip">
-							<span class="stat_num"><?php echo $user["num_likes"]; ?></span>
-							<span class="stat_label">Likes</span>
+						<div class="stat_chip tech_stat_chip">
+							<span class="stat_label">LIKES</span>
+							<span class="stat_num mono_num"><?php echo $user["num_likes"]; ?></span>
 						</div>
 					</div>
 				</div>
 			</div>
 
 			<nav class="quick_nav_card modern_card">
-				<a href="index.php" class="nav_pill active"><i class="fa fa-home"></i> <span>Feed</span></a>
-				<a href="messages.php" class="nav_pill"><i class="fa fa-envelope-o"></i> <span>Messages</span></a>
-				<a href="javascript:void(0);" onclick="getDropdownData('<?php echo $userLoggedIn; ?>', 'notification')" class="nav_pill"><i class="fa fa-bell-o"></i> <span>Notifications</span></a>
-				<a href="requests.php" class="nav_pill"><i class="fa fa-user-plus"></i> <span>Friend Requests</span></a>
+				<div class="nav_section_label">NAVIGATION</div>
+				<a href="index.php" class="nav_pill active"><i class="fa fa-terminal"></i> <span>Feed</span></a>
+				<a href="messages.php" class="nav_pill">
+					<i class="fa fa-commenting-o"></i> <span>Messages</span>
+					<?php if($num_messages > 0) echo '<span class="nav_badge mono_num">' . $num_messages . '</span>'; ?>
+				</a>
+				<a href="javascript:void(0);" onclick="getDropdownData('<?php echo $userLoggedIn; ?>', 'notification')" class="nav_pill">
+					<i class="fa fa-bell-o"></i> <span>Notifications</span>
+					<?php if($num_notifications > 0) echo '<span class="nav_badge mono_num">' . $num_notifications . '</span>'; ?>
+				</a>
+				<a href="requests.php" class="nav_pill">
+					<i class="fa fa-user-plus"></i> <span>Friend Requests</span>
+					<?php if($num_requests > 0) echo '<span class="nav_badge mono_num">' . $num_requests . '</span>'; ?>
+				</a>
 				<a href="settings.php" class="nav_pill"><i class="fa fa-sliders"></i> <span>Settings</span></a>
-				<a href="<?php echo $userLoggedIn; ?>" class="nav_pill"><i class="fa fa-user-circle-o"></i> <span>My Profile</span></a>
+				<a href="<?php echo $userLoggedIn; ?>" class="nav_pill"><i class="fa fa-id-badge"></i> <span>My Profile</span></a>
 			</nav>
 		</aside>
 
@@ -138,7 +151,7 @@ if(isset($_POST['post'])){
 						$word = $row['title'];
 						$word_dot = strlen($word) >= 14 ? "..." : "";
 						$trimmed_word = str_split($word, 14)[0];
-						echo "<div class='trend_item'><span class='trend_tag'>#" . htmlspecialchars($trimmed_word . $word_dot) . "</span><span class='trend_hits'>" . $row['hits'] . " posts</span></div>";
+						echo "<div class='trend_item'><span class='trend_tag'>#" . htmlspecialchars($trimmed_word . $word_dot) . "</span><span class='trend_hits mono_num'>" . $row['hits'] . " posts</span></div>";
 					}
 					?>
 				</div>
