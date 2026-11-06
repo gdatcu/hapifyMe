@@ -217,30 +217,105 @@ function getLiveSearchUsers(value, user) {
 
 
 
-function togglePostLike(postId, btn) {
-	var $btn = $(btn);
-	var isLiked = $btn.hasClass("liked");
-	var $icon = $btn.find("i");
-	var $label = $btn.find(".like_count_label");
-
-	if (isLiked) {
-		$btn.removeClass("liked");
-		$icon.removeClass("fa-heart").addClass("fa-heart-o");
-	} else {
-		$btn.addClass("liked");
-		$icon.removeClass("fa-heart-o").addClass("fa-heart");
+// Rich Reactions & Post Actions
+function submitReaction(postId, reactionType, el) {
+	if (event) {
+		event.stopPropagation();
 	}
+	var $container = $("#reactions_container_" + postId);
+	var $btn = $("#react_btn_" + postId);
+	var $summary = $("#reactions_summary_" + postId);
 
-	$.post("includes/handlers/ajax_like.php", { post_id: postId }, function(response) {
+	// Optimistic feedback
+	$btn.addClass("animating");
+	setTimeout(function() { $btn.removeClass("animating"); }, 300);
+
+	$.post("includes/handlers/ajax_like.php", { post_id: postId, reaction: reactionType }, function(response) {
 		if (response && response.status === 'success') {
-			$label.text(response.label);
-			if (response.liked) {
-				$btn.addClass("liked");
-				$icon.removeClass("fa-heart-o").addClass("fa-heart");
+			$btn.find(".react_icon").text(response.btn_emoji);
+			$btn.find(".like_count_label").text(response.btn_label);
+			$btn.css("color", response.btn_color || "");
+			$btn.attr("data-current-reaction", response.user_reaction || "");
+
+			if (response.reacted) {
+				$btn.addClass("reacted");
 			} else {
-				$btn.removeClass("liked");
-				$icon.removeClass("fa-heart").addClass("fa-heart-o");
+				$btn.removeClass("reacted");
+				$btn.css("color", "");
 			}
+
+			$summary.html(response.summary_html);
 		}
 	}, "json");
 }
+
+function toggleDefaultReaction(postId, btn) {
+	if (event) {
+		event.stopPropagation();
+	}
+	var $btn = $(btn);
+	var curReaction = $btn.attr("data-current-reaction");
+	var targetReaction = curReaction ? curReaction : "like";
+	submitReaction(postId, targetReaction, btn);
+}
+
+// Backward compatibility for togglePostLike
+function togglePostLike(postId, btn) {
+	toggleDefaultReaction(postId, btn);
+}
+
+// Copy Post Link to Clipboard
+function copyPostLink(postId, btn) {
+	if (event) {
+		event.stopPropagation();
+	}
+	var $btn = $(btn);
+	var originalHtml = $btn.html();
+	var fullUrl = window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/') + "post.php?id=" + postId;
+
+	function showSuccess() {
+		$btn.addClass("copied").html("<i class='fa fa-check' style='color:#10b981;'></i> <span>Copied!</span>");
+		setTimeout(function() {
+			$btn.removeClass("copied").html(originalHtml);
+		}, 2000);
+	}
+
+	if (navigator.clipboard && window.isSecureContext) {
+		navigator.clipboard.writeText(fullUrl).then(showSuccess).catch(fallbackCopy);
+	} else {
+		fallbackCopy();
+	}
+
+	function fallbackCopy() {
+		var tempInput = document.createElement("input");
+		tempInput.value = fullUrl;
+		document.body.appendChild(tempInput);
+		tempInput.select();
+		try {
+			document.execCommand("copy");
+			showSuccess();
+		} catch (err) {
+			console.error("Copy failed", err);
+		}
+		document.body.removeChild(tempInput);
+	}
+}
+
+// Floating Back to Top Button
+$(document).ready(function() {
+	var $backToTop = $("#back_to_top");
+	if ($backToTop.length) {
+		$(window).on("scroll", function() {
+			if ($(this).scrollTop() > 300) {
+				$backToTop.addClass("visible");
+			} else {
+				$backToTop.removeClass("visible");
+			}
+		});
+
+		$backToTop.on("click", function(e) {
+			e.preventDefault();
+			$("html, body").animate({ scrollTop: 0 }, 400);
+		});
+	}
+});

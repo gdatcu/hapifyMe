@@ -158,7 +158,22 @@ class Notification {
 				$message = $userLoggedInName . " commented on your post";
 				break;
 			case 'like':
-				$message = $userLoggedInName . " liked your post";
+				$message = $userLoggedInName . " liked your post 👍";
+				break;
+			case 'love':
+				$message = $userLoggedInName . " loved your post ❤️";
+				break;
+			case 'haha':
+				$message = $userLoggedInName . " laughed at your post 😂";
+				break;
+			case 'wow':
+				$message = $userLoggedInName . " was amazed by your post 😮";
+				break;
+			case 'sad':
+				$message = $userLoggedInName . " reacted sad to your post 😢";
+				break;
+			case 'angry':
+				$message = $userLoggedInName . " reacted angry to your post 😡";
 				break;
 			case 'profile_post':
 				$message = $userLoggedInName . " posted on your profile";

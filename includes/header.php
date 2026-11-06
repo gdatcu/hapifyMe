@@ -253,3 +253,6 @@ else {
 
 
 	<div class="wrapper">
+	<button type="button" id="back_to_top" class="back_to_top_btn" title="Back to top" aria-label="Back to top">
+		<i class="fa fa-chevron-up"></i>
+	</button>

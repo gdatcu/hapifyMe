@@ -8,6 +8,56 @@ class Post {
 		$this->user_obj = new User($con, $user);
 	}
 
+	private function getReactionsHtml($id, $userLoggedIn, $likesCount) {
+		$chk_liked = mysqli_query($this->con, "SELECT type FROM likes WHERE username='$userLoggedIn' AND post_id='$id'");
+		$has_liked = (mysqli_num_rows($chk_liked) > 0);
+		$user_react_row = $has_liked ? mysqli_fetch_array($chk_liked) : null;
+		$user_react_type = $user_react_row ? ($user_react_row['type'] ?? 'like') : '';
+
+		$react_meta = [
+			'like'  => ['emoji' => '👍', 'label' => 'Like',  'color' => '#3b82f6'],
+			'love'  => ['emoji' => '❤️', 'label' => 'Love',  'color' => '#ef4444'],
+			'haha'  => ['emoji' => '😂', 'label' => 'Haha',  'color' => '#f59e0b'],
+			'wow'   => ['emoji' => '😮', 'label' => 'Wow',   'color' => '#eab308'],
+			'sad'   => ['emoji' => '😢', 'label' => 'Sad',   'color' => '#38bdf8'],
+			'angry' => ['emoji' => '😡', 'label' => 'Angry', 'color' => '#f97316']
+		];
+
+		$cur_emoji = (!empty($user_react_type) && isset($react_meta[$user_react_type])) ? $react_meta[$user_react_type]['emoji'] : '👍';
+		$cur_label = (!empty($user_react_type) && isset($react_meta[$user_react_type])) ? $react_meta[$user_react_type]['label'] : 'Like';
+		$cur_color = (!empty($user_react_type) && isset($react_meta[$user_react_type])) ? $react_meta[$user_react_type]['color'] : '';
+		$reacted_cls = $has_liked ? "reacted" : "";
+
+		$top_reacts = mysqli_query($this->con, "SELECT type FROM likes WHERE post_id='$id' GROUP BY type ORDER BY count(*) DESC LIMIT 3");
+		$summary_emojis = "";
+		while($tr = mysqli_fetch_assoc($top_reacts)) {
+			$t = $tr['type'];
+			if (isset($react_meta[$t])) {
+				$summary_emojis .= $react_meta[$t]['emoji'];
+			}
+		}
+
+		$summary_html = ($likesCount > 0) ? "<span class='react_badges'>$summary_emojis</span> <span class='react_count'>$likesCount</span>" : "";
+
+		return "<div class='reactions_container' id='reactions_container_$id'>
+					<div class='reactions_popover'>
+						<button type='button' class='reaction_btn' title='Like' onclick='submitReaction($id, \"like\", this)'>👍</button>
+						<button type='button' class='reaction_btn' title='Love' onclick='submitReaction($id, \"love\", this)'>❤️</button>
+						<button type='button' class='reaction_btn' title='Haha' onclick='submitReaction($id, \"haha\", this)'>😂</button>
+						<button type='button' class='reaction_btn' title='Wow' onclick='submitReaction($id, \"wow\", this)'>😮</button>
+						<button type='button' class='reaction_btn' title='Sad' onclick='submitReaction($id, \"sad\", this)'>😢</button>
+						<button type='button' class='reaction_btn' title='Angry' onclick='submitReaction($id, \"angry\", this)'>😡</button>
+					</div>
+
+					<button type='button' class='post_like_btn $reacted_cls' id='react_btn_$id' data-current-reaction='$user_react_type' onclick='toggleDefaultReaction($id, this)' title='React' style='color:$cur_color;'>
+						<span class='react_icon'>$cur_emoji</span>
+						<span class='like_count_label'>$cur_label</span>
+					</button>
+
+					<span class='reactions_summary' id='reactions_summary_$id'>$summary_html</span>
+				</div>";
+	}
+
 	public function submitPost($body, $user_to, $imageName) {
 		$body = strip_tags($body); //removes html tags 
 		$body = mysqli_real_escape_string($this->con, $body);
@@ -234,13 +284,7 @@ class Post {
 
 					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
 					$comments_check_num = mysqli_num_rows($comments_check);
-					$chk_liked = mysqli_query($this->con, "SELECT id FROM likes WHERE username='$userLoggedIn' AND post_id='$id'");
-					$is_liked = (mysqli_num_rows($chk_liked) > 0);
-					$liked_cls = $is_liked ? "liked" : "";
-					$hrt_icon = $is_liked ? "fa-heart" : "fa-heart-o";
-					$num_likes = (int)($row['likes'] ?? 0);
-					$lbl_likes = ($num_likes == 1) ? "1 Like" : $num_likes . " Likes";
-
+					
 
 					//Timeframe
 					$date_time_now = date("Y-m-d H:i:s");
@@ -338,8 +382,9 @@ class Post {
 
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
-									<button type='button' class='post_like_btn $liked_cls' onclick='togglePostLike($id, this)' title='Like post'>
-										<i class='fa $hrt_icon'></i> <span class='like_count_label'>$lbl_likes</span>
+									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
+									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this)' title='Copy link to post'>
+										<i class='fa fa-share-alt'></i> <span>Share</span>
 									</button>
 								</div>
 
@@ -462,13 +507,7 @@ class Post {
 
 					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
 					$comments_check_num = mysqli_num_rows($comments_check);
-					$chk_liked = mysqli_query($this->con, "SELECT id FROM likes WHERE username='$userLoggedIn' AND post_id='$id'");
-					$is_liked = (mysqli_num_rows($chk_liked) > 0);
-					$liked_cls = $is_liked ? "liked" : "";
-					$hrt_icon = $is_liked ? "fa-heart" : "fa-heart-o";
-					$num_likes = (int)($row['likes'] ?? 0);
-					$lbl_likes = ($num_likes == 1) ? "1 Like" : $num_likes . " Likes";
-
+					
 
 					//Timeframe
 					$date_time_now = date("Y-m-d H:i:s");
@@ -552,8 +591,9 @@ class Post {
 
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
-									<button type='button' class='post_like_btn $liked_cls' onclick='togglePostLike($id, this)' title='Like post'>
-										<i class='fa $hrt_icon'></i> <span class='like_count_label'>$lbl_likes</span>
+									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
+									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this)' title='Copy link to post'>
+										<i class='fa fa-share-alt'></i> <span>Share</span>
 									</button>
 								</div>
 
@@ -673,13 +713,7 @@ class Post {
 
 					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
 					$comments_check_num = mysqli_num_rows($comments_check);
-					$chk_liked = mysqli_query($this->con, "SELECT id FROM likes WHERE username='$userLoggedIn' AND post_id='$id'");
-					$is_liked = (mysqli_num_rows($chk_liked) > 0);
-					$liked_cls = $is_liked ? "liked" : "";
-					$hrt_icon = $is_liked ? "fa-heart" : "fa-heart-o";
-					$num_likes = (int)($row['likes'] ?? 0);
-					$lbl_likes = ($num_likes == 1) ? "1 Like" : $num_likes . " Likes";
-
+					
 
 					//Timeframe
 					$date_time_now = date("Y-m-d H:i:s");
@@ -763,8 +797,9 @@ class Post {
 
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
-									<button type='button' class='post_like_btn $liked_cls' onclick='togglePostLike($id, this)' title='Like post'>
-										<i class='fa $hrt_icon'></i> <span class='like_count_label'>$lbl_likes</span>
+									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
+									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this)' title='Copy link to post'>
+										<i class='fa fa-share-alt'></i> <span>Share</span>
 									</button>
 								</div>
 
