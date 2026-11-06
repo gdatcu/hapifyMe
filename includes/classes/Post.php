@@ -40,16 +40,16 @@ class Post {
 		$summary_html = ($likesCount > 0) ? "<span class='react_badges'>$summary_emojis</span> <span class='react_count'>$likesCount</span>" : "";
 
 		return "<div class='reactions_container' id='reactions_container_$id'>
-					<div class='reactions_popover'>
-						<button type='button' class='reaction_btn' title='Like' onclick='submitReaction($id, \"like\", this)'>👍</button>
-						<button type='button' class='reaction_btn' title='Love' onclick='submitReaction($id, \"love\", this)'>❤️</button>
-						<button type='button' class='reaction_btn' title='Haha' onclick='submitReaction($id, \"haha\", this)'>😂</button>
-						<button type='button' class='reaction_btn' title='Wow' onclick='submitReaction($id, \"wow\", this)'>😮</button>
-						<button type='button' class='reaction_btn' title='Sad' onclick='submitReaction($id, \"sad\", this)'>😢</button>
-						<button type='button' class='reaction_btn' title='Angry' onclick='submitReaction($id, \"angry\", this)'>😡</button>
+					<div class='reactions_popover' role='toolbar' aria-label='Choose reaction'>
+						<button type='button' class='reaction_btn' title='Like' onclick='submitReaction($id, \"like\", this, event)'>👍</button>
+						<button type='button' class='reaction_btn' title='Love' onclick='submitReaction($id, \"love\", this, event)'>❤️</button>
+						<button type='button' class='reaction_btn' title='Haha' onclick='submitReaction($id, \"haha\", this, event)'>😂</button>
+						<button type='button' class='reaction_btn' title='Wow' onclick='submitReaction($id, \"wow\", this, event)'>😮</button>
+						<button type='button' class='reaction_btn' title='Sad' onclick='submitReaction($id, \"sad\", this, event)'>😢</button>
+						<button type='button' class='reaction_btn' title='Angry' onclick='submitReaction($id, \"angry\", this, event)'>😡</button>
 					</div>
 
-					<button type='button' class='post_like_btn $reacted_cls' id='react_btn_$id' data-current-reaction='$user_react_type' onclick='toggleDefaultReaction($id, this)' title='React' style='color:$cur_color;'>
+					<button type='button' class='post_like_btn $reacted_cls' id='react_btn_$id' data-current-reaction='$user_react_type' onclick='toggleDefaultReaction($id, this, event)' title='React' style='color:$cur_color;'>
 						<span class='react_icon'>$cur_emoji</span>
 						<span class='like_count_label'>$cur_label</span>
 					</button>
@@ -265,7 +265,7 @@ class Post {
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".post_like_btn").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_share_btn, .delete_button").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -383,7 +383,7 @@ class Post {
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
 									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
-									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this)' title='Copy link to post'>
+									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
 										<i class='fa fa-share-alt'></i> <span>Share</span>
 									</button>
 								</div>
@@ -488,7 +488,7 @@ class Post {
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".post_like_btn").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_share_btn, .delete_button").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -592,7 +592,7 @@ class Post {
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
 									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
-									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this)' title='Copy link to post'>
+									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
 										<i class='fa fa-share-alt'></i> <span>Share</span>
 									</button>
 								</div>
@@ -694,7 +694,7 @@ class Post {
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".post_like_btn").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_share_btn, .delete_button").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -798,7 +798,7 @@ class Post {
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
 									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
-									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this)' title='Copy link to post'>
+									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
 										<i class='fa fa-share-alt'></i> <span>Share</span>
 									</button>
 								</div>

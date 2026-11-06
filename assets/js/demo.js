@@ -218,15 +218,25 @@ function getLiveSearchUsers(value, user) {
 
 
 // Rich Reactions & Post Actions
-function submitReaction(postId, reactionType, el) {
-	if (event) {
-		event.stopPropagation();
+function submitReaction(postId, reactionType, el, ev) {
+	var e = ev || window.event;
+	if (e) {
+		if (typeof e.stopPropagation === "function") e.stopPropagation();
+		if (typeof e.preventDefault === "function") e.preventDefault();
 	}
 	var $container = $("#reactions_container_" + postId);
 	var $btn = $("#react_btn_" + postId);
 	var $summary = $("#reactions_summary_" + postId);
 
-	// Optimistic feedback
+	// Hide popover immediately upon selecting a reaction
+	$container.removeClass("active");
+	var $popover = $container.find(".reactions_popover");
+	$popover.css("pointer-events", "none");
+	setTimeout(function() {
+		$popover.css("pointer-events", "");
+	}, 350);
+
+	// Optimistic animation feedback
 	$btn.addClass("animating");
 	setTimeout(function() { $btn.removeClass("animating"); }, 300);
 
@@ -249,25 +259,29 @@ function submitReaction(postId, reactionType, el) {
 	}, "json");
 }
 
-function toggleDefaultReaction(postId, btn) {
-	if (event) {
-		event.stopPropagation();
+function toggleDefaultReaction(postId, btn, ev) {
+	var e = ev || window.event;
+	if (e) {
+		if (typeof e.stopPropagation === "function") e.stopPropagation();
+		if (typeof e.preventDefault === "function") e.preventDefault();
 	}
 	var $btn = $(btn);
 	var curReaction = $btn.attr("data-current-reaction");
 	var targetReaction = curReaction ? curReaction : "like";
-	submitReaction(postId, targetReaction, btn);
+	submitReaction(postId, targetReaction, btn, e);
 }
 
 // Backward compatibility for togglePostLike
-function togglePostLike(postId, btn) {
-	toggleDefaultReaction(postId, btn);
+function togglePostLike(postId, btn, ev) {
+	toggleDefaultReaction(postId, btn, ev);
 }
 
 // Copy Post Link to Clipboard
-function copyPostLink(postId, btn) {
-	if (event) {
-		event.stopPropagation();
+function copyPostLink(postId, btn, ev) {
+	var e = ev || window.event;
+	if (e) {
+		if (typeof e.stopPropagation === "function") e.stopPropagation();
+		if (typeof e.preventDefault === "function") e.preventDefault();
 	}
 	var $btn = $(btn);
 	var originalHtml = $btn.html();
@@ -301,8 +315,21 @@ function copyPostLink(postId, btn) {
 	}
 }
 
-// Floating Back to Top Button
+// Floating Back to Top Button & Reaction Interactions
 $(document).ready(function() {
+	// Reactions hover & mobile touch activation
+	$(document).on("mouseenter", ".reactions_container", function() {
+		$(this).addClass("active");
+	});
+	$(document).on("mouseleave", ".reactions_container", function() {
+		var $el = $(this);
+		setTimeout(function() {
+			if (!$el.is(":hover")) {
+				$el.removeClass("active");
+			}
+		}, 180);
+	});
+
 	var $backToTop = $("#back_to_top");
 	if ($backToTop.length) {
 		$(window).on("scroll", function() {

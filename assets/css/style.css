@@ -3286,31 +3286,48 @@ nav a i {
 
 .reactions_popover {
 	position: absolute;
-	bottom: calc(100% + 8px);
+	bottom: calc(100% + 6px);
 	left: 0;
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	padding: 6px 12px;
+	padding: 6px 14px;
 	background: var(--bg-card);
 	border: 1px solid var(--border-subtle);
 	border-radius: 9999px;
 	box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 	opacity: 0;
+	visibility: hidden;
 	pointer-events: none;
 	transform: translateY(6px) scale(0.92);
 	transform-origin: bottom left;
-	transition: opacity 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-	            transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-	z-index: 100;
+	transition: opacity 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.12s,
+	            transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.12s,
+	            visibility 0.2s 0.12s;
+	z-index: 1000;
 	white-space: nowrap;
 }
 
+/* The Invisible Bridge - connects popover directly to the button */
+.reactions_popover::after {
+	content: '';
+	position: absolute;
+	top: 100%;
+	left: -15px;
+	right: -15px;
+	height: 25px;
+	background: transparent;
+	pointer-events: auto;
+}
+
 .reactions_container:hover .reactions_popover,
-.reactions_popover:hover {
+.reactions_popover:hover,
+.reactions_container.active .reactions_popover {
 	opacity: 1;
+	visibility: visible;
 	pointer-events: auto;
 	transform: translateY(0) scale(1);
+	transition-delay: 0s;
 }
 
 .reaction_btn {
@@ -3326,6 +3343,10 @@ nav a i {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	position: relative;
+	z-index: 1001;
+	user-select: none;
+	-webkit-user-select: none;
 }
 
 .reaction_btn:hover {
