@@ -75,6 +75,13 @@ if(isset($_POST['post'])){
 							<span class="stat_label">LIKES</span>
 							<span class="stat_num mono_num"><?php echo $user["num_likes"]; ?></span>
 						</div>
+						<a href="friends.php" class="stat_chip tech_stat_chip" style="text-decoration:none;" title="View My Friends">
+							<span class="stat_label">FRIENDS</span>
+							<span class="stat_num mono_num"><?php 
+								$logged_user_obj = new User($con, $userLoggedIn);
+								echo count($logged_user_obj->getFriendsList()); 
+							?></span>
+						</a>
 					</div>
 				</div>
 			</div>
@@ -89,6 +96,9 @@ if(isset($_POST['post'])){
 				<a href="javascript:void(0);" onclick="getDropdownData('<?php echo $userLoggedIn; ?>', 'notification')" class="nav_pill">
 					<i class="fa fa-bell-o"></i> <span>Notifications</span>
 					<?php if($num_notifications > 0) echo '<span class="nav_badge mono_num">' . $num_notifications . '</span>'; ?>
+				</a>
+				<a href="friends.php" class="nav_pill">
+					<i class="fa fa-users"></i> <span>Friends</span>
 				</a>
 				<a href="requests.php" class="nav_pill">
 					<i class="fa fa-user-plus"></i> <span>Friend Requests</span>

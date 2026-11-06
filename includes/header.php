@@ -160,6 +160,20 @@ else {
 				?>
 			</a>
 
+			<!-- Friends List Link -->
+			<a href="friends.php" class="nav_icon_btn" title="My Friends">
+				<i class="fa fa-users"></i>
+			</a>
+
+			<!-- Friend Requests Link -->
+			<a href="requests.php" class="nav_icon_btn" title="Friend Requests">
+				<i class="fa fa-user-plus"></i>
+				<?php
+				if($num_requests > 0)
+				 echo '<span class="tech_counter_pill" id="unread_requests">' . $num_requests . '</span>';
+				?>
+			</a>
+
 			<!-- Theme Toggle Button -->
 			<button type="button" id="theme_toggle_btn" class="nav_icon_btn theme_toggle_btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
 				<i class="fa fa-moon-o theme_icon"></i>

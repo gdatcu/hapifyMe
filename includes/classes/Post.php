@@ -226,7 +226,7 @@ class Post {
 					</script>
 					<?php
 
-					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id'");
+					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
 					$comments_check_num = mysqli_num_rows($comments_check);
 
 
@@ -325,7 +325,7 @@ class Post {
 								</div>
 
 								<div class='newsfeedPostOptions'>
-									<span class='comments_count'>Comments($comments_check_num)</span>&nbsp;&nbsp;&nbsp;
+									<span class='comments_count' id='comments_count_$id'>Comments($comments_check_num)</span>&nbsp;&nbsp;&nbsp;
 									<iframe src='like.php?post_id=$id' scrolling='no'></iframe>
 								</div>
 
@@ -443,7 +443,7 @@ class Post {
 					</script>
 					<?php
 
-					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id'");
+					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
 					$comments_check_num = mysqli_num_rows($comments_check);
 
 
@@ -528,7 +528,7 @@ class Post {
 								</div>
 
 								<div class='newsfeedPostOptions'>
-									Comments($comments_check_num)&nbsp;&nbsp;&nbsp;
+									<span class='comments_count' id='comments_count_$id'>Comments($comments_check_num)</span>&nbsp;&nbsp;&nbsp;
 									<iframe src='like.php?post_id=$id' scrolling='no'></iframe>
 								</div>
 
@@ -643,7 +643,7 @@ class Post {
 					</script>
 					<?php
 
-					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id'");
+					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
 					$comments_check_num = mysqli_num_rows($comments_check);
 
 
@@ -728,7 +728,7 @@ class Post {
 								</div>
 
 								<div class='newsfeedPostOptions'>
-									Comments($comments_check_num)&nbsp;&nbsp;&nbsp;
+									<span class='comments_count' id='comments_count_$id'>Comments($comments_check_num)</span>&nbsp;&nbsp;&nbsp;
 									<iframe src='like.php?post_id=$id' scrolling='no'></iframe>
 								</div>
 
