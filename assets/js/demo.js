@@ -401,6 +401,112 @@ function toggleSavePost(postId, btn, ev) {
 	});
 }
 
+function openEditPost(postId, ev) {
+	var e = ev || window.event;
+	if (e) {
+		if (typeof e.stopPropagation === "function") e.stopPropagation();
+		if (typeof e.preventDefault === "function") e.preventDefault();
+	}
+	var $content = $("#post_body_content_" + postId);
+	var $rawTextarea = $("#raw_post_body_" + postId);
+	var $editContainer = $("#inline_edit_" + postId);
+	var $editTextarea = $("#edit_textarea_" + postId);
+
+	if (!$editContainer.length) return;
+
+	var rawText = $rawTextarea.val() || "";
+	$editTextarea.val(rawText);
+
+	$content.hide();
+	$editContainer.slideDown(150, function() {
+		$editTextarea.focus();
+		var len = $editTextarea.val().length;
+		if ($editTextarea[0].setSelectionRange) {
+			$editTextarea[0].setSelectionRange(len, len);
+		}
+		$editTextarea.css("height", "auto");
+		$editTextarea.css("height", Math.max(70, $editTextarea[0].scrollHeight) + "px");
+	});
+
+	$editTextarea.off("keydown.edit").on("keydown.edit", function(ke) {
+		if (ke.key === "Escape" || ke.keyCode === 27) {
+			cancelEditPost(postId, ke);
+		} else if ((ke.ctrlKey || ke.metaKey) && (ke.key === "Enter" || ke.keyCode === 13)) {
+			saveEditPost(postId, ke);
+		}
+	});
+
+	$editTextarea.off("input.edit").on("input.edit", function() {
+		this.style.height = "auto";
+		this.style.height = Math.max(70, this.scrollHeight) + "px";
+	});
+}
+
+function cancelEditPost(postId, ev) {
+	var e = ev || window.event;
+	if (e) {
+		if (typeof e.stopPropagation === "function") e.stopPropagation();
+		if (typeof e.preventDefault === "function") e.preventDefault();
+	}
+	var $content = $("#post_body_content_" + postId);
+	var $editContainer = $("#inline_edit_" + postId);
+
+	$editContainer.slideUp(150, function() {
+		$content.fadeIn(150);
+	});
+}
+
+function saveEditPost(postId, ev) {
+	var e = ev || window.event;
+	if (e) {
+		if (typeof e.stopPropagation === "function") e.stopPropagation();
+		if (typeof e.preventDefault === "function") e.preventDefault();
+	}
+	var $content = $("#post_body_content_" + postId);
+	var $rawTextarea = $("#raw_post_body_" + postId);
+	var $editContainer = $("#inline_edit_" + postId);
+	var $editTextarea = $("#edit_textarea_" + postId);
+	var $saveBtn = $("#save_edit_btn_" + postId);
+	var $badge = $("#edited_badge_" + postId);
+
+	var newText = $.trim($editTextarea.val());
+	if (newText === "") {
+		$editTextarea.focus();
+		$editTextarea.addClass("edit_input_error");
+		setTimeout(function() { $editTextarea.removeClass("edit_input_error"); }, 600);
+		return;
+	}
+
+	var originalSaveHtml = $saveBtn.html();
+	$saveBtn.prop("disabled", true).html("<i class='fa fa-spinner fa-spin'></i> <span>Saving...</span>");
+
+	$.ajax({
+		url: "includes/handlers/ajax_edit_post.php",
+		type: "POST",
+		data: { post_id: postId, post_body: newText },
+		dataType: "json",
+		success: function(response) {
+			$saveBtn.prop("disabled", false).html(originalSaveHtml);
+			if (response && response.status === "success") {
+				$content.html(response.body);
+				$rawTextarea.val(response.raw_body);
+				if ($badge.length) {
+					$badge.fadeIn(200);
+				}
+				$editContainer.slideUp(150, function() {
+					$content.fadeIn(150);
+				});
+			} else {
+				alert(response && response.message ? response.message : "Error saving post");
+			}
+		},
+		error: function() {
+			$saveBtn.prop("disabled", false).html(originalSaveHtml);
+			alert("Connection error while saving post. Please try again.");
+		}
+	});
+}
+
 // Floating Back to Top Button & Reaction Interactions
 $(document).ready(function() {
 	// Reactions hover & mobile touch activation

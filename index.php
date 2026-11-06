@@ -4,7 +4,7 @@ include("includes/header.php");
 if(isset($_POST['post'])){
 
 	$uploadOk = 1;
-	$imageName = $_FILES['fileToUpload']['name'];
+	$imageName = isset($_FILES['fileToUpload']['name']) ? $_FILES['fileToUpload']['name'] : '';
 	$errorMessage = "";
 
 	if($imageName != "") {

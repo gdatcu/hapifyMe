@@ -966,6 +966,37 @@ nav a i {
 	color: var(--primary);
 }
 
+.post_actions_top {
+	margin-left: auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.edit_button {
+	height: 24px;
+	width: 24px;
+	line-height: 1;
+	padding: 0;
+	border-radius: 50%;
+	border: 1px solid var(--border-color);
+	background-color: var(--bg-hover);
+	color: var(--text-muted);
+	font-size: 11px;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition: all 0.15s ease;
+}
+
+.edit_button:hover {
+	background-color: rgba(99, 102, 241, 0.15);
+	color: var(--primary);
+	border-color: var(--primary);
+	transform: scale(1.1);
+}
+
 .delete_button {
 	height: 24px;
 	width: 24px;
@@ -978,7 +1009,6 @@ nav a i {
 	font-size: 11px;
 	font-weight: bold;
 	cursor: pointer;
-	margin-left: auto;
 	transition: transform 0.15s ease;
 }
 
@@ -987,12 +1017,133 @@ nav a i {
 	transform: scale(1.1);
 }
 
+.post_edited_badge {
+	font-size: 11.5px;
+	color: var(--text-light);
+	font-style: italic;
+	margin-left: 6px;
+	user-select: none;
+}
+
 #post_body {
 	margin-top: 10px;
 	font-size: 15px;
 	line-height: 1.6;
 	color: var(--text-main);
 	word-break: break-word;
+}
+
+/* Inline Post Editing */
+.inline_edit_container {
+	margin: 10px 0 14px 0;
+	background: var(--bg-hover);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-md);
+	padding: 12px;
+}
+
+.edit_post_textarea {
+	width: 100%;
+	min-height: 70px;
+	background: var(--bg-card);
+	color: var(--text-main);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-sm);
+	padding: 10px 12px;
+	font-family: inherit;
+	font-size: 14.5px;
+	line-height: 1.5;
+	resize: none;
+	box-sizing: border-box;
+	outline: none;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.edit_post_textarea:focus {
+	border-color: var(--primary);
+	box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+.edit_post_textarea.edit_input_error {
+	border-color: #ef4444;
+	animation: edit_shake 0.3s ease;
+}
+
+@keyframes edit_shake {
+	0%, 100% { transform: translateX(0); }
+	25% { transform: translateX(-4px); }
+	75% { transform: translateX(4px); }
+}
+
+.edit_actions_bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 10px;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.edit_hint {
+	font-size: 11.5px;
+	color: var(--text-muted);
+}
+
+.edit_hint kbd {
+	background: var(--bg-card);
+	border: 1px solid var(--border-color);
+	border-radius: 4px;
+	padding: 2px 6px;
+	font-size: 10.5px;
+	font-family: var(--font-mono);
+	color: var(--text-main);
+}
+
+.edit_btn_group {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.btn_edit_cancel {
+	background: transparent;
+	border: 1px solid var(--border-color);
+	color: var(--text-muted);
+	padding: 6px 14px;
+	border-radius: var(--radius-sm);
+	font-size: 12.5px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+
+.btn_edit_cancel:hover {
+	background: var(--bg-card);
+	color: var(--text-main);
+}
+
+.btn_edit_save {
+	background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+	border: none;
+	color: #ffffff;
+	padding: 6px 16px;
+	border-radius: var(--radius-sm);
+	font-size: 12.5px;
+	font-weight: 600;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.btn_edit_save:hover {
+	opacity: 0.92;
+	transform: translateY(-1px);
+}
+
+.btn_edit_save:active {
+	transform: translateY(0);
 }
 
 .postedImage img {

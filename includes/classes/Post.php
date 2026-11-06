@@ -79,6 +79,47 @@ class Post {
 				</button>";
 	}
 
+	public function getAuthorActionsHtml($id, $userLoggedIn, $added_by) {
+		if ($userLoggedIn === $added_by) {
+			return "<div class='post_actions_top'>
+						<button type='button' class='edit_button' data-id='$id' onclick='openEditPost($id, event)' title='Edit post'><i class='fa fa-pencil'></i></button>
+						<button type='button' class='delete_button btn-danger' data-id='$id' id='post$id' title='Delete post'><i class='fa fa-times'></i></button>
+					</div>";
+		}
+		return "";
+	}
+
+	public function getEditedBadgeHtml($id, $edited) {
+		$is_edited = ($edited === 'yes');
+		$style_attr = $is_edited ? "" : " style='display:none;'";
+		return "<span class='post_edited_badge' id='edited_badge_$id'{$style_attr} title='Edited'>(edited)</span>";
+	}
+
+	public function getPostBodyHtml($id, $body, $imageDiv) {
+		$formatted = self::formatPostBody($body);
+		$raw = htmlspecialchars(preg_replace('/<br\s*\/?>/i', "\n", $body), ENT_QUOTES);
+		return "<div id='post_body'>
+					<span class='post_body_content' id='post_body_content_$id'>$formatted</span>
+					<textarea class='raw_post_body' id='raw_post_body_$id' style='display:none;'>$raw</textarea>
+					<div class='inline_edit_container' id='inline_edit_$id' style='display:none;'>
+						<textarea class='edit_post_textarea' id='edit_textarea_$id'></textarea>
+						<div class='edit_actions_bar'>
+							<span class='edit_hint'>Press <kbd>Esc</kbd> to cancel, <kbd>Ctrl+Enter</kbd> to save</span>
+							<div class='edit_btn_group'>
+								<button type='button' class='btn_edit_cancel' onclick='cancelEditPost($id, event)'>Cancel</button>
+								<button type='button' class='btn_edit_save' onclick='saveEditPost($id, event)' id='save_edit_btn_$id'>
+									<i class='fa fa-check'></i> <span>Save</span>
+								</button>
+							</div>
+						</div>
+					</div>
+					<br>
+					$imageDiv
+					<br>
+					<br>
+				</div>";
+	}
+
 	public function submitPost($body, $user_to, $imageName) {
 		$body = strip_tags($body); //removes html tags 
 		$body = mysqli_real_escape_string($this->con, $body);
@@ -117,7 +158,7 @@ class Post {
 				$user_to = "none";
 
 			//insert post 
-			$query = mysqli_query($this->con, "INSERT INTO posts VALUES(default, '$body', '$added_by', '$user_to', '$date_added', 'no', 'no', '0', '$imageName')");
+			$query = mysqli_query($this->con, "INSERT INTO posts (body, added_by, user_to, date_added, user_closed, deleted, likes, image, edited) VALUES('$body', '$added_by', '$user_to', '$date_added', 'no', 'no', '0', '$imageName', 'no')");
 			$returned_id = mysqli_insert_id($this->con);
 
 			//Insert notification
@@ -294,7 +335,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .postedImage").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -401,15 +442,10 @@ $stopWords = "a about above across after again against all almost alone along al
 								<div class='posted_by' style='color:#ACACAC;'>
 									<a href='$added_by'> $first_name $last_name </a> 
 									<span class='user_to'>$user_to</span> &nbsp;&nbsp;&nbsp;&nbsp;$time_message
-									$delete_button
+									" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
+									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
 								</div>
-								<div id='post_body'>
-									<span class=\'post_body_content\'>" . self::formatPostBody($body) . "</span>
-									<br>
-									$imageDiv
-									<br>
-									<br>
-								</div>
+								" . $this->getPostBodyHtml($id, $body, $imageDiv) . "
 
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
@@ -497,7 +533,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .postedImage").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -600,15 +636,10 @@ $stopWords = "a about above across after again against all almost alone along al
 
 								<div class='posted_by' style='color:#ACACAC;'>
 									<a href='$added_by'> $first_name $last_name </a> &nbsp;&nbsp;&nbsp;&nbsp;$time_message
-									$delete_button
+									" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
+									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
 								</div>
-								<div id='post_body'>
-									<span class=\'post_body_content\'>" . self::formatPostBody($body) . "</span>
-									<br>
-									$imageDiv
-									<br>
-									<br>
-								</div>
+								" . $this->getPostBodyHtml($id, $body, $imageDiv) . "
 
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
@@ -694,7 +725,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .postedImage").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -797,15 +828,10 @@ $stopWords = "a about above across after again against all almost alone along al
 
 								<div class='posted_by' style='color:#ACACAC;'>
 									<a href='$added_by'> $first_name $last_name </a> $user_to &nbsp;&nbsp;&nbsp;&nbsp;$time_message
-									$delete_button
+									" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
+									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
 								</div>
-								<div id='post_body'>
-									<span class=\'post_body_content\'>" . self::formatPostBody($body) . "</span>
-									<br>
-									$imageDiv
-									<br>
-									<br>
-								</div>
+								" . $this->getPostBodyHtml($id, $body, $imageDiv) . "
 
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
@@ -914,15 +940,10 @@ $stopWords = "a about above across after again against all almost alone along al
 
 							<div class='posted_by' style='color:#ACACAC;'>
 								<a href='$added_by'> $first_name </a> &nbsp;&nbsp;&nbsp;&nbsp;$time_message
-								$delete_button
-							</div>
-							<div id='post_body'>
-								<span class='post_body_content'>" . self::formatPostBody($body) . "</span>
-								<br>
-								$imageDiv
-								<br>
-								<br>
-							</div>
+								" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
+									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
+								</div>
+								" . $this->getPostBodyHtml($id, $body, $imageDiv) . "
 
 							<div class='newsfeedPostOptions'>
 								<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
@@ -1028,7 +1049,7 @@ $stopWords = "a about above across after again against all almost alone along al
 				<script> 
 					function toggle<?php echo $id; ?>() {
 						var target = $(event.target);
-						if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .postedImage").length) {
+						if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage").length) {
 							var element = document.getElementById("toggleComment<?php echo $id; ?>");
 							if(element.style.display == "block") {
 								element.style.display = "none";
@@ -1051,15 +1072,10 @@ $stopWords = "a about above across after again against all almost alone along al
 
 							<div class='posted_by' style='color:#ACACAC;'>
 								<a href='$added_by'> $first_name </a> &nbsp;&nbsp;&nbsp;&nbsp;$time_message
-								$delete_button
-							</div>
-							<div id='post_body'>
-								<span class='post_body_content'>" . self::formatPostBody($body) . "</span>
-								<br>
-								$imageDiv
-								<br>
-								<br>
-							</div>
+								" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
+									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
+								</div>
+								" . $this->getPostBodyHtml($id, $body, $imageDiv) . "
 
 							<div class='newsfeedPostOptions'>
 								<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
