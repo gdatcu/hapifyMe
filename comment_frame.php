@@ -64,6 +64,22 @@ if(isset($_POST['postComment' . $post_id])) {
 				array_push($notified_users, $c_row['posted_by']);
 			}
 		}
+
+		// Dispatch mention notification for tagged users in comments
+		preg_match_all('/(?<=^|\s|[.,;:!?(\\[])@([a-zA-Z0-9_-]{2,60})/u', $post_body, $comment_mentions);
+		if(!empty($comment_mentions[1])) {
+			$unique_c_mentions = array_unique($comment_mentions[1]);
+			$c_notif = new Notification($con, $userLoggedIn);
+			foreach($unique_c_mentions as $c_user) {
+				if($c_user != $userLoggedIn && !in_array($c_user, $notified_users) && $c_user != $posted_to) {
+					$user_check = mysqli_query($con, "SELECT username FROM users WHERE username='$c_user' AND user_closed='no'");
+					if(mysqli_num_rows($user_check) > 0) {
+						$c_notif->insertNotification($post_id, $c_user, "comment_mention");
+						$notified_users[] = $c_user;
+					}
+				}
+			}
+		}
 	}
 }
 ?>
@@ -286,7 +302,7 @@ if(isset($_POST['postComment' . $post_id])) {
 	if($count != 0) {
 		while($comment = mysqli_fetch_array($get_comments)) {
 			$comment_id = $comment['id'];
-			$comment_body = nl2br(htmlspecialchars($comment['post_body']));
+			$comment_body = Post::formatPostBody(nl2br(htmlspecialchars($comment['post_body'])));
 			$c_posted_to = $comment['posted_to'];
 			$c_posted_by = $comment['posted_by'];
 			$date_added = $comment['date_added'];

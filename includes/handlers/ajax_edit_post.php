@@ -2,6 +2,7 @@
 require '../../config/config.php';
 include("../classes/User.php");
 include("../classes/Post.php");
+include("../classes/Notification.php");
 
 header('Content-Type: application/json');
 
@@ -66,6 +67,24 @@ if ($update) {
         $post_obj = new Post($con, $userLoggedIn);
         foreach ($hash_matches[1] as $htag) {
             $post_obj->calculateTrend($htag);
+        }
+    }
+
+    // Process @mentions for notifications
+    preg_match_all('/(?<=^|\s|[.,;:!?(\\[])@([a-zA-Z0-9_-]{2,60})/u', $body, $mention_matches);
+    if (!empty($mention_matches[1])) {
+        $unique_mentions = array_unique($mention_matches[1]);
+        $notif_obj = new Notification($con, $userLoggedIn);
+        foreach ($unique_mentions as $mentioned_user) {
+            if ($mentioned_user !== $userLoggedIn) {
+                $user_check = mysqli_query($con, "SELECT username FROM users WHERE username='$mentioned_user' AND user_closed='no'");
+                if (mysqli_num_rows($user_check) > 0) {
+                    $already_notified = mysqli_query($con, "SELECT id FROM notifications WHERE user_to='$mentioned_user' AND user_from='$userLoggedIn' AND link='post.php?id=$post_id' AND message LIKE '%mentioned%'");
+                    if (mysqli_num_rows($already_notified) == 0) {
+                        $notif_obj->insertNotification($post_id, $mentioned_user, "mention");
+                    }
+                }
+            }
         }
     }
 

@@ -4359,8 +4359,35 @@ nav a i {
 	transform: translateX(-2px);
 }
 
+/* User Mentions (@username) */
+.user_mention {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	padding: 1px 7px 2px 5px;
+	border-radius: var(--radius-sm);
+	background: rgba(99, 102, 241, 0.1);
+	color: var(--primary) !important;
+	font-weight: 600;
+	font-size: 0.94em;
+	text-decoration: none !important;
+	transition: all 0.15s ease;
+	vertical-align: baseline;
+	line-height: 1.4;
+}
 
+.user_mention i {
+	font-size: 11px;
+	opacity: 0.85;
+}
 
+.user_mention:hover {
+	background: var(--primary);
+	color: #ffffff !important;
+	transform: translateY(-1px);
+	box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3);
+}
 
-
-
+.user_mention:hover i {
+	opacity: 1;
+}

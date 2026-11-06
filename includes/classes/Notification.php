@@ -184,6 +184,13 @@ class Notification {
 			case 'profile_comment':
 				$message = $userLoggedInName . " commented on your profile post";
 				break;
+			case 'mention':
+			case 'post_mention':
+				$message = $userLoggedInName . " mentioned you in a post";
+				break;
+			case 'comment_mention':
+				$message = $userLoggedInName . " mentioned you in a comment";
+				break;
 		}
 
 		$link = "post.php?id=" . $post_id;

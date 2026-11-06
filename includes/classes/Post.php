@@ -9,8 +9,15 @@ class Post {
 	}
 
 	public static function formatPostBody($body) {
+		// Auto-link #hashtags
 		$pattern = '/#([a-zA-Z0-9_]{2,50})/u';
-		return preg_replace($pattern, '<a href="hashtag.php?tag=$1" class="post_hashtag" onclick="event.stopPropagation();">#$1</a>', $body);
+		$body = preg_replace($pattern, '<a href="hashtag.php?tag=$1" class="post_hashtag" onclick="event.stopPropagation();">#$1</a>', $body);
+
+		// Auto-link @mentions (avoiding emails like name@domain.com)
+		$mention_pattern = '/(?<=^|\s|[.,;:!?(\\[])@([a-zA-Z0-9_-]{2,60})/u';
+		$body = preg_replace($mention_pattern, '<a href="$1" class="user_mention" target="_parent" onclick="event.stopPropagation();" title="View @$1 profile"><i class="fa fa-at"></i>$1</a>', $body);
+
+		return $body;
 	}
 
 	private function getReactionsHtml($id, $userLoggedIn, $likesCount) {
@@ -181,6 +188,21 @@ class Post {
 				}
 			}
 
+			// Extract and dispatch notifications for @mentions
+			preg_match_all('/(?<=^|\s|[.,;:!?(\\[])@([a-zA-Z0-9_-]{2,60})/u', $body, $mention_matches);
+			if (!empty($mention_matches[1])) {
+				$unique_mentions = array_unique($mention_matches[1]);
+				$notif_obj = new Notification($this->con, $added_by);
+				foreach ($unique_mentions as $mentioned_user) {
+					if ($mentioned_user !== $added_by) {
+						$user_check = mysqli_query($this->con, "SELECT username FROM users WHERE username='$mentioned_user' AND user_closed='no'");
+						if (mysqli_num_rows($user_check) > 0) {
+							$notif_obj->insertNotification($returned_id, $mentioned_user, "mention");
+						}
+					}
+				}
+			}
+
 $stopWords = "a about above across after again against all almost alone along already
 			 also although always among am an and another any anybody anyone anything anywhere are 
 			 area areas around as ask asked asking asks at away b back backed backing backs be became
@@ -335,7 +357,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -533,7 +555,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -725,7 +747,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -1049,7 +1071,7 @@ $stopWords = "a about above across after again against all almost alone along al
 				<script> 
 					function toggle<?php echo $id; ?>() {
 						var target = $(event.target);
-						if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage").length) {
+						if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention").length) {
 							var element = document.getElementById("toggleComment<?php echo $id; ?>");
 							if(element.style.display == "block") {
 								element.style.display = "none";
