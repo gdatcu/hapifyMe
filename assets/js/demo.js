@@ -476,4 +476,258 @@ $(document).ready(function() {
 			}
 		}
 	});
+
+	// =========================================================================
+	// Interactive Composer Emoji Picker
+	// =========================================================================
+	var emojiData = {
+		smileys: [
+			{ e: "😀", n: "grinning smile happy" },
+			{ e: "😃", n: "smiley happy joy" },
+			{ e: "😄", n: "smile laughing happy" },
+			{ e: "😁", n: "grin beaming happy" },
+			{ e: "😆", n: "laugh closed eyes funny" },
+			{ e: "😅", n: "sweat smile relief" },
+			{ e: "😂", n: "joy tears laughing rofl" },
+			{ e: "🤣", n: "rofl rolling laughing" },
+			{ e: "😊", n: "blush sweet smile" },
+			{ e: "😇", n: "angel halo innocent" },
+			{ e: "🙂", n: "slight smile happy" },
+			{ e: "😉", n: "wink flirt" },
+			{ e: "😍", n: "heart eyes love adore" },
+			{ e: "🥰", n: "hearts in love smiling" },
+			{ e: "😘", n: "kiss blow love" },
+			{ e: "😋", n: "yum delicious food" },
+			{ e: "😜", n: "crazy tongue wink play" },
+			{ e: "😎", n: "cool sunglasses boss" },
+			{ e: "🤩", n: "star eyes excited wow" },
+			{ e: "🥳", n: "party celebrate hat horn" },
+			{ e: "😏", n: "smirk sly" },
+			{ e: "🤔", n: "thinking wonder doubt" },
+			{ e: "🤫", n: "shh quiet secret" },
+			{ e: "🥱", n: "yawn tired bored" },
+			{ e: "😴", n: "sleep snoring bed" },
+			{ e: "🤯", n: "mind blown shocked explode" },
+			{ e: "🤠", n: "cowboy hat western" },
+			{ e: "🥺", n: "pleading begging puppy eyes" },
+			{ e: "😢", n: "cry sad tear" },
+			{ e: "😭", n: "sob loud cry devastated" },
+			{ e: "😱", n: "scream shocked terrified" },
+			{ e: "😡", n: "angry mad red pout" },
+			{ e: "😈", n: "devil horns smile purple" }
+		],
+		gestures: [
+			{ e: "👍", n: "thumbs up like good agree yes" },
+			{ e: "👎", n: "thumbs down dislike no bad" },
+			{ e: "👌", n: "ok perfect good nice" },
+			{ e: "✌️", n: "peace victory two" },
+			{ e: "🤞", n: "crossed fingers luck hope" },
+			{ e: "🤟", n: "love you hand sign" },
+			{ e: "🤘", n: "rock on horns heavy metal" },
+			{ e: "🤙", n: "call me hang loose shaka" },
+			{ e: "👈", n: "point left finger" },
+			{ e: "👉", n: "point right finger" },
+			{ e: "👆", n: "point up finger" },
+			{ e: "👇", n: "point down finger" },
+			{ e: "👋", n: "wave waving hello goodbye" },
+			{ e: "👏", n: "clap applause bravo praise" },
+			{ e: "🙌", n: "raising hands hooray celebrate" },
+			{ e: "🤝", n: "handshake deal agreement friends" },
+			{ e: "🙏", n: "pray please thank you namaste" },
+			{ e: "💪", n: "muscle flex strong power" },
+			{ e: "👊", n: "fist bump punch hit" },
+			{ e: "💃", n: "dancing woman red dress party" },
+			{ e: "🕺", n: "dancing man groove disco" }
+		],
+		hearts: [
+			{ e: "❤️", n: "red heart love passion" },
+			{ e: "🧡", n: "orange heart warmth" },
+			{ e: "💛", n: "yellow heart friendship" },
+			{ e: "💚", n: "green heart nature" },
+			{ e: "💙", n: "blue heart trust peace" },
+			{ e: "💜", n: "purple heart luxury magic" },
+			{ e: "🖤", n: "black heart dark" },
+			{ e: "🤍", n: "white heart pure clean" },
+			{ e: "🤎", n: "brown heart earth" },
+			{ e: "💔", n: "broken heart heartbreak sad" },
+			{ e: "❣️", n: "heart exclamation mark love" },
+			{ e: "💕", n: "two hearts love cute" },
+			{ e: "💞", n: "revolving hearts romance" },
+			{ e: "💓", n: "beating heart pulse alive" },
+			{ e: "💗", n: "growing heart love" },
+			{ e: "💖", n: "sparkling heart sparkle" },
+			{ e: "💘", n: "cupid arrow heart love" },
+			{ e: "💝", n: "gift heart ribbon bow" },
+			{ e: "🔥", n: "fire flame lit hot trend" },
+			{ e: "✨", n: "sparkles shiny clean new magic" },
+			{ e: "🌟", n: "glowing star bright" }
+		],
+		celebration: [
+			{ e: "🎉", n: "party popper confetti celebrate win" },
+			{ e: "🎊", n: "confetti ball party celebrate" },
+			{ e: "🎈", n: "balloon birthday fun red" },
+			{ e: "🎁", n: "gift present box birthday" },
+			{ e: "🎂", n: "birthday cake candles dessert" },
+			{ e: "🍰", n: "cake slice strawberry sweet" },
+			{ e: "🍾", n: "champagne bottle pop alcohol" },
+			{ e: "🥂", n: "clinking glasses cheers toast" },
+			{ e: "🍻", n: "beers cheers mugs drink" },
+			{ e: "🏆", n: "trophy gold winner award first" },
+			{ e: "🥇", n: "first gold medal winner" },
+			{ e: "🎯", n: "target bullseye goal accurate" },
+			{ e: "🚀", n: "rocket launch fly space fast" },
+			{ e: "💎", n: "diamond gem luxury rich" },
+			{ e: "💡", n: "light bulb idea smart thought" },
+			{ e: "🎵", n: "music note song sound melody" },
+			{ e: "🎶", n: "musical notes audio tunes" },
+			{ e: "🎸", n: "guitar rock instrument music" },
+			{ e: "🎮", n: "video game controller gaming" },
+			{ e: "🍿", n: "popcorn movie theater snack" }
+		],
+		nature: [
+			{ e: "🐶", n: "dog puppy pet cute bark" },
+			{ e: "🐱", n: "cat kitty pet cute meow" },
+			{ e: "🐰", n: "rabbit bunny animal cute hop" },
+			{ e: "🦊", n: "fox animal red clever" },
+			{ e: "🐻", n: "bear animal brown teddy" },
+			{ e: "🐼", n: "panda bear animal cute" },
+			{ e: "🦁", n: "lion king animal brave" },
+			{ e: "🐯", n: "tiger animal stripes wild" },
+			{ e: "🐵", n: "monkey ape animal funny" },
+			{ e: "🐧", n: "penguin bird cold snow cute" },
+			{ e: "🌸", n: "cherry blossom flower pink spring" },
+			{ e: "🌹", n: "rose flower red romance love" },
+			{ e: "🌻", n: "sunflower yellow flower summer" },
+			{ e: "🌴", n: "palm tree tropical island beach" },
+			{ e: "🍀", n: "four leaf clover lucky green irish" },
+			{ e: "☀️", n: "sun sunny weather bright heat" },
+			{ e: "⭐", n: "star gold night sky" },
+			{ e: "🌙", n: "crescent moon night sleep" },
+			{ e: "🌈", n: "rainbow colors weather nature" }
+		],
+		food: [
+			{ e: "🍕", n: "pizza slice cheese Italian fast food" },
+			{ e: "🍔", n: "burger hamburger fast food beef" },
+			{ e: "🍟", n: "french fries potato salty fast food" },
+			{ e: "🌭", n: "hot dog mustard sausage fast food" },
+			{ e: "🌮", n: "taco mexican food crunchy" },
+			{ e: "🌯", n: "burrito wrap mexican food" },
+			{ e: "🍣", n: "sushi japanese food raw fish" },
+			{ e: "🍜", n: "ramen noodles bowl hot soup" },
+			{ e: "🍩", n: "donut sweet glaze pink chocolate" },
+			{ e: "🍪", n: "cookie chocolate chip sweet baked" },
+			{ e: "🍫", n: "chocolate bar sweet candy" },
+			{ e: "🍦", n: "ice cream soft serve cone summer" },
+			{ e: "☕", n: "coffee hot mug morning caffeine" },
+			{ e: "🍵", n: "tea green matcha hot drink" },
+			{ e: "🥤", n: "cup with straw soda drink cold" },
+			{ e: "🍎", n: "red apple fruit healthy fresh" },
+			{ e: "🍓", n: "strawberry fruit berry red sweet" },
+			{ e: "🥑", n: "avocado fruit healthy green guacamole" }
+		]
+	};
+
+	var currentCategory = "smileys";
+	var $emojiPopover = $("#emoji_picker_popover");
+	var $emojiGrid = $("#emoji_picker_grid");
+	var $emojiSearch = $("#emoji_search_input");
+
+	function renderEmojis(filterText) {
+		$emojiGrid.empty();
+		var results = [];
+
+		if (filterText && filterText.trim().length > 0) {
+			var q = filterText.toLowerCase().trim();
+			// Search across all categories
+			Object.keys(emojiData).forEach(function(cat) {
+				emojiData[cat].forEach(function(item) {
+					if (item.n.indexOf(q) !== -1 || item.e.indexOf(q) !== -1) {
+						if (!results.some(function(r) { return r.e === item.e; })) {
+							results.push(item);
+						}
+					}
+				});
+			});
+		} else {
+			results = emojiData[currentCategory] || emojiData.smileys;
+		}
+
+		if (results.length === 0) {
+			$emojiGrid.html("<div class='emoji_empty_search'>No emojis found for \"" + $("<div>").text(filterText).html() + "\"</div>");
+			return;
+		}
+
+		results.forEach(function(item) {
+			var $btn = $("<button type='button' class='emoji_item'></button>")
+				.text(item.e)
+				.attr("title", item.n)
+				.attr("data-emoji", item.e);
+			$emojiGrid.append($btn);
+		});
+	}
+
+	// Toggle popover
+	$("#emoji_picker_btn").on("click", function(e) {
+		e.stopPropagation();
+		if ($emojiPopover.is(":visible")) {
+			$emojiPopover.fadeOut(150);
+		} else {
+			$emojiPopover.fadeIn(180);
+			$emojiSearch.val("");
+			renderEmojis();
+			setTimeout(function() { $emojiSearch.focus(); }, 100);
+		}
+	});
+
+	// Category tabs
+	$(document).on("click", ".emoji_tab", function(e) {
+		e.stopPropagation();
+		$(".emoji_tab").removeClass("active");
+		$(this).addClass("active");
+		currentCategory = $(this).attr("data-cat");
+		$emojiSearch.val("");
+		renderEmojis();
+	});
+
+	// Search filter
+	$emojiSearch.on("input", function() {
+		renderEmojis($(this).val());
+	});
+
+	// Insert emoji into post textarea at caret
+	$(document).on("click", ".emoji_item", function(e) {
+		e.stopPropagation();
+		e.preventDefault();
+		var emoji = $(this).attr("data-emoji");
+		var textarea = document.getElementById("post_text");
+
+		if (textarea) {
+			var start = textarea.selectionStart || 0;
+			var end = textarea.selectionEnd || 0;
+			var text = textarea.value;
+
+			textarea.value = text.substring(0, start) + emoji + text.substring(end);
+			textarea.selectionStart = textarea.selectionEnd = start + emoji.length;
+			textarea.focus();
+
+			// Trigger auto-expand & character count updater
+			$(textarea).trigger("input");
+		}
+	});
+
+	// Close on click outside
+	$(document).on("click", function(e) {
+		if (!$(e.target).closest(".emoji_picker_wrapper").length) {
+			if ($emojiPopover.is(":visible")) {
+				$emojiPopover.fadeOut(150);
+			}
+		}
+	});
+
+	// Close on Escape
+	$(document).on("keydown", function(e) {
+		if ($emojiPopover.is(":visible") && (e.key === "Escape" || e.keyCode === 27)) {
+			$emojiPopover.fadeOut(150);
+		}
+	});
 });

@@ -135,6 +135,25 @@ if(isset($_POST['post'])){
 							<label for="fileToUpload" class="composer_action_btn" title="Add a Photo">
 								<i class="fa fa-picture-o"></i> <span>Photo</span>
 							</label>
+							<div class="emoji_picker_wrapper">
+								<button type="button" id="emoji_picker_btn" class="composer_action_btn" title="Insert Emoji">
+									<i class="fa fa-smile-o"></i> <span>Emoji</span>
+								</button>
+								<div id="emoji_picker_popover" class="emoji_picker_popover" style="display:none;">
+									<div class="emoji_picker_header">
+										<input type="text" id="emoji_search_input" placeholder="Search emojis..." autocomplete="off">
+									</div>
+									<div class="emoji_category_tabs">
+										<button type="button" class="emoji_tab active" data-cat="smileys" title="Smiley faces">😀</button>
+										<button type="button" class="emoji_tab" data-cat="gestures" title="Gestures & People">👍</button>
+										<button type="button" class="emoji_tab" data-cat="hearts" title="Hearts & Love">❤️</button>
+										<button type="button" class="emoji_tab" data-cat="celebration" title="Celebration & Fun">🎉</button>
+										<button type="button" class="emoji_tab" data-cat="nature" title="Animals & Nature">🐶</button>
+										<button type="button" class="emoji_tab" data-cat="food" title="Food & Drink">🍕</button>
+									</div>
+									<div class="emoji_picker_grid" id="emoji_picker_grid"></div>
+								</div>
+							</div>
 						</div>
 						<div class="composer_submit_area">
 							<span id="char_counter" class="char_counter">0 / 280</span>
