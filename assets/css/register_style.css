@@ -1,100 +1,140 @@
-@font-face {
-    font-family: "Bellota-LightItalic";
-    src: url('../fonts/Bellota-LightItalic.otf');
-}
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-@font-face {
-    font-family: "Bellota-BoldItalic";
-    src: url('../fonts/Bellota-BoldItalic.otf');
+* {
+    box-sizing: border-box;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 html, body {
     height: 100%;
     min-height: 100%;
-}
-
-form {
-    text-align: center;   
-}
-
-body {
     margin: 0;
     padding: 0;
-}
-
-a {
-    text-decoration: none;
-    color: #3498db;
+    background-color: #f8fafc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
 }
 
 .wrapper {
-    background-image: url("../images/backgrounds/desktop.jpg");
-    background-size: 100%;
+    min-height: 100vh;
     width: 100%;
-    height: 100%;
-    min-width: 0;
-
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: 
+        radial-gradient(circle at 10% 15%, rgba(99, 102, 241, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
+        #f8fafc;
 }
 
 .login_box {
-    font-family: 'Bellota-LightItalic', sans-serif;
     position: relative;
-    margin-right: auto;
-    margin-left: auto;
-    top: 7%;
-    width: 90%; max-width: 440px;
-    background-color: #ffffff;
-    border: 1px solid #EDEDED;
-    border-radius: 7px;
-    padding: 5px;
-    opacity: 0.98;
-
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.6);
+    padding: 36px 32px 32px;
+    overflow: hidden;
 }
 
 .login_header {
-    font-family: 'Bellota-LightItalic', sans-serif;
-    width: 100%;
-    height: 90px;
-    background-color: #3498db;
-    color: #fff;
     text-align: center;
-    border-top-left-radius: 7px;
-    border-top-right-radius: 7px;
-
+    margin-bottom: 24px;
 }
 
-.login_box h1 {
-    font-family: 'Bellota-BoldItalic', sans-serif;
-    margin-top: 0;
-    margin-bottom: 0;
-    color: #ffffee;
-    text-shadow: #73B6E2 0.5px 0.5px 0px;
-    font-size:  250%;
+.login_header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 0 0 6px;
+    background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.8px;
 }
 
-input[type="submit"]{
-    background-color: #3498db;
-    border: 1px solid #3498db;
-    border-radius: 3px;
-    margin: 5px 0 5px 0;
-    padding: 5px 10px 5px 10px;
-    color: #2C6C96;
-    text-shadow: #73B6E2 0.5px 0.5px 0px;
-    font-family: 'Bellota-BoldItalic', sans-serif;
-    font-size: 100%;
+.login_header .subtitle {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
 }
 
-input[type="text"], input[type="email"], input[type="password"] {
-    border: 1px solid #e5e5e5;
-    margin-top: 5px;
-    width: 50%;
-    height: 35px;
-    margin-bottom: 10px;
-    padding-left: 5px;
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+    margin: 0;
 }
 
-input[type="text"]:hover, input[type="email"]:hover, input[type="password"]:hover {
-    border-color: #3498db;
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    height: 44px;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 14px;
+    color: #0f172a;
+    background-color: #ffffff;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+input[type="text"]:hover,
+input[type="email"]:hover,
+input[type="password"]:hover {
+    border-color: #cbd5e1;
+}
+
+input[type="submit"] {
+    width: 100%;
+    height: 44px;
+    margin-top: 6px;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    transition: all 0.2s ease;
+}
+
+input[type="submit"]:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.45);
+}
+
+input[type="submit"]:active {
+    transform: translateY(0);
+}
+
+a {
+    color: #6366f1;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    transition: color 0.15s ease;
+    text-align: center;
+    display: inline-block;
+    margin-top: 4px;
+}
+
+a:hover {
+    color: #4f46e5;
+    text-decoration: underline;
 }
 
 #second {
@@ -102,39 +142,30 @@ input[type="text"]:hover, input[type="email"]:hover, input[type="password"]:hove
 }
 
 .success-message {
-    color: #14C800;
-    background-color: #f0fff0; /* Light green background */
-    border: 1px solid #14C800; /* Border matching the text color */
-    padding: 10px;
-    margin: 10px 0;
-    border-radius: 5px; /* Rounded corners */
-    font-weight: bold; /* Bold text */
-}
-
-.signin {
-    color: #007BFF; /* Change to your desired color */
-    text-decoration: none; /* Remove underline */
-    font-weight: bold; /* Bold text */
-}
-
-.signin:hover {
-    text-decoration: underline; /* Underline on hover for better UX */
+    color: #059669;
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 13px;
+    text-align: center;
 }
 
 .log_err {
-    color: #ff4d4d; /* Red color for error */
-    background-color: #ffe6e6; /* Light red background */
-    padding: 10px;
-    border: 1px solid #ff4d4d; /* Border matching the text color */
-    border-radius: 5px; /* Rounded corners */
-    font-family: Arial, sans-serif; /* Font customization */
-    margin: 10px 0; /* Space between elements */
-    text-align: center; /* Center the text */
-    display: block; /* Ensure full width */
+    margin: 0;
+    padding: 8px 12px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    color: #ef4444;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .log_err p {
-    margin: 0; /* Remove any default margin */
-    font-size: 14px; /* Set font size */
-    font-weight: bold; /* Bold font */
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
 }

@@ -16,15 +16,111 @@
 <body>
 
 	<style type="text/css">
+	* {
+		box-sizing: border-box;
+		font-family: var(--font-main, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+	}
 	body {
 		background-color: transparent !important;
-		color: var(--text-main);
+		color: var(--text-main, #0f172a);
+		margin: 0;
+		padding: 10px 14px;
 	}
-	* {
-		font-size: 12px;
-		font-family: var(--font-main);
+	#comment_form {
+		display: flex;
+		gap: 8px;
+		margin-bottom: 14px;
+		align-items: flex-start;
 	}
-
+	#comment_form textarea {
+		flex: 1;
+		border: 1px solid var(--border-color, #e2e8f0);
+		border-radius: 10px;
+		padding: 8px 12px;
+		font-size: 13px;
+		color: var(--text-main, #0f172a);
+		background: #ffffff;
+		resize: vertical;
+		min-height: 38px;
+		max-height: 120px;
+		outline: none;
+		transition: border-color 0.15s ease, box-shadow 0.15s ease;
+	}
+	#comment_form textarea:focus {
+		border-color: var(--primary, #6366f1);
+		box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+	}
+	#comment_form input[type="submit"] {
+		background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+		color: #ffffff;
+		border: none;
+		border-radius: 10px;
+		padding: 8px 16px;
+		font-weight: 600;
+		font-size: 13px;
+		cursor: pointer;
+		height: 38px;
+		transition: transform 0.15s ease, box-shadow 0.15s ease;
+		box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3);
+	}
+	#comment_form input[type="submit"]:hover {
+		transform: translateY(-1px);
+		box-shadow: 0 4px 10px rgba(99, 102, 241, 0.4);
+	}
+	.comment_section {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--border-color, #f1f5f9);
+	}
+	.comment_section:last-child {
+		border-bottom: none;
+	}
+	.comment_avatar {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		object-fit: cover;
+		flex-shrink: 0;
+		border: 1px solid var(--border-color, #e2e8f0);
+	}
+	.comment_content {
+		flex: 1;
+		min-width: 0;
+	}
+	.comment_header {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		margin-bottom: 3px;
+	}
+	.comment_author {
+		font-weight: 700;
+		font-size: 13px;
+		color: var(--text-main, #0f172a);
+		text-decoration: none;
+	}
+	.comment_author:hover {
+		color: var(--primary, #6366f1);
+		text-decoration: underline;
+	}
+	.comment_time {
+		font-size: 11px;
+		color: var(--text-muted, #64748b);
+	}
+	.comment_body {
+		font-size: 13px;
+		line-height: 1.4;
+		color: var(--text-main, #0f172a);
+		word-break: break-word;
+	}
+	.no_comments {
+		text-align: center;
+		padding: 16px 0;
+		color: var(--text-muted, #64748b);
+		font-size: 13px;
+	}
 	</style>
 
 	<?php  
@@ -192,16 +288,17 @@
 			?>
 			<div class="comment_section">
 				<a href="<?php echo $posted_by?>" target="_parent">
-					<img src="<?php echo $user_obj->getProfilePic();?>" title="<?php echo $posted_by; ?>" style="float:left;" height="30" class="profile_pic" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'">
+					<img src="<?php echo $user_obj->getProfilePic();?>" title="<?php echo $posted_by; ?>" class="comment_avatar" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'">
 				</a>
-				<a href="<?php echo $posted_by?>" target="_parent">
-					<b class="user_full_name"><?php echo $user_obj->getFirstAndLastName(); ?></b>
-				</a>
-				&nbsp;&nbsp;&nbsp;&nbsp; 
-				<span class="time_message"><?php echo $time_message; ?></span> 
-				<br>
-				<span class="comment_body"><?php echo $comment_body; ?></span>
-				<hr>
+				<div class="comment_content">
+					<div class="comment_header">
+						<a href="<?php echo $posted_by?>" target="_parent" class="comment_author">
+							<?php echo $user_obj->getFirstAndLastName(); ?>
+						</a>
+						<span class="comment_time"><?php echo $time_message; ?></span>
+					</div>
+					<div class="comment_body"><?php echo $comment_body; ?></div>
+				</div>
 			</div>
 
 			<?php
@@ -209,7 +306,7 @@
 		}
 	}
 	else {
-		echo "<center><br><br>No Comments to Show!</center>";
+		echo '<div class="no_comments">No comments yet.</div>';
 	}
 
 	?>

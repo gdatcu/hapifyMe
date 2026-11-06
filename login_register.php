@@ -39,8 +39,8 @@ require_once __DIR__ . '/includes/form_handlers/login_handler.php';
         
         <div class="login_box">
         <div class="login_header">
-<h1>hapifyMe.</h1>
-Login or sign up below!
+            <h1>hapifyMe.</h1>
+            <div class="subtitle">Login or sign up below!</div>
         </div>
             <div id="first">
 

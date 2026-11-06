@@ -51,58 +51,67 @@ if(isset($_POST['post_message'])) {
  	
 	
  	<div class="profile_container">
-	<div class="profile_left">
- 		<?php $profile_pic_display = (!empty($user_array['profile_pic']) && file_exists(__DIR__ . '/' . $user_array['profile_pic'])) ? $user_array['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>
-		<img src="<?php echo $profile_pic_display; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'">
+	<aside class="profile_left modern_card">
+		<div class="profile_hero_avatar_wrap">
+			<?php $profile_pic_display = (!empty($user_array['profile_pic']) && file_exists(__DIR__ . '/' . $user_array['profile_pic'])) ? $user_array['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>
+			<img src="<?php echo $profile_pic_display; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" class="profile_hero_avatar" alt="Profile avatar">
+		</div>
+		<h3 class="profile_hero_name"><?php echo htmlspecialchars($user_array['first_name'] . " " . $user_array['last_name']); ?></h3>
+		<span class="profile_hero_handle">@<?php echo htmlspecialchars($username); ?></span>
 
- 		<div class="profile_info">
- 			<p><?php echo "Posts: " . $user_array['num_posts']; ?></p>
- 			<p><?php echo "Likes: " . $user_array['num_likes']; ?></p>
- 			<p><?php echo "Friends: " . $num_friends; ?></p>
- 			<p><a href="friends.php?username=<?php echo $username; ?>">View friends</a></p>
- 		</div>
+		<div class="profile_hero_stats">
+			<div class="stat_chip">
+				<span class="stat_num"><?php echo $user_array['num_posts']; ?></span>
+				<span class="stat_label">Posts</span>
+			</div>
+			<div class="stat_chip">
+				<span class="stat_num"><?php echo $user_array['num_likes']; ?></span>
+				<span class="stat_label">Likes</span>
+			</div>
+			<div class="stat_chip">
+				<span class="stat_num"><?php echo $num_friends; ?></span>
+				<span class="stat_label">Friends</span>
+			</div>
+		</div>
 
- 		<form action="<?php echo $username; ?>" method="POST">
- 			<?php 
- 			$profile_user_obj = new User($con, $username); 
- 			if($profile_user_obj->isClosed()) {
- 				header("Location: user_closed.php");
- 			}
+		<div class="profile_hero_actions">
+			<form action="<?php echo $username; ?>" method="POST" class="profile_action_form">
+				<?php 
+				$profile_user_obj = new User($con, $username); 
+				if($profile_user_obj->isClosed()) {
+					header("Location: user_closed.php");
+				}
 
- 			$logged_in_user_obj = new User($con, $userLoggedIn); 
+				$logged_in_user_obj = new User($con, $userLoggedIn); 
 
- 			if($userLoggedIn != $username) {
+				if($userLoggedIn != $username) {
+					if($logged_in_user_obj->isFriend($username)) {
+						echo '<button type="submit" name="remove_friend" class="action_btn btn_danger"><i class="fa fa-user-times"></i> Remove Friend</button>';
+					}
+					else if ($logged_in_user_obj->didReceiveRequest($username)) {
+						echo '<button type="submit" name="respond_request" class="action_btn btn_warning"><i class="fa fa-clock-o"></i> Respond to Request</button>';
+					}
+					else if ($logged_in_user_obj->didSendRequest($username)) {
+						echo '<button type="submit" name="cancel_request" class="action_btn btn_default"><i class="fa fa-paper-plane-o"></i> Request Sent</button>';
+					}
+					else 
+						echo '<button type="submit" name="add_friend" class="action_btn btn_success"><i class="fa fa-user-plus"></i> Add Friend</button>';
+				}
+				?>
+			</form>
+			<input type="submit" class="action_btn btn_primary" data-toggle="modal" data-target="#post_form" value="Post Something">
+			<a href="friends.php?username=<?php echo $username; ?>" class="action_btn btn_secondary"><i class="fa fa-users"></i> View Friends</a>
+		</div>
 
- 				if($logged_in_user_obj->isFriend($username)) {
- 					echo '<input type="submit" name="remove_friend" class="danger" value="Remove Friend"><br>';
- 				}
- 				else if ($logged_in_user_obj->didReceiveRequest($username)) {
- 					echo '<input type="submit" name="respond_request" class="warning" value="Respond to Request"><br>';
- 				}
- 				else if ($logged_in_user_obj->didSendRequest($username)) {
- 					echo '<input type="submit" name="cancel_request" class="default" value="Request Sent"><br>';
- 				}
- 				else 
- 					echo '<input type="submit" name="add_friend" class="success" value="Add Friend"><br>';
-
- 			}
-
- 			?>
- 		</form>
- 		<input type="submit" class="deep_blue" data-toggle="modal" data-target="#post_form" value="Post Something">
-
-    <?php  
-    if($userLoggedIn != $username) {
-      echo '<div class="profile_info_bottom">';
-        echo $logged_in_user_obj->getMutualFriends($username) . " Mutual friends";
-      echo '</div>';
-    }
-
-
-    ?>
-
- 	</div>
-
+		<?php  
+		if($userLoggedIn != $username) {
+			$mutual = $logged_in_user_obj->getMutualFriends($username);
+			if($mutual > 0) {
+				echo '<div class="profile_mutual_badge"><i class="fa fa-heart" style="color:var(--accent-cyan);"></i> ' . $mutual . ' Mutual friends</div>';
+			}
+		}
+		?>
+	</aside>
 
 	<div class="profile_main_column column">
 

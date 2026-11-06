@@ -49,46 +49,51 @@ if(isset($_POST['post'])){
 
  ?>
 	<div class="feed_container">
-		<div class="sidebar_column">
-			<div class="user_details column">
-				<a href="<?php echo $userLoggedIn; ?>" class="user_profile_avatar_link">
-					<img src="<?php echo (!empty($user['profile_pic']) && file_exists($user['profile_pic'])) ? $user['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" alt="Profile picture">
-				</a>
-
-				<div class="user_details_info">
-					<a href="<?php echo $userLoggedIn; ?>" class="user_name_link">
+		<!-- Left Column: User Profile & Quick Nav -->
+		<aside class="feed_left_column">
+			<div class="user_profile_card modern_card user_details column">
+				<div class="profile_card_banner"></div>
+				<div class="profile_card_avatar_wrap">
+					<a href="<?php echo $userLoggedIn; ?>">
+						<img src="<?php echo (!empty($user['profile_pic']) && file_exists(__DIR__ . '/' . $user['profile_pic'])) ? $user['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" class="profile_card_avatar" alt="User avatar">
+					</a>
+				</div>
+				<div class="profile_card_meta user_details_left_right">
+					<a href="<?php echo $userLoggedIn; ?>" class="profile_card_name">
 						<?php echo htmlspecialchars($user["first_name"] . " " . $user["last_name"]); ?>
 					</a>
-					<div class="user_stats_badges">
-						<span class="user_stat_badge"><i class="fa fa-pencil"></i> Posts: <?php echo $user["num_posts"]; ?></span>
-						<span class="user_stat_badge"><i class="fa fa-heart"></i> Likes: <?php echo $user["num_likes"]; ?></span>
+					<span class="profile_card_handle">@<?php echo htmlspecialchars($userLoggedIn); ?></span>
+					<div class="profile_card_stats">
+						<div class="stat_chip">
+							<span class="stat_num"><?php echo $user["num_posts"]; ?></span>
+							<span class="stat_label">Posts</span>
+						</div>
+						<div class="stat_chip">
+							<span class="stat_num"><?php echo $user["num_likes"]; ?></span>
+							<span class="stat_label">Likes</span>
+						</div>
 					</div>
 				</div>
 			</div>
 
-			<div class="trends_details column">
-				<h4><i class="fa fa-line-chart"></i> Trending Words</h4>
-				<div class="trends">
-					<?php 
-					$query = mysqli_query($con, "SELECT * FROM trends ORDER BY hits DESC LIMIT 9");
-					foreach ($query as $row) {
-						$word = $row['title'];
-						$word_dot = strlen($word) >= 14 ? "..." : "";
-						$trimmed_word = str_split($word, 14)[0];
-						echo "<span class='trend_tag'>#" . htmlspecialchars($trimmed_word . $word_dot) . "</span>";
-					}
-					?>
-				</div>
-			</div>
-		</div>
+			<nav class="quick_nav_card modern_card">
+				<a href="index.php" class="nav_pill active"><i class="fa fa-home"></i> <span>Feed</span></a>
+				<a href="messages.php" class="nav_pill"><i class="fa fa-envelope-o"></i> <span>Messages</span></a>
+				<a href="javascript:void(0);" onclick="getDropdownData('<?php echo $userLoggedIn; ?>', 'notification')" class="nav_pill"><i class="fa fa-bell-o"></i> <span>Notifications</span></a>
+				<a href="requests.php" class="nav_pill"><i class="fa fa-user-plus"></i> <span>Friend Requests</span></a>
+				<a href="settings.php" class="nav_pill"><i class="fa fa-sliders"></i> <span>Settings</span></a>
+				<a href="<?php echo $userLoggedIn; ?>" class="nav_pill"><i class="fa fa-user-circle-o"></i> <span>My Profile</span></a>
+			</nav>
+		</aside>
 
-		<div class="main_column column">
-			<div class="composer_card">
+		<!-- Center Column: Post Composer & Feed Stream -->
+		<main class="feed_center_column">
+			<div class="composer_card modern_card">
 				<form class="post_form modern_post_form" action="index.php" method="POST" enctype="multipart/form-data">
 					<div class="composer_top">
-						<img class="composer_avatar" src="<?php echo (!empty($user['profile_pic']) && file_exists($user['profile_pic'])) ? $user['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" alt="<?php echo htmlspecialchars($user['first_name']); ?>">
+						<img class="composer_avatar" src="<?php echo (!empty($user['profile_pic']) && file_exists(__DIR__ . '/' . $user['profile_pic'])) ? $user['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" alt="<?php echo htmlspecialchars($user['first_name']); ?>">
 						<div class="composer_input_box">
-							<textarea name="post_text" id="post_text" placeholder="Got something to say, <?php echo htmlspecialchars($user['first_name']); ?>?" rows="2"></textarea>
+							<textarea name="post_text" id="post_text" placeholder="What's happening, <?php echo htmlspecialchars($user['first_name']); ?>?" rows="2"></textarea>
 						</div>
 					</div>
 
@@ -119,8 +124,35 @@ if(isset($_POST['post'])){
 			</div>
 
 			<div class="posts_area"></div>
-			<img id="loading" src="assets/images/icons/loading.gif">
-		</div>
+			<img id="loading" src="assets/images/icons/loading.gif" alt="Loading posts...">
+		</main>
+
+		<!-- Right Column: Trending & Community Widgets -->
+		<aside class="feed_right_column">
+			<div class="trends_card modern_card trends_details column">
+				<h4 class="card_header_title"><i class="fa fa-bolt" style="color:var(--primary);"></i> Trending Topics</h4>
+				<div class="trends_list trends">
+					<?php 
+					$query = mysqli_query($con, "SELECT * FROM trends ORDER BY hits DESC LIMIT 9");
+					foreach ($query as $row) {
+						$word = $row['title'];
+						$word_dot = strlen($word) >= 14 ? "..." : "";
+						$trimmed_word = str_split($word, 14)[0];
+						echo "<div class='trend_item'><span class='trend_tag'>#" . htmlspecialchars($trimmed_word . $word_dot) . "</span><span class='trend_hits'>" . $row['hits'] . " posts</span></div>";
+					}
+					?>
+				</div>
+			</div>
+
+			<div class="community_card modern_card">
+				<h4 class="card_header_title"><i class="fa fa-compass" style="color:var(--accent-cyan);"></i> Explore</h4>
+				<p class="community_desc">Connect with friends, share stories, and explore what is happening around you.</p>
+				<a href="search.php" class="explore_btn"><i class="fa fa-search"></i> Find People</a>
+				<div class="footer_links">
+					<span>Privacy</span> &middot; <span>Terms</span> &middot; <span>Cookies</span> &middot; <span>hapifyMe &copy; 2026</span>
+				</div>
+			</div>
+		</aside>
 	</div><!-- .feed_container -->
 
 	<script>

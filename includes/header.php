@@ -63,11 +63,10 @@ else {
 	<div class="top_bar"> 
 
 		<div class="logo">
-			
-		<a href="index.php">
-        	<img src="assets/images/logo_1.png" alt="hapifyMe Logo" class="logo-img">
-        	hapifyMe.
-    	</a>
+			<a href="index.php" class="brand_logo">
+				<img src="assets/images/logo_1.png" alt="hapifyMe Logo" class="logo-img">
+				<span class="logo_text">hapify<span class="logo_accent">Me</span><span class="logo_dot">.</span></span>
+			</a>
 		</div>
 
 
@@ -102,8 +101,9 @@ else {
 			?>
 
 
-			<a href="<?php echo $userLoggedIn; ?>">
-				<?php echo $user['first_name']; ?>
+			<a href="<?php echo $userLoggedIn; ?>" class="user_nav_pill" title="My Profile">
+				<img src="<?php echo (!empty($user['profile_pic']) && file_exists(__DIR__ . '/../' . $user['profile_pic'])) ? $user['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" class="nav_avatar" alt="Profile">
+				<span class="user_nav_name"><?php echo htmlspecialchars($user['first_name']); ?></span>
 			</a>
 			<a href="index.php">
 				<i class="fa fa-home fa-lg"></i>

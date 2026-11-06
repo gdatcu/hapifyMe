@@ -15,19 +15,40 @@
 </head>
 <body>
 
-	<style type="text/css">
+		<style type="text/css">
 	* {
 		font-family: var(--font-main);
 	}
 	body {
-		background-color: transparent !important; color: var(--text-muted);
+		background-color: transparent !important;
+		margin: 0;
+		padding: 0;
 	}
-
 	form {
-		position: absolute;
-		top: 0;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin: 0;
 	}
-
+	.comment_like {
+		background: transparent;
+		border: none;
+		color: var(--primary);
+		font-weight: 700;
+		font-size: 13px;
+		cursor: pointer;
+		padding: 2px 6px;
+		border-radius: 6px;
+		transition: background 0.15s ease;
+	}
+	.comment_like:hover {
+		background: var(--bg-card-subtle);
+	}
+	.like_value {
+		font-size: 13px;
+		color: var(--text-muted);
+		font-weight: 500;
+	}
 	</style>
 
 	<?php  
