@@ -41,18 +41,68 @@ class Message {
 
 		$query = mysqli_query($this->con, "UPDATE messages SET opened='yes' WHERE user_to='$userLoggedIn' AND user_from='$otherUser'");
 
-		$get_messages_query = mysqli_query($this->con, "SELECT * FROM messages WHERE (user_to='$userLoggedIn' AND user_from='$otherUser') OR (user_from='$userLoggedIn' AND user_to='$otherUser')");
+		$get_messages_query = mysqli_query($this->con, "SELECT * FROM messages WHERE (user_to='$userLoggedIn' AND user_from='$otherUser') OR (user_from='$userLoggedIn' AND user_to='$otherUser') ORDER BY id ASC");
+
+		$last_date = null;
+		$today = date("Y-m-d");
+		$yesterday = date("Y-m-d", strtotime("-1 day"));
 
 		while($row = mysqli_fetch_array($get_messages_query)) {
 			$user_to = $row['user_to'];
 			$user_from = $row['user_from'];
 			$body = $row['body'];
 			$id = $row['id'];
+			$date = $row['date'] ?? null;
 
-			$div_top = ($user_to == $userLoggedIn) ? "<div class='message' id='green'>" : "<div class='message' id='blue'>";
-			$button = "<span class='deleteButton' onclick='deleteMessage($id, this)'>X</span>";
-			$data = $data . $div_top . $button . $body . "</div><br><br>";
+			// Date separator grouping
+			if(!empty($date)) {
+				$msg_date = date("Y-m-d", strtotime($date));
+				if($msg_date !== $last_date) {
+					if($msg_date === $today) {
+						$date_label = "Today";
+					} elseif($msg_date === $yesterday) {
+						$date_label = "Yesterday";
+					} else {
+						$date_label = date("M j, Y", strtotime($date));
+					}
+					$data .= "<div class='chat_date_divider'><span>" . htmlspecialchars($date_label) . "</span></div>";
+					$last_date = $msg_date;
+				}
+				$time_formatted = date("g:i A", strtotime($date));
+			} else {
+				$time_formatted = "";
+			}
+
+			$is_incoming = ($user_to == $userLoggedIn);
+			$direction_class = $is_incoming ? "incoming" : "outgoing";
+			$bubble_id = $is_incoming ? "green" : "blue";
+
+			// Sanitize body and auto-link URLs
+			$clean_body = nl2br(htmlspecialchars($body, ENT_QUOTES, 'UTF-8'));
+			$url_pattern = '/(https?:\/\/[^\s<]+)/i';
+			$formatted_body = preg_replace($url_pattern, '<a href="$1" target="_blank" rel="noopener noreferrer" class="chat_link">$1</a>', $clean_body);
+
+			$button = "<span class='deleteButton' onclick='deleteMessage($id, this)' title='Delete message'><i class='fa fa-times'></i></span>";
+
+			$data .= "<div class='message_row message_row_{$direction_class}'>
+						<div class='message {$direction_class}' id='{$bubble_id}'>
+							$button
+							<div class='message_text'>$formatted_body</div>
+							" . (!empty($time_formatted) ? "<div class='message_meta'><span class='message_time'>$time_formatted</span></div>" : "") . "
+						</div>
+					  </div>";
 		}
+
+		if(empty($data)) {
+			$other_user_obj = new User($this->con, $otherUser);
+			$name = htmlspecialchars($other_user_obj->getFirstAndLastName());
+			$data = "<div class='chat_empty_state'>
+						<div class='chat_empty_icon'><i class='fa fa-comments-o'></i></div>
+						<h4 class='chat_empty_title'>No messages yet</h4>
+						<p class='chat_empty_text'>Send a message below to start your conversation with $name!</p>
+					 </div>";
+		}
+
 		return $data;
 	}
 
@@ -135,7 +185,7 @@ class Message {
 		return $details_array;
 	}
 
-	public function getConvos() {
+	public function getConvos($active_user = "") {
 		$userLoggedIn = $this->user_obj->getUsername();
 		$return_string = "";
 		$convos = array();
@@ -150,17 +200,27 @@ class Message {
 			}
 		}
 
+		if(empty($convos)) {
+			return "<div class='no_convos_msg' style='padding:30px 20px; text-align:center; color:var(--text-muted);'>
+						<i class='fa fa-comments-o' style='font-size:32px; color:var(--text-light); margin-bottom:10px; display:block;'></i>
+						<p style='margin:0; font-size:13px;'>No conversations yet.</p>
+					</div>";
+		}
+
 		foreach($convos as $username) {
 			$user_found_obj = new User($this->con, $username);
 			$latest_message_details = $this->getLatestMessage($userLoggedIn, $username);
 
-			$dots = (strlen($latest_message_details[1]) >= 12) ? "..." : "";
-			$split = str_split($latest_message_details[1], 12);
-			$split = $split[0] . $dots; 
+			$dots = (strlen($latest_message_details[1]) >= 30) ? "..." : "";
+			$split = substr($latest_message_details[1], 0, 30) . $dots; 
 
-			$return_string .= "<a href='messages.php?u=$username' class='dropdown_msg_link'> 
+			$is_active = ($active_user !== "" && $username === $active_user) ? "active_convo" : "";
+
+			$return_string .= "<a href='messages.php?u=$username' class='dropdown_msg_link $is_active'> 
 								<div class='user_found_messages'>
-									<img src='" . $user_found_obj->getProfilePic() . "' class='dropdown_msg_avatar' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
+									<div class='convo_avatar_wrap'>
+										<img src='" . $user_found_obj->getProfilePic() . "' class='dropdown_msg_avatar' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
+									</div>
 									<div class='dropdown_msg_content'>
 										<div class='dropdown_msg_top'>
 											<span class='dropdown_msg_author'>" . htmlspecialchars($user_found_obj->getFirstAndLastName()) . "</span>
@@ -173,7 +233,6 @@ class Message {
 		}
 
 		return $return_string;
-
 	}
 
 	public function getConvosDropdown($data, $limit) {

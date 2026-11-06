@@ -128,10 +128,18 @@ $(document).click(function(e){
 });
 
 function deleteMessage(messageId, element) {
-
 	$.post("includes/handlers/ajax_delete_message.php", {id:messageId}, function(data) {
-		$(element).closest(".message").text("Message deleted");
-	});	
+		var $msg = $(element).closest(".message");
+		$msg.addClass("is_deleted").html("<span class='deleted_note'><i class='fa fa-trash-o'></i> Message deleted</span>");
+		setTimeout(function() {
+			var $row = $msg.closest(".message_row");
+			if ($row.length) {
+				$row.fadeOut(250, function() { $(this).remove(); });
+			} else {
+				$msg.fadeOut(250, function() { $(this).remove(); });
+			} 
+		}, 900);
+	});
 }
 
 function getUsers(value, user) {

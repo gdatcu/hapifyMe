@@ -34,7 +34,7 @@ if(isset($_POST['post_message'])) {
 		</div>
 
 		<div class="loaded_conversations">
-			<?php echo $message_obj->getConvos(); ?>
+			<?php echo $message_obj->getConvos($user_to); ?>
 		</div>
 	</aside>
 
@@ -43,13 +43,20 @@ if(isset($_POST['post_message'])) {
 		<?php if($user_to != "new"): ?>
 			<div class="chat_header">
 				<a href="<?php echo htmlspecialchars($user_to); ?>" class="chat_header_user">
-					<img src="<?php echo $user_to_obj->getProfilePic(); ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" class="chat_header_avatar" alt="User avatar">
+					<div class="chat_avatar_wrap">
+						<img src="<?php echo $user_to_obj->getProfilePic(); ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" class="chat_header_avatar" alt="User avatar">
+						<span class="chat_online_badge" title="Active"></span>
+					</div>
 					<div>
 						<h4 class="chat_header_name"><?php echo htmlspecialchars($user_to_obj->getFirstAndLastName()); ?></h4>
 						<span class="chat_header_handle">@<?php echo htmlspecialchars($user_to); ?></span>
 					</div>
 				</a>
-				<a href="<?php echo htmlspecialchars($user_to); ?>" class="chat_view_profile_btn">View Profile</a>
+				<div class="chat_header_actions">
+					<a href="<?php echo htmlspecialchars($user_to); ?>" class="chat_view_profile_btn">
+						<i class="fa fa-user"></i> <span>View Profile</span>
+					</a>
+				</div>
 			</div>
 
 			<div class="loaded_messages" id="scroll_messages">
@@ -57,17 +64,33 @@ if(isset($_POST['post_message'])) {
 			</div>
 
 			<div class="message_post_area">
-				<form action="messages.php?u=<?php echo urlencode($user_to); ?>" method="POST" class="message_form">
-					<textarea name="message_body" id="message_textarea" placeholder="Type a message to <?php echo htmlspecialchars($user_to_obj->getFirstAndLastName()); ?>..." rows="2"></textarea>
-					<button type="submit" name="post_message" id="message_submit" class="message_send_btn">
+				<form action="messages.php?u=<?php echo urlencode($user_to); ?>" method="POST" class="message_form" id="chat_post_form">
+					<textarea name="message_body" id="message_textarea" placeholder="Type a message to <?php echo htmlspecialchars($user_to_obj->getFirstAndLastName()); ?>... (Enter to send, Shift+Enter for new line)" rows="1"></textarea>
+					<button type="submit" name="post_message" id="message_submit" class="message_send_btn" title="Send message">
 						<i class="fa fa-paper-plane"></i> <span>Send</span>
 					</button>
 				</form>
 			</div>
 
 			<script>
-				var div = document.getElementById("scroll_messages");
-				if(div) div.scrollTop = div.scrollHeight;
+				(function() {
+					var div = document.getElementById("scroll_messages");
+					if(div) {
+						div.scrollTop = div.scrollHeight;
+					}
+					var textarea = document.getElementById("message_textarea");
+					var form = document.getElementById("chat_post_form");
+					if(textarea && form) {
+						textarea.addEventListener("keydown", function(e) {
+							if(e.key === "Enter" && !e.shiftKey) {
+								e.preventDefault();
+								if(textarea.value.trim().length > 0) {
+									form.submit();
+								}
+							}
+						});
+					}
+				})();
 			</script>
 
 		<?php else: ?>
@@ -76,7 +99,11 @@ if(isset($_POST['post_message'])) {
 			</div>
 
 			<div class="new_convo_search_box">
-				<p class="new_convo_desc">Search for a friend to start a conversation:</p>
+				<div class="new_convo_hero">
+					<i class="fa fa-paper-plane-o new_convo_icon"></i>
+					<h3>New Conversation</h3>
+					<p class="new_convo_desc">Search for any friend by name to start a new chat thread:</p>
+				</div>
 				<div class="search_input_wrap">
 					<i class="fa fa-search search_icon_inside"></i>
 					<input type="text" onkeyup='getUsers(this.value, "<?php echo $userLoggedIn; ?>")' name="q" placeholder="Type a friend's name..." autocomplete="off" id="search_text_input" class="search_page_input">
