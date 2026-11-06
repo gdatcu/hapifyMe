@@ -158,11 +158,16 @@ class Message {
 			$split = str_split($latest_message_details[1], 12);
 			$split = $split[0] . $dots; 
 
-			$return_string .= "<a href='messages.php?u=$username'> <div class='user_found_messages'>
-								<img src='" . $user_found_obj->getProfilePic() . "' style='border-radius: 5px; margin-right: 5px;'>
-								" . $user_found_obj->getFirstAndLastName() . "
-								<span class='timestamp_smaller' id='grey'> " . $latest_message_details[2] . "</span>
-								<p id='grey' style='margin: 0;'>" . $latest_message_details[0] . $split . " </p>
+			$return_string .= "<a href='messages.php?u=$username' class='dropdown_msg_link'> 
+								<div class='user_found_messages'>
+									<img src='" . $user_found_obj->getProfilePic() . "' class='dropdown_msg_avatar' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
+									<div class='dropdown_msg_content'>
+										<div class='dropdown_msg_top'>
+											<span class='dropdown_msg_author'>" . htmlspecialchars($user_found_obj->getFirstAndLastName()) . "</span>
+											<span class='dropdown_msg_time'>" . htmlspecialchars($latest_message_details[2]) . "</span>
+										</div>
+										<p class='dropdown_msg_text'><span class='dropdown_msg_prefix'>" . htmlspecialchars($latest_message_details[0]) . "</span>" . htmlspecialchars($split) . "</p>
+									</div>
 								</div>
 								</a>";
 		}
@@ -221,12 +226,19 @@ class Message {
 			$split = str_split($latest_message_details[1], 12);
 			$split = $split[0] . $dots; 
 
-			$return_string .= "<a href='messages.php?u=$username'> 
-								<div class='user_found_messages' style='" . $style . "'>
-								<img src='" . $user_found_obj->getProfilePic() . "' style='border-radius: 5px; margin-right: 5px;'>
-								" . $user_found_obj->getFirstAndLastName() . "
-								<span class='timestamp_smaller' id='grey'> " . $latest_message_details[2] . "</span>
-								<p id='grey' style='margin: 0;'>" . $latest_message_details[0] . $split . " </p>
+			$is_unread = (isset($row['opened']) && $row['opened'] == 'no');
+			$unread_class = $is_unread ? "unread_msg_item" : "";
+
+			$return_string .= "<a href='messages.php?u=$username' class='dropdown_msg_link $unread_class'> 
+								<div class='user_found_messages'>
+									<img src='" . $user_found_obj->getProfilePic() . "' class='dropdown_msg_avatar' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
+									<div class='dropdown_msg_content'>
+										<div class='dropdown_msg_top'>
+											<span class='dropdown_msg_author'>" . htmlspecialchars($user_found_obj->getFirstAndLastName()) . "</span>
+											<span class='dropdown_msg_time'>" . htmlspecialchars($latest_message_details[2]) . "</span>
+										</div>
+										<p class='dropdown_msg_text'><span class='dropdown_msg_prefix'>" . htmlspecialchars($latest_message_details[0]) . "</span>" . htmlspecialchars($split) . "</p>
+									</div>
 								</div>
 								</a>";
 		}

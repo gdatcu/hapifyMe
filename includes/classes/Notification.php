@@ -121,12 +121,17 @@ class Notification {
 			$opened = $row['opened'];
 			$style = ($opened == 'no') ? "background-color: #DDEDFF;" : "";
 
-			$return_string .= "<a href='" . $row['link'] . "'> 
-									<div class='resultDisplay resultDisplayNotification' style='" . $style . "'>
-										<div class='notificationsProfilePic'>
-											<img src='" . $user_data['profile_pic'] . "'>
+			$opened = $row['opened'];
+			$unread_class = ($opened == 'no') ? "unread_notif_item" : "";
+			$pic = (!empty($user_data['profile_pic']) && file_exists(__DIR__ . '/../../' . $user_data['profile_pic'])) ? $user_data['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png';
+
+			$return_string .= "<a href='" . $row['link'] . "' class='dropdown_notif_link $unread_class'> 
+									<div class='resultDisplay resultDisplayNotification'>
+										<img src='" . $pic . "' class='dropdown_notif_avatar' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
+										<div class='dropdown_notif_content'>
+											<p class='dropdown_notif_msg'>" . $row['message'] . "</p>
+											<span class='dropdown_notif_time'>" . $time_message . "</span>
 										</div>
-										<p class='timestamp_smaller' id='grey'>" . $time_message . "</p>" . $row['message'] . "
 									</div>
 								</a>";
 		}
