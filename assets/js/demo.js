@@ -31,6 +31,90 @@ $(document).ready(function() {
 
 	});
 
+	// Theme Toggle
+	function updateThemeIcon(theme) {
+		if (theme === 'dark') {
+			$('#theme_toggle_icon').removeClass('fa-moon-o').addClass('fa-sun-o');
+		} else {
+			$('#theme_toggle_icon').removeClass('fa-sun-o').addClass('fa-moon-o');
+		}
+	}
+
+	var currentTheme = $('html').attr('data-theme') || localStorage.getItem('hapify_theme') || 'light';
+	updateThemeIcon(currentTheme);
+
+	$('#theme_toggle').on('click', function(e) {
+		e.preventDefault();
+		var theme = $('html').attr('data-theme') === 'dark' ? 'light' : 'dark';
+		$('html').attr('data-theme', theme);
+		localStorage.setItem('hapify_theme', theme);
+		updateThemeIcon(theme);
+	});
+
+	// Modern Post Composer: auto-expand and character counter
+	$('#post_text').on('input', function() {
+		this.style.height = 'auto';
+		this.style.height = Math.max(50, this.scrollHeight) + 'px';
+
+		var len = $(this).val().length;
+		var counter = $('#char_counter');
+		counter.text(len + ' / 280');
+
+		if (len > 280) {
+			counter.addClass('char_counter_danger').removeClass('char_counter_warn');
+			$('#post_button').prop('disabled', true).addClass('btn_disabled');
+		} else if (len > 240) {
+			counter.addClass('char_counter_warn').removeClass('char_counter_danger');
+			$('#post_button').prop('disabled', false).removeClass('btn_disabled');
+		} else {
+			counter.removeClass('char_counter_warn char_counter_danger');
+			$('#post_button').prop('disabled', false).removeClass('btn_disabled');
+		}
+	});
+
+	// Modern Post Composer: Live Image Preview
+	$('#fileToUpload').on('change', function() {
+		var file = this.files && this.files[0];
+		if (file) {
+			var validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+			if (validTypes.indexOf(file.type.toLowerCase()) === -1) {
+				alert('Please select a valid image file (PNG, JPG, JPEG).');
+				$(this).val('');
+				$('#image_preview_wrapper').hide();
+				return;
+			}
+			if (file.size > 10 * 1024 * 1024) {
+				alert('Selected image exceeds the 10MB limit.');
+				$(this).val('');
+				$('#image_preview_wrapper').hide();
+				return;
+			}
+
+			var reader = new FileReader();
+			reader.onload = function(e) {
+				$('#image_preview').attr('src', e.target.result);
+				var sizeFormatted = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+				if (file.size < 1024 * 1024) {
+					sizeFormatted = (file.size / 1024).toFixed(0) + ' KB';
+				}
+				$('#preview_filename').text(file.name + ' (' + sizeFormatted + ')');
+				$('#image_preview_wrapper').slideDown(200);
+			};
+			reader.readAsDataURL(file);
+		} else {
+			$('#image_preview_wrapper').hide();
+		}
+	});
+
+	// Remove Selected Image
+	$('#remove_image_btn').on('click', function(e) {
+		e.preventDefault();
+		$('#fileToUpload').val('');
+		$('#image_preview').attr('src', '');
+		$('#preview_filename').text('');
+		$('#image_preview_wrapper').slideUp(200);
+	});
+
 
 });
 

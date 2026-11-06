@@ -21,6 +21,24 @@ else {
 <head>
 	<title>Welcome to hapifyMe!</title>
 	<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon_io/favicon-128x128.png">
+	<!-- Fonts & Icons -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" />
+
+	<!-- Theme Init (Prevents Flash of Light Mode) -->
+	<script>
+	(function() {
+		var savedTheme = localStorage.getItem('hapify_theme');
+		if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+			document.documentElement.setAttribute('data-theme', 'dark');
+		} else {
+			document.documentElement.setAttribute('data-theme', 'light');
+		}
+	})();
+	</script>
+
 	<!-- Javascript -->
 	 <!-- Add GA4 Tracking Code -->
 	  <!-- Google tag (gtag.js) -->
@@ -116,8 +134,11 @@ else {
 				 echo '<span class="notification_badge" id="unread_request">' . $num_requests . '</span>';
 				?>
 			</a>
-			<a href="settings.php">
+			<a href="settings.php" title="Settings">
 				<i class="fa fa-cog fa-lg"></i>
+			</a>
+			<a href="javascript:void(0);" id="theme_toggle" class="theme_toggle_btn" title="Toggle Dark/Light Mode">
+				<i class="fa fa-moon-o fa-lg" id="theme_toggle_icon"></i>
 			</a>
 			<a id="logout_button" href="includes/handlers/logout.php">
 				<i class="fa fa-sign-out fa-lg"></i>
@@ -151,7 +172,7 @@ else {
 
 				if(type == 'notification')
 					pageName = "ajax_load_notifications.php";
-				else if(type = 'message')
+				else if(type == 'message')
 					pageName = "ajax_load_messages.php"
 
 

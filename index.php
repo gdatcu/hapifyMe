@@ -68,13 +68,40 @@ if(isset($_POST['post'])){
 	</div>
 
 	<div class="main_column column">
-		<form class="post_form" action="index.php" method="POST" enctype="multipart/form-data">
-			<input type="file" name="fileToUpload" id="fileToUpload">
-			<textarea name="post_text" id="post_text" placeholder="Got something to say?"></textarea>
-			<input type="submit" name="post" id="post_button" value="Post">
-			<hr>
+		<div class="composer_card">
+			<form class="post_form modern_post_form" action="index.php" method="POST" enctype="multipart/form-data">
+				<div class="composer_top">
+					<img class="composer_avatar" src="<?php echo $user['profile_pic']; ?>" alt="<?php echo htmlspecialchars($user['first_name']); ?>">
+					<div class="composer_input_box">
+						<textarea name="post_text" id="post_text" placeholder="Got something to say, <?php echo htmlspecialchars($user['first_name']); ?>?" rows="2"></textarea>
+					</div>
+				</div>
 
-		</form>
+				<!-- Live Image Preview Container -->
+				<div id="image_preview_wrapper" class="image_preview_wrapper" style="display: none;">
+					<div class="image_preview_inner">
+						<img id="image_preview" src="" alt="Selected attachment preview">
+						<button type="button" id="remove_image_btn" class="remove_image_btn" title="Remove image">&times;</button>
+					</div>
+					<div id="preview_filename" class="preview_filename"></div>
+				</div>
+
+				<div class="composer_bottom">
+					<div class="composer_actions">
+						<input type="file" name="fileToUpload" id="fileToUpload" accept="image/jpeg,image/png,image/jpg" style="display:none;">
+						<label for="fileToUpload" class="composer_action_btn" title="Add a Photo">
+							<i class="fa fa-picture-o"></i> <span>Photo</span>
+						</label>
+					</div>
+					<div class="composer_submit_area">
+						<span id="char_counter" class="char_counter">0 / 280</span>
+						<button type="submit" name="post" id="post_button" class="post_submit_btn">
+							<i class="fa fa-paper-plane"></i> <span>Post</span>
+						</button>
+					</div>
+				</div>
+			</form>
+		</div>
 
 		<div class="posts_area"></div>
 		<img id="loading" src="assets/images/icons/loading.gif">

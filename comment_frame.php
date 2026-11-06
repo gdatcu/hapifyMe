@@ -2,13 +2,27 @@
 <head>
 	<title></title>
 	<link rel="stylesheet" type="text/css" href="assets/css/style.css">
+	<script>
+	(function() {
+		var savedTheme = localStorage.getItem('hapify_theme');
+		if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+			document.documentElement.setAttribute('data-theme', 'dark');
+		} else {
+			document.documentElement.setAttribute('data-theme', 'light');
+		}
+	})();
+	</script>
 </head>
 <body>
 
 	<style type="text/css">
+	body {
+		background-color: transparent !important;
+		color: var(--text-main);
+	}
 	* {
 		font-size: 12px;
-		font-family: Arial, Helvetica, Sans-serif;
+		font-family: var(--font-main);
 	}
 
 	</style>
