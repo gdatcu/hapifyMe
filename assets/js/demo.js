@@ -12,6 +12,15 @@ $(document).ready(function() {
 
 	//Button for profile post
 	$('#submit_profile_post').click(function(){
+		var bodyVal = $("form.profile_post textarea[name='post_body']").val();
+		if (!bodyVal || !bodyVal.trim()) {
+			$("form.profile_post textarea[name='post_body']").focus();
+			return;
+		}
+
+		var btn = $(this);
+		btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Posting...');
+
 		var formData = new FormData($("form.profile_post")[0]);
 
 		$.ajax({
@@ -25,10 +34,10 @@ $(document).ready(function() {
 				location.reload();
 			},
 			error: function() {
-				alert('Failure');
+				btn.prop('disabled', false).text('Post');
+				alert('Could not submit post. Please check your connection and try again.');
 			}
 		});
-
 	});
 
 	// Modern Post Composer: auto-expand and character counter

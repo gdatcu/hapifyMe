@@ -1717,3 +1717,167 @@ img.profilePicSmall {
 	border-color: #1e293b;
 	color: #f1f5f9;
 }
+
+/* =========================================================
+   Modal & Post Dialog Styling (Resilient & Responsive)
+   ========================================================= */
+.modal {
+	z-index: 1050;
+}
+
+.modal-dialog {
+	max-width: 600px;
+	width: calc(100% - 32px);
+	margin: 30px auto;
+}
+
+.modal-content {
+	background-color: var(--bg-card);
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-dropdown);
+	color: var(--text-main);
+	overflow: hidden;
+}
+
+.modal-header {
+	border-bottom: 1px solid var(--border-subtle);
+	padding: 16px 20px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.modal-header .close {
+	margin-top: 0;
+	color: var(--text-muted);
+	opacity: 0.7;
+	font-size: 24px;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+	transition: opacity 0.15s ease;
+}
+
+.modal-header .close:hover {
+	opacity: 1;
+	color: var(--text-main);
+}
+
+.modal-title {
+	font-weight: 700;
+	font-size: 17px;
+	color: var(--text-main);
+	margin: 0;
+}
+
+.modal-body {
+	padding: 20px;
+	background-color: var(--bg-card);
+	color: var(--text-main);
+	box-sizing: border-box;
+	width: 100%;
+	overflow: hidden;
+}
+
+.modal-body p {
+	color: var(--text-muted);
+	font-size: 13px;
+	margin-bottom: 14px;
+}
+
+.modal-body .form-group {
+	margin-bottom: 0;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.modal-body textarea,
+.profile_post textarea,
+.modal-body .form-control {
+	display: block !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	min-width: 0 !important;
+	box-sizing: border-box !important;
+	min-height: 120px;
+	border-radius: var(--radius-lg);
+	border: 1px solid var(--border-subtle);
+	background: var(--bg-card-subtle);
+	color: var(--text-main);
+	padding: 12px 14px;
+	font-size: 14px;
+	font-family: var(--font-main);
+	line-height: 1.5;
+	resize: vertical;
+	outline: none;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.modal-body textarea:focus,
+.profile_post textarea:focus,
+.modal-body .form-control:focus {
+	background: var(--bg-card);
+	border-color: var(--primary);
+	box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.modal-footer {
+	border-top: 1px solid var(--border-subtle);
+	padding: 14px 20px;
+	background-color: var(--bg-card-subtle);
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+.modal-footer .btn {
+	border-radius: var(--radius-md);
+	font-weight: 600;
+	font-size: 13px;
+	padding: 8px 18px;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+
+.modal-footer .btn-default {
+	background: var(--bg-card);
+	border: 1px solid var(--border-subtle);
+	color: var(--text-main);
+}
+
+.modal-footer .btn-default:hover {
+	background: var(--bg-card-hover);
+}
+
+.modal-footer .btn-primary {
+	background: var(--primary-gradient);
+	border: none;
+	color: #ffffff;
+	box-shadow: 0 2px 8px var(--primary-glow);
+}
+
+.modal-footer .btn-primary:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+[data-theme="dark"] .modal-content,
+[data-theme="dark"] .modal-body {
+	background-color: var(--bg-card);
+	border-color: var(--border-subtle);
+	color: var(--text-main);
+}
+
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+	border-color: var(--border-subtle);
+	background-color: var(--bg-card-subtle);
+}
+
+[data-theme="dark"] .modal-body textarea {
+	background: #172033;
+	border-color: #1e293b;
+	color: #f1f5f9;
+}
