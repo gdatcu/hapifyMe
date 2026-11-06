@@ -8,6 +8,11 @@ class Post {
 		$this->user_obj = new User($con, $user);
 	}
 
+	public static function formatPostBody($body) {
+		$pattern = '/#([a-zA-Z0-9_]{2,50})/u';
+		return preg_replace($pattern, '<a href="hashtag.php?tag=$1" class="post_hashtag" onclick="event.stopPropagation();">#$1</a>', $body);
+	}
+
 	private function getReactionsHtml($id, $userLoggedIn, $likesCount) {
 		$chk_liked = mysqli_query($this->con, "SELECT type FROM likes WHERE username='$userLoggedIn' AND post_id='$id'");
 		$has_liked = (mysqli_num_rows($chk_liked) > 0);
@@ -111,7 +116,15 @@ class Post {
 			$update_query = mysqli_query($this->con, "UPDATE users SET num_posts='$num_posts' WHERE username='$added_by'");
 
 
-			$stopWords = "a about above across after again against all almost alone along already
+						// Extract and calculate trends for #hashtags
+			preg_match_all('/#([a-zA-Z0-9_]{2,50})/u', $body, $hash_matches);
+			if (!empty($hash_matches[1])) {
+				foreach ($hash_matches[1] as $htag) {
+					$this->calculateTrend($htag);
+				}
+			}
+
+$stopWords = "a about above across after again against all almost alone along already
 			 also although always among am an and another any anybody anyone anything anywhere are 
 			 area areas around as ask asked asking asks at away b back backed backing backs be became
 			 because become becomes been before began behind being beings best better between big 
@@ -375,7 +388,7 @@ class Post {
 									$delete_button
 								</div>
 								<div id='post_body'>
-									<span class='post_body_content'>$body</span>
+									<span class=\'post_body_content\'>" . self::formatPostBody($body) . "</span>
 									<br>
 									$imageDiv
 									<br>
@@ -573,7 +586,7 @@ class Post {
 									$delete_button
 								</div>
 								<div id='post_body'>
-									<span class='post_body_content'>$body</span>
+									<span class=\'post_body_content\'>" . self::formatPostBody($body) . "</span>
 									<br>
 									$imageDiv
 									<br>
@@ -769,7 +782,7 @@ class Post {
 									$delete_button
 								</div>
 								<div id='post_body'>
-									<span class='post_body_content'>$body</span>
+									<span class=\'post_body_content\'>" . self::formatPostBody($body) . "</span>
 									<br>
 									$imageDiv
 									<br>
@@ -805,6 +818,122 @@ class Post {
 
 
 
-}
 
-?>
+	public function loadHashtagPosts($tag, $data, $limit) {
+		$page = $data['page'] ?? 1;
+		$userLoggedIn = $this->user_obj->getUsername();
+
+		if($page == 1) 
+			$start = 0;
+		else 
+			$start = ($page - 1) * $limit;
+
+		$str = "";
+		$clean_tag = mysqli_real_escape_string($this->con, ltrim($tag, '#'));
+		
+		$data_query = mysqli_query($this->con, "SELECT * FROM posts WHERE deleted='no' AND body LIKE '%#$clean_tag%' ORDER BY id DESC");
+
+		if(mysqli_num_rows($data_query) > 0) {
+			$num_iterations = 0;
+			$count = 1;
+
+			while($row = mysqli_fetch_array($data_query)) {
+				$id = $row['id'];
+				$body = $row['body'];
+				$added_by = $row['added_by'];
+				$date_time = $row['date_added'];
+				$imagePath = $row['image'] ?? '';
+
+				$added_by_obj = new User($this->con, $added_by);
+				if($added_by_obj->isClosed()) {
+					continue;
+				}
+
+				if($num_iterations++ < $start)
+					continue; 
+
+				if($count > $limit) {
+					break;
+				}
+				else {
+					$count++;
+				}
+
+				$delete_button = ($userLoggedIn == $added_by) ? "<button type='button' class='delete_button btn-danger' data-id='$id' id='post$id' title='Delete post'><i class='fa fa-times'></i></button>" : "";
+
+				$first_name = $added_by_obj->getFirstAndLastName();
+				$profile_pic = $added_by_obj->getProfilePic();
+
+				$time_message = "";
+				$date_time_now = date("Y-m-d H:i:s");
+				$start_date = new DateTime($date_time);
+				$end_date = new DateTime($date_time_now);
+				$interval = $start_date->diff($end_date);
+				if($interval->y >= 1) $time_message = ($interval->y == 1) ? "1 year ago" : $interval->y . " years ago";
+				else if ($interval->m >= 1) $time_message = ($interval->d == 0) ? "1 month ago" : $interval->m . " months ago";
+				else if($interval->d >= 1) $time_message = ($interval->d == 1) ? "Yesterday" : $interval->d . " days ago";
+				else if($interval->h >= 1) $time_message = ($interval->h == 1) ? "1 hour ago" : $interval->h . " hours ago";
+				else if($interval->i >= 1) $time_message = ($interval->i == 1) ? "1 minute ago" : $interval->i . " minutes ago";
+				else $time_message = ($interval->s < 30) ? "Just now" : $interval->s . " seconds ago";
+
+				if(!empty($imagePath)) {
+					$imageDiv = "<div class='postedImage' data-lightbox='$imagePath' title='Click to view full size'>
+									<img src='$imagePath' class='post_img_preview' alt='Post attachment'>
+									<span class='post_img_zoom_hint'><i class='fa fa-search-plus'></i></span>
+								</div>";
+				} else {
+					$imageDiv = "";
+				}
+
+				$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
+				$comments_check_num = mysqli_num_rows($comments_check);
+
+				$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
+							<div class='post_profile_pic'>
+								<img src='$profile_pic' width='50' height='50' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
+							</div>
+
+							<div class='posted_by' style='color:#ACACAC;'>
+								<a href='$added_by'> $first_name </a> &nbsp;&nbsp;&nbsp;&nbsp;$time_message
+								$delete_button
+							</div>
+							<div id='post_body'>
+								<span class='post_body_content'>" . self::formatPostBody($body) . "</span>
+								<br>
+								$imageDiv
+								<br>
+								<br>
+							</div>
+
+							<div class='newsfeedPostOptions'>
+								<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
+								" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
+								<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
+									<i class='fa fa-share-alt'></i> <span>Share</span>
+								</button>
+							</div>
+
+						</div>
+						<div class='post_comment' id='toggleComment$id' style='display:none;'>
+							<iframe data-src='comment_frame.php?post_id=$id' src='about:blank' id='comment_iframe_$id' frameborder='0'></iframe>
+						</div>
+						<hr>";
+			}
+
+			if($count > $limit) 
+				$str .= "<input type='hidden' class='nextPage' value='" . ($page + 1) . "'>
+							<input type='hidden' class='noMorePosts' value='false'>";
+			else 
+				$str .= "<input type='hidden' class='noMorePosts' value='true'><p style='text-align: center; color: var(--text-muted); font-size:13.5px; padding: 16px 0;'>No more posts matching #$clean_tag</p>";
+		} else {
+			$str .= "<div class='no_posts_card modern_card' style='text-align:center; padding:40px 20px;'>
+						<i class='fa fa-hashtag fa-3x' style='color:var(--text-light); margin-bottom:12px;'></i>
+						<h4>No posts found</h4>
+						<p style='color:var(--text-muted);'>No posts found with hashtag <strong>#$clean_tag</strong>. Be the first to use it!</p>
+					 </div>";
+		}
+
+		echo $str;
+	}
+
+}

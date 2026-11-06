@@ -183,9 +183,13 @@ if(isset($_POST['post'])){
 					$query = mysqli_query($con, "SELECT * FROM trends ORDER BY hits DESC LIMIT 9");
 					foreach ($query as $row) {
 						$word = $row['title'];
+						$clean_tag = ltrim($word, '#');
 						$word_dot = strlen($word) >= 14 ? "..." : "";
 						$trimmed_word = str_split($word, 14)[0];
-						echo "<div class='trend_item'><span class='trend_tag'>#" . htmlspecialchars($trimmed_word . $word_dot) . "</span><span class='trend_hits mono_num'>" . $row['hits'] . " posts</span></div>";
+						echo "<a href='hashtag.php?tag=" . urlencode($clean_tag) . "' class='trend_item' title='View #" . htmlspecialchars($clean_tag) . " posts'>
+								<span class='trend_tag'>#" . htmlspecialchars($trimmed_word . $word_dot) . "</span>
+								<span class='trend_hits mono_num'>" . $row['hits'] . " posts</span>
+							  </a>";
 					}
 					?>
 				</div>
