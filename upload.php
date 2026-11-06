@@ -28,14 +28,14 @@ if(isset($_FILES['image']['name'])){
 		$ImageType = @explode('/', $_FILES['image']['type']);
 		$type = $ImageType[1]; //file type	
 	//Set Upload directory    
-		$uploaddir = $_SERVER['DOCUMENT_ROOT'].'/assets/images/profile_pics';
+		$uploaddir = __DIR__ . '/assets/images/profile_pics'; if (!is_dir($uploaddir)) { @mkdir($uploaddir, 0777, true); }
 	//Set File name	
 		$file_temp_name = $profile_id.'_original.'.md5(time()).'.'.$type; //the temp file name
 		$fullpath = $uploaddir."/".$file_temp_name; // the temp file path
 		$file_name = $profile_id.'_temp.jpeg'; //$profile_id.'_temp.'.$type; // for the final resized image
 		$fullpath_2 = $uploaddir."/".$file_name; //for the final resized image
 	//Move the file to correct location
-	echo $fullpath; // To see the exact path you're trying to move the file to
+	// echo $fullpath;
 	
 	$move = move_uploaded_file($ImageTempName ,$fullpath) ; 
 		chmod($fullpath, 0777);  

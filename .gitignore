@@ -1,6 +1,11 @@
-﻿node_modules/
+node_modules/
 .DS_Store
 Screenshots/
 *.log
 cron.log
 error_log
+keys.php
+cypress/videos/
+cypress/screenshots/
+.env.local
+*.mp4

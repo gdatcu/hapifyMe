@@ -11,9 +11,11 @@ class Post {
 	public function submitPost($body, $user_to, $imageName) {
 		$body = strip_tags($body); //removes html tags 
 		$body = mysqli_real_escape_string($this->con, $body);
+		$body = str_replace('\r\n', "\n", $body);
+		$body = nl2br($body);
 		$check_empty = preg_replace('/\s+/', '', $body); //Deltes all spaces 
       
-		if($check_empty != "") {
+		if($check_empty != "" || $imageName != "") {
 
 
 			$body_array = preg_split("/\s+/", $body);
@@ -234,7 +236,7 @@ class Post {
 					$end_date = new DateTime($date_time_now); //Current time
 					$interval = $start_date->diff($end_date); //Difference between dates 
 					if($interval->y >= 1) {
-						if($interval == 1)
+						if($interval->y == 1)
 							$time_message = $interval->y . " year ago"; //1 year ago
 						else 
 							$time_message = $interval->y . " years ago"; //1+ year ago
@@ -451,7 +453,7 @@ class Post {
 					$end_date = new DateTime($date_time_now); //Current time
 					$interval = $start_date->diff($end_date); //Difference between dates 
 					if($interval->y >= 1) {
-						if($interval == 1)
+						if($interval->y == 1)
 							$time_message = $interval->y . " year ago"; //1 year ago
 						else 
 							$time_message = $interval->y . " years ago"; //1+ year ago
@@ -651,7 +653,7 @@ class Post {
 					$end_date = new DateTime($date_time_now); //Current time
 					$interval = $start_date->diff($end_date); //Difference between dates 
 					if($interval->y >= 1) {
-						if($interval == 1)
+						if($interval->y == 1)
 							$time_message = $interval->y . " year ago"; //1 year ago
 						else 
 							$time_message = $interval->y . " years ago"; //1+ year ago

@@ -1,7 +1,7 @@
 <?php
-require 'config/config.php';
-require 'includes/form_handlers/register_handler.php';
-require 'includes/form_handlers/login_handler.php';
+require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/includes/form_handlers/register_handler.php';
+require_once __DIR__ . '/includes/form_handlers/login_handler.php';
 ?>
 <html>
     <head>

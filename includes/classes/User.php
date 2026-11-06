@@ -19,6 +19,10 @@ class User {
 		return $this->user['username'] ?? null;
 	}
 
+	public function getNumberOfFriendRequests() {
+		return $this->getNumberOfFriendRequest();
+	}
+
 	public function getNumberOfFriendRequest() {
 		$username = $this->user['username'];
 		$query = mysqli_query($this->con, "SELECT * FROM friend_requests WHERE user_to='$username'");
@@ -85,6 +89,12 @@ class User {
 		return mysqli_num_rows($check_request_query) > 0;
 	}
 
+	public function cancelRequest($user_to) {
+		if (!$this->userFound) return false;
+		$user_from = $this->user['username'];
+		mysqli_query($this->con, "DELETE FROM friend_requests WHERE user_to='$user_to' AND user_from='$user_from'");
+	}
+
 	public function removeFriend($user_to_remove) {
 		if (!$this->userFound) return false;
 		$logged_in_user = $this->user['username'];
@@ -125,6 +135,14 @@ class User {
 			}
 		}
 		return $mutualFriends;
+	}
+
+	public function getFriendsList() {
+		if (!$this->userFound) return [];
+		$friend_array_string = $this->user['friend_array'] ?? '';
+		$friend_array_string = trim($friend_array_string, ",");
+		if ($friend_array_string === '') return [];
+		return array_values(array_filter(explode(",", $friend_array_string)));
 	}
 }
 ?>

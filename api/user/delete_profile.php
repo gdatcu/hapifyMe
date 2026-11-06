@@ -2,25 +2,18 @@
 // api/user/delete_profile.php
 
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 
-/**
- * 1. LOADING DEPENDENCIES
- * Using absolute paths to ensure the server finds them correctly.
- */
-require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/api/config.php');
-require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php');
-require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/keys.php');
+// 1. Load database configuration
+require_once __DIR__ . '/../config.php';
+
+// 2. Load JWT configuration and autoloader
+$jwt_config = require_once __DIR__ . '/../jwt.php';
+$jwt_secret_key = $jwt_secret_key ?? $jwt_config['jwt_key'] ?? ($config['jwt_key'] ?? null);
 
 // Use the Firebase JWT namespace
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
-
-/**
- * 2. JWT KEY SETUP
- * We use $config['jwt_key'] to match your keys.php file.
- */
-$jwt_secret_key = $config['jwt_key'] ?? null;
 
 if (!$jwt_secret_key) {
     header("Content-Type: application/json");
@@ -32,17 +25,17 @@ if (!$jwt_secret_key) {
 // Set CORS and Content-Type headers
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: DELETE, OPTIONS");
-header("Access-Control-Allow-Headers: Authorization, Content-Type");
+header("Access-Control-Allow-Headers: Authorization, Content-Type, X-Requested-With");
 header("Content-Type: application/json");
 
 // Handle preflight OPTIONS request
-if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
 
 // Restrict to DELETE method
-if ($_SERVER['REQUEST_METHOD'] != 'DELETE') {
+if ($_SERVER['REQUEST_METHOD'] !== 'DELETE') {
     http_response_code(405);
     echo json_encode([
         "status" => "error",
@@ -51,17 +44,24 @@ if ($_SERVER['REQUEST_METHOD'] != 'DELETE') {
     exit;
 }
 
-// 3. AUTHENTICATION LOGIC
-$headers = getallheaders();
-if (!isset($headers['Authorization'])) {
+// 3. AUTHENTICATION LOGIC (supports both apache getallheaders and FastCGI/Nginx $_SERVER)
+$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? null;
+if (!$authHeader && function_exists('getallheaders')) {
+    $headers = getallheaders();
+    $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? null;
+}
+
+if (!$authHeader) {
     http_response_code(401);
     echo json_encode(['status' => 'error', 'message' => 'Authorization token is required.']);
     exit;
 }
 
 // Extract JWT token
-$authHeader = $headers['Authorization'];
-list($jwt) = sscanf($authHeader, 'Bearer %s');
+$jwt = null;
+if (preg_match('/Bearer\s+(.+)$/i', $authHeader, $matches)) {
+    $jwt = $matches[1];
+}
 
 if (empty($jwt)) {
     http_response_code(401);

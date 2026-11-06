@@ -6,9 +6,14 @@ $message_obj = new Message($con, $userLoggedIn);
 if(isset($_GET['profile_username'])) {
 	$username = $_GET['profile_username'];
 	$user_details_query = mysqli_query($con, "SELECT * FROM users WHERE username='$username'");
+	if(mysqli_num_rows($user_details_query) == 0) {
+		echo "<div class='main_column column'><h4>User does not exist</h4></div>";
+		exit();
+	}
 	$user_array = mysqli_fetch_array($user_details_query);
 
-	$num_friends = (substr_count($user_array['friend_array'], ",")) - 1;
+	$num_friends = (substr_count($user_array['friend_array'] ?? '', ",")) - 1;
+	if($num_friends < 0) $num_friends = 0;
 }
 
 
@@ -57,7 +62,8 @@ if(isset($_POST['post_message'])) {
  		<div class="profile_info">
  			<p><?php echo "Posts: " . $user_array['num_posts']; ?></p>
  			<p><?php echo "Likes: " . $user_array['num_likes']; ?></p>
- 			<p><?php echo "Friends: " . $num_friends ?></p>
+ 			<p><?php echo "Friends: " . $num_friends; ?></p>
+ 			<p><a href="friends.php?username=<?php echo $username; ?>">View friends</a></p>
  		</div>
 
  		<form action="<?php echo $username; ?>" method="POST">
@@ -78,7 +84,7 @@ if(isset($_POST['post_message'])) {
  					echo '<input type="submit" name="respond_request" class="warning" value="Respond to Request"><br>';
  				}
  				else if ($logged_in_user_obj->didSendRequest($username)) {
- 					echo '<input type="submit" name="" class="default" value="Request Sent"><br>';
+ 					echo '<input type="submit" name="cancel_request" class="default" value="Request Sent"><br>';
  				}
  				else 
  					echo '<input type="submit" name="add_friend" class="success" value="Add Friend"><br>';
@@ -128,8 +134,8 @@ if(isset($_POST['post_message'])) {
 
         <div class="message_post">
           <form action="" method="POST">
-              <textarea name='message_body' id='message_textarea' placeholder='Write your message ...'></textarea>;
-              <input type='submit' name='post_message' class='info' id='message_submit' value='Send'>;
+              <textarea name='message_body' id='message_textarea' placeholder='Write your message ...'></textarea>
+              <input type='submit' name='post_message' class='info' id='message_submit' value='Send'>
           </form>
 
         </div>

@@ -1,9 +1,10 @@
 <?php
-require_once('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php'); // Adjust path if necessary
-
-
-// $dotenv = Dotenv\Dotenv::createImmutable(__DIR__); // Use the directory where your .env file is located
-// $dotenv->load(); // Loads .env variables into PHP environment
+// Load Composer autoloader
+if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
+    require_once __DIR__ . '/../vendor/autoload.php';
+} elseif (file_exists('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php')) {
+    require_once '/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php';
+}
 
 ob_start(); // Turns on output buffering
 
@@ -12,19 +13,33 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$timezone = date_default_timezone_set("Europe/Bucharest");
+date_default_timezone_set("Europe/Bucharest");
 
-// Database connection using MySQLi
-$servername = "localhost";
-$username = "gbrmlvka_hapifymeadm";
-$password = "qazXSW@1393";
-$dbname = "gbrmlvka_testsocial";
+// Database configuration (supports environment variables for Docker/local, with hosted server defaults)
+$servername = getenv('DB_HOST') ?: "localhost";
+$port       = getenv('DB_PORT') ? (int)getenv('DB_PORT') : 3306;
+$username   = getenv('DB_USER') ?: "gbrmlvka_hapifymeadm";
+$password   = (getenv('DB_PASS') !== false && getenv('DB_PASS') !== null) ? getenv('DB_PASS') : "qazXSW@1393";
+$dbname     = getenv('DB_NAME') ?: "gbrmlvka_testsocial";
 
 // Create connection
-$con = new mysqli($servername, $username, $password, $dbname);
-
-// Check connection
-if ($con->connect_error) {
-    die("Connection failed: " . $con->connect_error);
+try {
+    mysqli_report(MYSQLI_REPORT_OFF);
+    $con = @new mysqli($servername, $username, $password, $dbname, $port);
+    if ($con->connect_error) {
+        // Fallback for local environments if standard port 3306 failed
+        if (($servername === "localhost" || $servername === "127.0.0.1") && $port === 3306) {
+            $con = @new mysqli($servername, $username, $password, $dbname, 3307);
+            if ($con->connect_error) {
+                $con = @new mysqli($servername, "root", "", $dbname, 3307);
+            }
+        }
+    }
+    if ($con->connect_error) {
+        throw new Exception($con->connect_error);
+    }
+} catch (Throwable $e) {
+    error_log("Database connection failed: " . $e->getMessage());
+    die("Connection failed: " . $e->getMessage());
 }
 ?>

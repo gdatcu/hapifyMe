@@ -1,5 +1,5 @@
 <?php
-require 'config/config.php'; // Ensure the new config is included
+require_once __DIR__ . '/../../config/config.php'; // Ensure the new config is included
 
 if (isset($_POST['login_button'])) {
     $email = filter_var($_POST['log_email'], FILTER_SANITIZE_EMAIL); // Sanitize email
@@ -18,7 +18,18 @@ if (isset($_POST['login_button'])) {
         $hashedPassword = $user['password'];
 
         // Verify the password with the hashed password stored in the database
-        if (password_verify($password, $hashedPassword)) {
+        $passwordMatches = password_verify($password, $hashedPassword);
+        if (!$passwordMatches && (md5($password) === $hashedPassword || $password === $hashedPassword)) {
+            $passwordMatches = true;
+            $newHash = password_hash($password, PASSWORD_BCRYPT);
+            $upgradeStmt = $con->prepare('UPDATE users SET password = ? WHERE email = ?');
+            if ($upgradeStmt) {
+                $upgradeStmt->bind_param('ss', $newHash, $email);
+                $upgradeStmt->execute();
+                $upgradeStmt->close();
+            }
+        }
+        if ($passwordMatches) {
             $username = $user['username'];
 
             // Check if the account is closed and reopen it if necessary

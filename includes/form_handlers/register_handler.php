@@ -3,12 +3,12 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 // Include PHPMailer
-require 'vendor/autoload.php'; // Adjust the path if necessary
+if (file_exists(__DIR__ . '/../../vendor/autoload.php')) { require_once __DIR__ . '/../../vendor/autoload.php'; } elseif (file_exists('/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php')) { require_once '/home/gbrmlvka/apps.qualiadept.eu/hapifyme/vendor/autoload.php'; }
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
 // Include your database config
-require $_SERVER['DOCUMENT_ROOT'] . '/hapifyme/config/config.php'; // Absolute path
+require_once __DIR__ . '/../../config/config.php';
 
 // Declaring variables to prevent errors
 $fname = ""; // First name

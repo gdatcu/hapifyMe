@@ -1,24 +1,25 @@
 $(document).ready(function() {
 
-	//Make the search input wider for big screens
 	$('#search_text_input').focus(function() {
 		if(window.matchMedia( "(min-width: 800px)" ).matches) {
 			$(this).animate({width: '250px'}, 500);
 		}
 	});
 
-	//Attach functionality to the magnifying glass icon
 	$('.button_holder').on('click', function() {
 		document.search_form.submit();
 	})
 
 	//Button for profile post
 	$('#submit_profile_post').click(function(){
-		
+		var formData = new FormData($("form.profile_post")[0]);
+
 		$.ajax({
 			type: "POST",
 			url: "includes/handlers/ajax_submit_profile_post.php",
-			data: $('form.profile_post').serialize(),
+			data: formData,
+			processData: false,
+			contentType: false,
 			success: function(msg) {
 				$("#post_form").modal('hide');
 				location.reload();
@@ -33,20 +34,32 @@ $(document).ready(function() {
 
 });
 
-// Hiding the live search results when clicking away
-$(document).click(function(e) {
-	if(e.target.class != "search_results" && e.target.id != "search_text_input") {
+
+$(document).click(function(e){
+
+	if(e.target.className != "search_results" && e.target.id != "search_text_input") {
+
 		$(".search_results").html("");
 		$('.search_results_footer').html("");
 		$('.search_results_footer').toggleClass("search_results_footer_empty");
 		$('.search_results_footer').toggleClass("search_results_footer");
 	}
-// Hiding the dropdown data windows for messages and notifications when clicking away
-	if(e.target.class != "dropdown_data_window") {
+
+	if(e.target.className != "dropdown_data_window") {
+
 		$(".dropdown_data_window").html("");
-		$(".dropdown_data_window").css({"padding": "0px", "height" : "0px"});
+		$(".dropdown_data_window").css({"padding" : "0px", "height" : "0px"});
 	}
+
+
 });
+
+function deleteMessage(messageId, element) {
+
+	$.post("includes/handlers/ajax_delete_message.php", {id:messageId}, function(data) {
+		$(element).closest(".message").text("Message deleted");
+	});	
+}
 
 function getUsers(value, user) {
 	$.post("includes/handlers/ajax_friend_search.php", {query:value, userLoggedIn:user}, function(data) {
@@ -91,13 +104,16 @@ function getDropdownData(user, type) {
 
 }
 
+
 function getLiveSearchUsers(value, user) {
+
 	$.post("includes/handlers/ajax_search.php", {query:value, userLoggedIn: user}, function(data) {
 
 		if($(".search_results_footer_empty")[0]) {
 			$(".search_results_footer_empty").toggleClass("search_results_footer");
 			$(".search_results_footer_empty").toggleClass("search_results_footer_empty");
 		}
+
 		$('.search_results').html(data);
 		$('.search_results_footer').html("<a href='search.php?q=" + value + "'>See All Results</a>");
 
@@ -105,7 +121,17 @@ function getLiveSearchUsers(value, user) {
 			$('.search_results_footer').html("");
 			$('.search_results_footer').toggleClass("search_results_footer_empty");
 			$('.search_results_footer').toggleClass("search_results_footer");
-
 		}
+
 	});
+
 }
+
+
+
+
+
+
+
+
+

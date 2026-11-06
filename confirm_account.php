@@ -1,7 +1,7 @@
 <?php
 session_start(); // Start session
-require 'config/config.php'; // Adjust this if your config path differs
-require 'includes/form_handlers/confirm_handler.php'; // Include handler
+require_once __DIR__ . '/config/config.php'; // Adjust this if your config path differs
+require_once __DIR__ . '/includes/form_handlers/confirm_handler.php'; // Include handler
 ?>
 <!DOCTYPE html>
 <html lang="en">

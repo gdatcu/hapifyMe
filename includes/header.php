@@ -1,5 +1,5 @@
 <?php  
-require 'config/config.php';
+require_once __DIR__ . '/../config/config.php';
 include("includes/classes/User.php");
 include("includes/classes/Post.php");
 include("includes/classes/Message.php");

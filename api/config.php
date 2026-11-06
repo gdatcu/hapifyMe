@@ -1,40 +1,12 @@
 <?php
-// config.php
+// api/config.php
 
-// // For local setup
-// $host = 'localhost';
-// $db   = 'social';
-// $user = 'root';
-// $pass = 'qazXSW@13';
-// $charset = 'utf8mb4';
-
-// // For hosted app (prod)
-// $host = 'localhost';
-// $db   = 'ggehgokt_social';
-// $user = 'ggehgokt_adm';
-// $pass = 'qazXSW@1393';
-// $charset = 'utf8mb4';
-
-// // For hosted app (demo)
-// $host = 'localhost';
-// $db   = 'ggehgokt_demosocial';
-// $user = 'ggehgokt_adm';
-// $pass = 'qazXSW@1393';
-// $charset = 'utf8mb4';
-
-// // For hosted app (itf)
-// $host = 'localhost';
-// $db   = 'ggehgokt_itfsocial';
-// $user = 'ggehgokt_adm';
-// $pass = 'qazXSW@1393';
-// $charset = 'utf8mb4';
-
-// For hosted app (test)
-
-$host = 'localhost';
-$db   = 'gbrmlvka_testsocial';
-$user = 'gbrmlvka_hapifymeadm';
-$pass = 'qazXSW@1393';
+// Database configuration (supports environment variables for Docker/local, with hosted server defaults)
+$host    = getenv('DB_HOST') ?: 'localhost';
+$port    = getenv('DB_PORT') ?: '3306';
+$db      = getenv('DB_NAME') ?: 'gbrmlvka_testsocial';
+$user    = getenv('DB_USER') ?: 'gbrmlvka_hapifymeadm';
+$pass    = (getenv('DB_PASS') !== false && getenv('DB_PASS') !== null) ? getenv('DB_PASS') : 'qazXSW@1393';
 $charset = 'utf8mb4';
 
 $options = [
@@ -43,10 +15,35 @@ $options = [
     PDO::ATTR_EMULATE_PREPARES   => false,
 ];
 
-$dsn = "mysql:host=$host;dbname=$db;charset=$charset";
 try {
+    $dsn = "mysql:host=$host;port=$port;dbname=$db;charset=$charset";
     $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (PDOException $e) {
-    throw new PDOException($e->getMessage(), (int)$e->getCode());
+    if (($host === 'localhost' || $host === '127.0.0.1') && $port === '3306') {
+        try {
+            $dsn = "mysql:host=$host;port=3307;dbname=$db;charset=$charset";
+            $pdo = new PDO($dsn, $user, $pass, $options);
+        } catch (PDOException $e2) {
+            try {
+                $pdo = new PDO($dsn, 'root', '', $options);
+            } catch (PDOException $e3) {
+                error_log("Database connection error: " . $e->getMessage());
+                if (!headers_sent()) {
+                    header("Content-Type: application/json");
+                    http_response_code(500);
+                }
+                echo json_encode(['status' => 'error', 'message' => 'Database connection failed: ' . $e->getMessage()]);
+                exit;
+            }
+        }
+    } else {
+        error_log("Database connection error: " . $e->getMessage());
+        if (!headers_sent()) {
+            header("Content-Type: application/json");
+            http_response_code(500);
+        }
+        echo json_encode(['status' => 'error', 'message' => 'Database connection failed: ' . $e->getMessage()]);
+        exit;
+    }
 }
 ?>
