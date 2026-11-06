@@ -48,16 +48,11 @@ if(isset($_POST['post_message'])) {
 
  ?>
 
- 	<style type="text/css">
-	 	.wrapper {
-	 		margin-left: 0px;
-			padding-left: 0px;
-	 	}
-
- 	</style>
+ 	
 	
- 	<div class="profile_left">
- 		<?php $profile_pic_display = (!empty($user_array['profile_pic']) && file_exists($user_array['profile_pic'])) ? $user_array['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>
+ 	<div class="profile_container">
+	<div class="profile_left">
+ 		<?php $profile_pic_display = (!empty($user_array['profile_pic']) && file_exists(__DIR__ . '/' . $user_array['profile_pic'])) ? $user_array['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>
 		<img src="<?php echo $profile_pic_display; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'">
 
  		<div class="profile_info">
@@ -151,6 +146,8 @@ if(isset($_POST['post_message'])) {
 
 
 	</div>
+
+</div><!-- .profile_container -->
 
 <!-- Modal -->
 <div class="modal fade" id="post_form" tabindex="-1" role="dialog" aria-labelledby="postModalLabel" aria-hidden="true">

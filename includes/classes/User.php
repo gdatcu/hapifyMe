@@ -51,7 +51,7 @@ class User {
 		$query = mysqli_query($this->con, "SELECT profile_pic FROM users WHERE username='$username'");
 		$row = mysqli_fetch_array($query);
 		$pic = $row['profile_pic'] ?? '';
-		if ($pic == '' || !file_exists($pic)) {
+		if ($pic == '' || !file_exists(__DIR__ . '/../../' . $pic)) {
 			return "assets/images/profile_pics/defaults/head_deep_blue.png";
 		}
 		return $pic;

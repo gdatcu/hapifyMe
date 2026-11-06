@@ -205,7 +205,7 @@ class Post {
 					$user_row = mysqli_fetch_array($user_details_query);
 					$first_name = $user_row['first_name'];
 					$last_name = $user_row['last_name'];
-					$profile_pic = (!empty($user_row['profile_pic']) && file_exists($user_row['profile_pic'])) ? $user_row['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png';
+					$profile_pic = (!empty($user_row['profile_pic']) && file_exists(__DIR__ . '/../../' . $user_row['profile_pic'])) ? $user_row['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png';
 
 
 					?>
@@ -422,7 +422,7 @@ class Post {
 					$user_row = mysqli_fetch_array($user_details_query);
 					$first_name = $user_row['first_name'];
 					$last_name = $user_row['last_name'];
-					$profile_pic = (!empty($user_row['profile_pic']) && file_exists($user_row['profile_pic'])) ? $user_row['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png';
+					$profile_pic = (!empty($user_row['profile_pic']) && file_exists(__DIR__ . '/../../' . $user_row['profile_pic'])) ? $user_row['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png';
 
 
 					?>
@@ -622,7 +622,7 @@ class Post {
 					$user_row = mysqli_fetch_array($user_details_query);
 					$first_name = $user_row['first_name'];
 					$last_name = $user_row['last_name'];
-					$profile_pic = (!empty($user_row['profile_pic']) && file_exists($user_row['profile_pic'])) ? $user_row['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png';
+					$profile_pic = (!empty($user_row['profile_pic']) && file_exists(__DIR__ . '/../../' . $user_row['profile_pic'])) ? $user_row['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png';
 
 
 					?>

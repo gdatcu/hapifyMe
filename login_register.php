@@ -6,6 +6,7 @@ require_once __DIR__ . '/includes/form_handlers/login_handler.php';
 <html>
     <head>
         <title>Welcome to hapifyMe!</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon_io/favicon-32x32.png">
         <link rel="stylesheet" type="text/css" href="assets/css/register_style.css">
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>

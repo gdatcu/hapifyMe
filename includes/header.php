@@ -20,6 +20,7 @@ else {
 <html>
 <head>
 	<title>Welcome to hapifyMe!</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon_io/favicon-128x128.png">
 	<!-- Fonts & Icons -->
 	<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,16 +28,10 @@ else {
 	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" />
 
-	<!-- Theme Init (Prevents Flash of Light Mode) -->
 	<script>
-	(function() {
-		var savedTheme = localStorage.getItem('hapify_theme');
-		if (savedTheme === 'dark') {
-			document.documentElement.setAttribute('data-theme', 'dark');
-		} else {
-			document.documentElement.setAttribute('data-theme', 'light');
-		}
-	})();
+	// Reset any dark theme to clean signature light theme
+	try { localStorage.removeItem('hapify_theme'); } catch(e){}
+	document.documentElement.removeAttribute('data-theme');
 	</script>
 
 	<!-- Javascript -->
@@ -136,9 +131,6 @@ else {
 			</a>
 			<a href="settings.php" title="Settings">
 				<i class="fa fa-cog fa-lg"></i>
-			</a>
-			<a href="javascript:void(0);" id="theme_toggle" class="theme_toggle_btn" title="Toggle Dark/Light Mode">
-				<i class="fa fa-moon-o fa-lg" id="theme_toggle_icon"></i>
 			</a>
 			<a id="logout_button" href="includes/handlers/logout.php">
 				<i class="fa fa-sign-out fa-lg"></i>

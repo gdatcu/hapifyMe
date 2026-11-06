@@ -31,26 +31,6 @@ $(document).ready(function() {
 
 	});
 
-	// Theme Toggle
-	function updateThemeIcon(theme) {
-		if (theme === 'dark') {
-			$('#theme_toggle_icon').removeClass('fa-moon-o').addClass('fa-sun-o');
-		} else {
-			$('#theme_toggle_icon').removeClass('fa-sun-o').addClass('fa-moon-o');
-		}
-	}
-
-	var currentTheme = $('html').attr('data-theme') || localStorage.getItem('hapify_theme') || 'light';
-	updateThemeIcon(currentTheme);
-
-	$('#theme_toggle').on('click', function(e) {
-		e.preventDefault();
-		var theme = $('html').attr('data-theme') === 'dark' ? 'light' : 'dark';
-		$('html').attr('data-theme', theme);
-		localStorage.setItem('hapify_theme', theme);
-		updateThemeIcon(theme);
-	});
-
 	// Modern Post Composer: auto-expand and character counter
 	$('#post_text').on('input', function() {
 		this.style.height = 'auto';

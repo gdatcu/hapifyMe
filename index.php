@@ -48,95 +48,80 @@ if(isset($_POST['post'])){
 }
 
  ?>
-	<div class="user_details column">
-		<a href="<?php echo $userLoggedIn; ?>">  <img src="<?php echo $user['profile_pic']; ?>"> </a>
+	<div class="feed_container">
+		<div class="sidebar_column">
+			<div class="user_details column">
+				<a href="<?php echo $userLoggedIn; ?>" class="user_profile_avatar_link">
+					<img src="<?php echo (!empty($user['profile_pic']) && file_exists($user['profile_pic'])) ? $user['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" alt="Profile picture">
+				</a>
 
-		<div class="user_details_left_right">
-			<a href="<?php echo $userLoggedIn; ?>">
-			<?php 
-			echo $user["first_name"] . " " . $user["last_name"];
+				<div class="user_details_info">
+					<a href="<?php echo $userLoggedIn; ?>" class="user_name_link">
+						<?php echo htmlspecialchars($user["first_name"] . " " . $user["last_name"]); ?>
+					</a>
+					<div class="user_stats_badges">
+						<span class="user_stat_badge"><i class="fa fa-pencil"></i> Posts: <?php echo $user["num_posts"]; ?></span>
+						<span class="user_stat_badge"><i class="fa fa-heart"></i> Likes: <?php echo $user["num_likes"]; ?></span>
+					</div>
+				</div>
+			</div>
 
-			 ?>
-			</a>
-			<br>
-			<?php echo "Posts: " . $user["num_posts"]. "<br>"; 
-			echo "Likes: " . $user["num_likes"];
-
-			?>
+			<div class="trends_details column">
+				<h4><i class="fa fa-line-chart"></i> Trending Words</h4>
+				<div class="trends">
+					<?php 
+					$query = mysqli_query($con, "SELECT * FROM trends ORDER BY hits DESC LIMIT 9");
+					foreach ($query as $row) {
+						$word = $row['title'];
+						$word_dot = strlen($word) >= 14 ? "..." : "";
+						$trimmed_word = str_split($word, 14)[0];
+						echo "<span class='trend_tag'>#" . htmlspecialchars($trimmed_word . $word_dot) . "</span>";
+					}
+					?>
+				</div>
+			</div>
 		</div>
 
-	</div>
+		<div class="main_column column">
+			<div class="composer_card">
+				<form class="post_form modern_post_form" action="index.php" method="POST" enctype="multipart/form-data">
+					<div class="composer_top">
+						<img class="composer_avatar" src="<?php echo (!empty($user['profile_pic']) && file_exists($user['profile_pic'])) ? $user['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>" onerror="this.src='assets/images/profile_pics/defaults/head_deep_blue.png'" alt="<?php echo htmlspecialchars($user['first_name']); ?>">
+						<div class="composer_input_box">
+							<textarea name="post_text" id="post_text" placeholder="Got something to say, <?php echo htmlspecialchars($user['first_name']); ?>?" rows="2"></textarea>
+						</div>
+					</div>
 
-	<div class="main_column column">
-		<div class="composer_card">
-			<form class="post_form modern_post_form" action="index.php" method="POST" enctype="multipart/form-data">
-				<div class="composer_top">
-					<img class="composer_avatar" src="<?php echo $user['profile_pic']; ?>" alt="<?php echo htmlspecialchars($user['first_name']); ?>">
-					<div class="composer_input_box">
-						<textarea name="post_text" id="post_text" placeholder="Got something to say, <?php echo htmlspecialchars($user['first_name']); ?>?" rows="2"></textarea>
+					<!-- Live Image Preview Container -->
+					<div id="image_preview_wrapper" class="image_preview_wrapper" style="display: none;">
+						<div class="image_preview_inner">
+							<img id="image_preview" src="" alt="Selected attachment preview">
+							<button type="button" id="remove_image_btn" class="remove_image_btn" title="Remove image">&times;</button>
+						</div>
+						<div id="preview_filename" class="preview_filename"></div>
 					</div>
-				</div>
 
-				<!-- Live Image Preview Container -->
-				<div id="image_preview_wrapper" class="image_preview_wrapper" style="display: none;">
-					<div class="image_preview_inner">
-						<img id="image_preview" src="" alt="Selected attachment preview">
-						<button type="button" id="remove_image_btn" class="remove_image_btn" title="Remove image">&times;</button>
+					<div class="composer_bottom">
+						<div class="composer_actions">
+							<input type="file" name="fileToUpload" id="fileToUpload" accept="image/jpeg,image/png,image/jpg" style="display:none;">
+							<label for="fileToUpload" class="composer_action_btn" title="Add a Photo">
+								<i class="fa fa-picture-o"></i> <span>Photo</span>
+							</label>
+						</div>
+						<div class="composer_submit_area">
+							<span id="char_counter" class="char_counter">0 / 280</span>
+							<button type="submit" name="post" id="post_button" class="post_submit_btn">
+								<i class="fa fa-paper-plane"></i> <span>Post</span>
+							</button>
+						</div>
 					</div>
-					<div id="preview_filename" class="preview_filename"></div>
-				</div>
+				</form>
+			</div>
 
-				<div class="composer_bottom">
-					<div class="composer_actions">
-						<input type="file" name="fileToUpload" id="fileToUpload" accept="image/jpeg,image/png,image/jpg" style="display:none;">
-						<label for="fileToUpload" class="composer_action_btn" title="Add a Photo">
-							<i class="fa fa-picture-o"></i> <span>Photo</span>
-						</label>
-					</div>
-					<div class="composer_submit_area">
-						<span id="char_counter" class="char_counter">0 / 280</span>
-						<button type="submit" name="post" id="post_button" class="post_submit_btn">
-							<i class="fa fa-paper-plane"></i> <span>Post</span>
-						</button>
-					</div>
-				</div>
-			</form>
+			<div class="posts_area"></div>
+			<img id="loading" src="assets/images/icons/loading.gif">
 		</div>
-
-		<div class="posts_area"></div>
-		<img id="loading" src="assets/images/icons/loading.gif">
-
-
-	</div>
-
-	<div class="user_details column">
-
-<h4>Trending words</h4>
-
-<div class="trends">
-	<?php 
-	$query = mysqli_query($con, "SELECT * FROM trends ORDER BY hits DESC LIMIT 9");
-
-	foreach ($query as $row) {
-		
-		$word = $row['title'];
-		$word_dot = strlen($word) >= 14 ? "..." : "";
-
-		$trimmed_word = str_split($word, 14);
-		$trimmed_word = $trimmed_word[0];
-
-		echo "<div style'padding: 1px'>";
-		echo $trimmed_word . $word_dot;
-		echo "<br></div><br>";
-
-
-	}
-
-	?>
-</div>
-
-
-</div>
+	</div><!-- .feed_container -->
 
 	<script>
 	var userLoggedIn = '<?php echo $userLoggedIn; ?>';
