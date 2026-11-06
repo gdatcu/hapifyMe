@@ -44,6 +44,7 @@ $total_posts = (int)($count_row['total'] ?? 0);
 
 		<nav class="quick_nav_card modern_card">
 			<a href="index.php" class="nav_pill"><i class="fa fa-arrow-left"></i> <span>Main Feed</span></a>
+			<a href="saved.php" class="nav_pill"><i class="fa fa-bookmark-o"></i> <span>Saved Posts</span></a>
 			<a href="search.php" class="nav_pill"><i class="fa fa-compass"></i> <span>Explore People</span></a>
 			<a href="friends.php" class="nav_pill"><i class="fa fa-users"></i> <span>Friends</span></a>
 			<a href="<?php echo htmlspecialchars($userLoggedIn); ?>" class="nav_pill"><i class="fa fa-id-badge"></i> <span>My Profile</span></a>

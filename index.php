@@ -89,6 +89,7 @@ if(isset($_POST['post'])){
 			<nav class="quick_nav_card modern_card">
 				<div class="nav_section_label">NAVIGATION</div>
 				<a href="index.php" class="nav_pill active"><i class="fa fa-terminal"></i> <span>Feed</span></a>
+				<a href="saved.php" class="nav_pill"><i class="fa fa-bookmark-o"></i> <span>Saved Posts</span></a>
 				<a href="messages.php" class="nav_pill">
 					<i class="fa fa-commenting-o"></i> <span>Messages</span>
 					<?php if($num_messages > 0) echo '<span class="nav_badge mono_num">' . $num_messages . '</span>'; ?>

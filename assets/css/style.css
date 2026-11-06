@@ -3577,6 +3577,40 @@ nav a i {
 	font-weight: 600;
 }
 
+.post_save_btn {
+	background: transparent;
+	border: none;
+	padding: 6px 12px;
+	border-radius: var(--radius-md);
+	font-size: 13.5px;
+	font-weight: 500;
+	color: var(--text-muted);
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	transition: all 0.15s ease;
+}
+
+.post_save_btn:hover {
+	background: var(--bg-hover);
+	color: #f59e0b;
+}
+
+.post_save_btn.saved {
+	color: #f59e0b;
+	font-weight: 600;
+}
+
+.post_save_btn i {
+	font-size: 13.5px;
+	transition: transform 0.15s ease;
+}
+
+.post_save_btn:active i {
+	transform: scale(1.2);
+}
+
 /* Floating Back To Top Button */
 .back_to_top_btn {
 	position: fixed;
@@ -4091,6 +4125,89 @@ nav a i {
 	color: var(--primary);
 	font-weight: 700;
 }
+
+/* Saved Posts View */
+.saved_hero_card {
+	padding: 20px 24px;
+	margin-bottom: 20px;
+	background: var(--bg-card);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-sm);
+}
+
+.saved_hero_top {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.saved_icon_wrap {
+	width: 48px;
+	height: 48px;
+	border-radius: 12px;
+	background: rgba(245, 158, 11, 0.12);
+	color: #f59e0b;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 22px;
+}
+
+.saved_hero_title {
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--text-main);
+	margin: 0 0 4px 0;
+}
+
+.saved_hero_sub {
+	font-size: 13.5px;
+	color: var(--text-muted);
+	margin: 0;
+}
+
+.saved_meta_chips {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 14px;
+	padding-top: 14px;
+	border-top: 1px solid var(--border-subtle);
+}
+
+.saved_chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 12px;
+	border-radius: var(--radius-full);
+	background: var(--bg-hover);
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.saved_back_btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: #f59e0b;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none !important;
+	padding: 6px 14px;
+	border-radius: var(--radius-pill);
+	background: rgba(245, 158, 11, 0.08);
+	transition: all 0.15s ease;
+}
+
+.saved_back_btn:hover {
+	background: rgba(245, 158, 11, 0.18);
+	color: #d97706;
+	transform: translateX(-2px);
+}
+
 
 
 

@@ -63,6 +63,22 @@ class Post {
 				</div>";
 	}
 
+	public function isPostSaved($id, $username) {
+		$check = mysqli_query($this->con, "SELECT id FROM saved_posts WHERE username='$username' AND post_id='$id'");
+		return (mysqli_num_rows($check) > 0);
+	}
+
+	public function getSaveButtonHtml($id, $userLoggedIn) {
+		$is_saved = $this->isPostSaved($id, $userLoggedIn);
+		$saved_cls = $is_saved ? "saved" : "";
+		$icon = $is_saved ? "fa-bookmark" : "fa-bookmark-o";
+		$label = $is_saved ? "Saved" : "Save";
+		$title = $is_saved ? "Remove from saved" : "Save post";
+		return "<button type='button' class='post_save_btn $saved_cls' data-post-id='$id' onclick='toggleSavePost($id, this, event)' title='$title'>
+					<i class='fa $icon'></i> <span>$label</span>
+				</button>";
+	}
+
 	public function submitPost($body, $user_to, $imageName) {
 		$body = strip_tags($body); //removes html tags 
 		$body = mysqli_real_escape_string($this->con, $body);
@@ -278,7 +294,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_share_btn, .delete_button, .postedImage").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .postedImage").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -398,6 +414,7 @@ $stopWords = "a about above across after again against all almost alone along al
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
 									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
+									" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
 									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
 										<i class='fa fa-share-alt'></i> <span>Share</span>
 									</button>
@@ -480,7 +497,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_share_btn, .delete_button, .postedImage").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .postedImage").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -596,6 +613,7 @@ $stopWords = "a about above across after again against all almost alone along al
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
 									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
+									" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
 									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
 										<i class='fa fa-share-alt'></i> <span>Share</span>
 									</button>
@@ -676,7 +694,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_share_btn, .delete_button, .postedImage").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .postedImage").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -792,6 +810,7 @@ $stopWords = "a about above across after again against all almost alone along al
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
 									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
+									" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
 									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
 										<i class='fa fa-share-alt'></i> <span>Share</span>
 									</button>
@@ -908,6 +927,7 @@ $stopWords = "a about above across after again against all almost alone along al
 							<div class='newsfeedPostOptions'>
 								<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
 								" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
+								" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
 								<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
 									<i class='fa fa-share-alt'></i> <span>Share</span>
 								</button>
@@ -930,6 +950,143 @@ $stopWords = "a about above across after again against all almost alone along al
 						<i class='fa fa-hashtag fa-3x' style='color:var(--text-light); margin-bottom:12px;'></i>
 						<h4>No posts found</h4>
 						<p style='color:var(--text-muted);'>No posts found with hashtag <strong>#$clean_tag</strong>. Be the first to use it!</p>
+					 </div>";
+		}
+
+		echo $str;
+	}
+
+
+	public function loadSavedPosts($data, $limit) {
+		$page = $data['page'] ?? 1; 
+		$userLoggedIn = $this->user_obj->getUsername();
+
+		if($page == 1) 
+			$start = 0;
+		else 
+			$start = ($page - 1) * $limit;
+
+		$str = "";
+		$data_query = mysqli_query($this->con, "SELECT p.*, sp.date_saved FROM saved_posts sp JOIN posts p ON sp.post_id = p.id WHERE sp.username='$userLoggedIn' AND p.deleted='no' ORDER BY sp.id DESC");
+
+		if(mysqli_num_rows($data_query) > 0) {
+			$num_iterations = 0;
+			$count = 1;
+
+			while($row = mysqli_fetch_array($data_query)) {
+				$id = $row['id'];
+				$body = $row['body'];
+				$added_by = $row['added_by'];
+				$date_time = $row['date_added'];
+				$imagePath = $row['image'] ?? '';
+
+				$added_by_obj = new User($this->con, $added_by);
+				if($added_by_obj->isClosed()) {
+					continue;
+				}
+
+				if($num_iterations++ < $start)
+					continue; 
+
+				if($count > $limit) {
+					break;
+				}
+				else {
+					$count++;
+				}
+
+				$delete_button = ($userLoggedIn == $added_by) ? "<button type='button' class='delete_button btn-danger' data-id='$id' id='post$id' title='Delete post'><i class='fa fa-times'></i></button>" : "";
+
+				$first_name = $added_by_obj->getFirstAndLastName();
+				$profile_pic = $added_by_obj->getProfilePic();
+
+				$time_message = "";
+				$date_time_now = date('Y-m-d H:i:s');
+				$start_date = new DateTime($date_time);
+				$end_date = new DateTime($date_time_now);
+				$interval = $start_date->diff($end_date);
+				if($interval->y >= 1) $time_message = ($interval->y == 1) ? '1 year ago' : $interval->y . ' years ago';
+				else if ($interval->m >= 1) $time_message = ($interval->d == 0) ? '1 month ago' : $interval->m . ' months ago';
+				else if($interval->d >= 1) $time_message = ($interval->d == 1) ? 'Yesterday' : $interval->d . ' days ago';
+				else if($interval->h >= 1) $time_message = ($interval->h == 1) ? '1 hour ago' : $interval->h . ' hours ago';
+				else if($interval->i >= 1) $time_message = ($interval->i == 1) ? '1 minute ago' : $interval->i . ' minutes ago';
+				else $time_message = ($interval->s < 30) ? 'Just now' : $interval->s . ' seconds ago';
+
+				if(!empty($imagePath)) {
+					$imageDiv = "<div class='postedImage' data-lightbox='$imagePath' title='Click to view full size'>
+									<img src='$imagePath' class='post_img_preview' alt='Post attachment'>
+									<span class='post_img_zoom_hint'><i class='fa fa-search-plus'></i></span>
+								</div>";
+				} else {
+					$imageDiv = "";
+				}
+
+				$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
+				$comments_check_num = mysqli_num_rows($comments_check);
+
+				?>
+				<script> 
+					function toggle<?php echo $id; ?>() {
+						var target = $(event.target);
+						if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .postedImage").length) {
+							var element = document.getElementById("toggleComment<?php echo $id; ?>");
+							if(element.style.display == "block") {
+								element.style.display = "none";
+							} else {
+								element.style.display = "block";
+								var iframe = document.getElementById("comment_iframe_<?php echo $id; ?>");
+								if (iframe && (!iframe.src || iframe.src === "about:blank")) {
+									iframe.src = iframe.getAttribute("data-src");
+								}
+							}
+						}
+					}
+				</script>
+				<?php
+
+				$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
+							<div class='post_profile_pic'>
+								<img src='$profile_pic' width='50' height='50' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
+							</div>
+
+							<div class='posted_by' style='color:#ACACAC;'>
+								<a href='$added_by'> $first_name </a> &nbsp;&nbsp;&nbsp;&nbsp;$time_message
+								$delete_button
+							</div>
+							<div id='post_body'>
+								<span class='post_body_content'>" . self::formatPostBody($body) . "</span>
+								<br>
+								$imageDiv
+								<br>
+								<br>
+							</div>
+
+							<div class='newsfeedPostOptions'>
+								<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
+								" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
+								" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
+								<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
+									<i class='fa fa-share-alt'></i> <span>Share</span>
+								</button>
+							</div>
+
+						</div>
+						<div class='post_comment' id='toggleComment$id' style='display:none;'>
+							<iframe data-src='comment_frame.php?post_id=$id' src='about:blank' id='comment_iframe_$id' frameborder='0'></iframe>
+						</div>
+						<hr>";
+			}
+
+			if($count > $limit) 
+				$str .= "<input type='hidden' class='nextPage' value='" . ($page + 1) . "'>
+							<input type='hidden' class='noMorePosts' value='false'>";
+			else 
+				$str .= "<input type='hidden' class='noMorePosts' value='true'><p style='text-align: center; color: var(--text-muted); font-size:13.5px; padding: 16px 0;'>No more saved posts to show</p>";
+		} else {
+			$str .= "<div class='no_posts_card modern_card' style='text-align:center; padding:40px 20px;'>
+						<i class='fa fa-bookmark-o fa-3x' style='color:var(--text-light); margin-bottom:12px;'></i>
+						<h4 style='font-size:18px; font-weight:700; margin-bottom:6px;'>No saved posts yet</h4>
+						<p style='color:var(--text-muted); font-size:14px; max-width:400px; margin:0 auto;'>Posts you bookmark by clicking the <strong>Save</strong> button will appear here in your private collection.</p>
 					 </div>";
 		}
 

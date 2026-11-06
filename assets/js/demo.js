@@ -315,6 +315,92 @@ function copyPostLink(postId, btn, ev) {
 	}
 }
 
+function toggleSavePost(postId, btn, ev) {
+	var e = ev || window.event;
+	if (e) {
+		if (typeof e.stopPropagation === "function") e.stopPropagation();
+		if (typeof e.preventDefault === "function") e.preventDefault();
+	}
+	var $btn = $(btn);
+	var isSaved = $btn.hasClass("saved");
+
+	// Optimistic UI toggle
+	if (isSaved) {
+		$btn.removeClass("saved");
+		$btn.find("i").removeClass("fa-bookmark").addClass("fa-bookmark-o");
+		$btn.find("span").text("Save");
+		$btn.attr("title", "Save post");
+	} else {
+		$btn.addClass("saved");
+		$btn.find("i").removeClass("fa-bookmark-o").addClass("fa-bookmark");
+		$btn.find("span").text("Saved");
+		$btn.attr("title", "Remove from saved");
+	}
+
+	$.ajax({
+		url: "includes/handlers/ajax_save_post.php",
+		type: "POST",
+		data: { post_id: postId },
+		dataType: "json",
+		success: function(response) {
+			if (response && response.status === 'success') {
+				if (response.saved) {
+					$btn.addClass("saved");
+					$btn.find("i").removeClass("fa-bookmark-o").addClass("fa-bookmark");
+					$btn.find("span").text("Saved");
+					$btn.attr("title", "Remove from saved");
+				} else {
+					$btn.removeClass("saved");
+					$btn.find("i").removeClass("fa-bookmark").addClass("fa-bookmark-o");
+					$btn.find("span").text("Save");
+					$btn.attr("title", "Save post");
+
+					// If on saved.php and unsaved a post, smoothly animate removal
+					if (window.location.pathname.indexOf("saved.php") !== -1) {
+						var $post = $btn.closest(".status_post");
+						var $commentBox = $post.next(".post_comment");
+						var $hr = $commentBox.next("hr");
+						$post.add($commentBox).add($hr).slideUp(300, function() {
+							$(this).remove();
+							var remaining = $(".posts_area .status_post").length;
+							var $counter = $("#saved_posts_counter");
+							if ($counter.length) {
+								$counter.text(remaining);
+							}
+							if (remaining === 0) {
+								location.reload();
+							}
+						});
+					}
+				}
+			} else {
+				// Revert on error
+				if (isSaved) {
+					$btn.addClass("saved");
+					$btn.find("i").removeClass("fa-bookmark-o").addClass("fa-bookmark");
+					$btn.find("span").text("Saved");
+				} else {
+					$btn.removeClass("saved");
+					$btn.find("i").removeClass("fa-bookmark").addClass("fa-bookmark-o");
+					$btn.find("span").text("Save");
+				}
+			}
+		},
+		error: function() {
+			// Revert on network failure
+			if (isSaved) {
+				$btn.addClass("saved");
+				$btn.find("i").removeClass("fa-bookmark-o").addClass("fa-bookmark");
+				$btn.find("span").text("Saved");
+			} else {
+				$btn.removeClass("saved");
+				$btn.find("i").removeClass("fa-bookmark").addClass("fa-bookmark-o");
+				$btn.find("span").text("Save");
+			}
+		}
+	});
+}
+
 // Floating Back to Top Button & Reaction Interactions
 $(document).ready(function() {
 	// Reactions hover & mobile touch activation

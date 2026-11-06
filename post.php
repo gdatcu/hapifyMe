@@ -36,6 +36,7 @@ $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 		<nav class="quick_nav_card modern_card">
 			<a href="index.php" class="nav_pill"><i class="fa fa-arrow-left"></i> <span>Back to Feed</span></a>
+			<a href="saved.php" class="nav_pill"><i class="fa fa-bookmark-o"></i> <span>Saved Posts</span></a>
 		</nav>
 	</aside>
 
