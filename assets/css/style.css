@@ -2832,3 +2832,153 @@ img.profilePicSmall {
 	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
 	gap: 16px;
 }
+
+/* =========================================================
+   Upload & Crop Page
+   ========================================================= */
+.upload_page_container {
+	max-width: 760px;
+	margin: 20px auto 40px auto;
+	padding: 0 16px;
+}
+
+.upload_card {
+	padding: 32px;
+	border-radius: var(--radius-xl);
+	text-align: center;
+}
+
+.upload_title {
+	font-size: 22px;
+	font-weight: 800;
+	color: var(--text-main);
+	margin: 0 0 8px 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+}
+
+.upload_subtitle {
+	color: var(--text-muted);
+	font-size: 14px;
+	margin: 0 0 24px 0;
+}
+
+.upload_dropzone {
+	border: 2px dashed var(--border-hover);
+	background: var(--bg-card-subtle);
+	border-radius: var(--radius-lg);
+	padding: 42px 24px;
+	cursor: pointer;
+	transition: all 0.2s ease;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: 24px;
+}
+
+.upload_dropzone:hover {
+	border-color: var(--primary);
+	background: rgba(99, 102, 241, 0.05);
+	transform: translateY(-2px);
+}
+
+.upload_icon {
+	font-size: 46px;
+	color: var(--primary);
+	margin-bottom: 14px;
+}
+
+.dropzone_prompt {
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--text-main);
+	margin: 0 0 6px 0;
+}
+
+.dropzone_sub {
+	font-size: 13px;
+	color: var(--text-light);
+	margin: 0;
+}
+
+.file_name_tag {
+	margin-top: 14px;
+	background: rgba(99, 102, 241, 0.12);
+	color: var(--primary);
+	border: 1px solid rgba(99, 102, 241, 0.3);
+	padding: 6px 14px;
+	border-radius: var(--radius-pill);
+	font-size: 13px;
+	font-weight: 700;
+	font-family: var(--font-mono);
+}
+
+.upload_actions {
+	display: flex;
+	justify-content: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.upload_actions .action_btn,
+.crop_controls .action_btn {
+	width: auto;
+	min-width: 140px;
+}
+
+.crop_workspace {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 20px;
+}
+
+.crop_header h4 {
+	font-size: 18px;
+	font-weight: 800;
+	margin: 0 0 6px 0;
+	color: var(--text-main);
+}
+
+.crop_header p {
+	font-size: 13px;
+	color: var(--text-muted);
+	margin: 0;
+}
+
+.crop_canvas_wrap {
+	max-width: 100%;
+	overflow-x: auto;
+	padding: 12px;
+	background: var(--bg-card-subtle);
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-lg);
+	display: inline-flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.crop_canvas_wrap img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+	border-radius: var(--radius-sm);
+}
+
+.jcrop-holder {
+	margin: 0 auto !important;
+	direction: ltr;
+	text-align: left;
+}
+
+.crop_controls {
+	display: flex;
+	justify-content: center;
+	gap: 12px;
+	flex-wrap: wrap;
+	width: 100%;
+}
+
