@@ -265,7 +265,7 @@ class Post {
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_share_btn, .delete_button").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_share_btn, .delete_button, .postedImage").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -350,9 +350,11 @@ class Post {
 						}
 					}
 
-					if($imagePath != "") {
-						$imageDiv = "<div class='postedImage'>
-										<img src='$imagePath'>
+					$imagePath = $row['image'] ?? '';
+					if(!empty($imagePath)) {
+						$imageDiv = "<div class='postedImage' data-lightbox='$imagePath' title='Click to view full size'>
+										<img src='$imagePath' class='post_img_preview' alt='Post attachment'>
+										<span class='post_img_zoom_hint'><i class='fa fa-search-plus'></i></span>
 									</div>";
 					}
 					else {
@@ -465,7 +467,7 @@ class Post {
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_share_btn, .delete_button").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_share_btn, .delete_button, .postedImage").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -550,6 +552,17 @@ class Post {
 						}
 					}
 
+					$imagePath = $row['image'] ?? '';
+					if(!empty($imagePath)) {
+						$imageDiv = "<div class='postedImage' data-lightbox='$imagePath' title='Click to view full size'>
+										<img src='$imagePath' class='post_img_preview' alt='Post attachment'>
+										<span class='post_img_zoom_hint'><i class='fa fa-search-plus'></i></span>
+									</div>";
+					}
+					else {
+						$imageDiv = "";
+					}
+
 					$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
 								<div class='post_profile_pic'>
 									<img src='$profile_pic' width='50' height='50' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
@@ -560,8 +573,9 @@ class Post {
 									$delete_button
 								</div>
 								<div id='post_body'>
-									$body
+									<span class='post_body_content'>$body</span>
 									<br>
+									$imageDiv
 									<br>
 									<br>
 								</div>
@@ -649,7 +663,7 @@ class Post {
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_share_btn, .delete_button").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_share_btn, .delete_button, .postedImage").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -734,6 +748,17 @@ class Post {
 						}
 					}
 
+					$imagePath = $row['image'] ?? '';
+					if(!empty($imagePath)) {
+						$imageDiv = "<div class='postedImage' data-lightbox='$imagePath' title='Click to view full size'>
+										<img src='$imagePath' class='post_img_preview' alt='Post attachment'>
+										<span class='post_img_zoom_hint'><i class='fa fa-search-plus'></i></span>
+									</div>";
+					}
+					else {
+						$imageDiv = "";
+					}
+
 					$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
 								<div class='post_profile_pic'>
 									<img src='$profile_pic' width='50' height='50' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
@@ -744,8 +769,9 @@ class Post {
 									$delete_button
 								</div>
 								<div id='post_body'>
-									$body
+									<span class='post_body_content'>$body</span>
 									<br>
+									$imageDiv
 									<br>
 									<br>
 								</div>

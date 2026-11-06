@@ -256,3 +256,22 @@ else {
 	<button type="button" id="back_to_top" class="back_to_top_btn" title="Back to top" aria-label="Back to top">
 		<i class="fa fa-chevron-up"></i>
 	</button>
+
+	<!-- Fullscreen Image Lightbox Modal -->
+	<div id="hapify_lightbox" class="hapify_lightbox" style="display:none;" role="dialog" aria-modal="true" aria-label="Image Preview">
+		<div class="lightbox_backdrop"></div>
+		<div class="lightbox_topbar">
+			<div class="lightbox_actions">
+				<button type="button" id="lightbox_zoom_in" class="lightbox_btn" title="Zoom In"><i class="fa fa-search-plus"></i></button>
+				<button type="button" id="lightbox_zoom_out" class="lightbox_btn" title="Zoom Out"><i class="fa fa-search-minus"></i></button>
+				<button type="button" id="lightbox_zoom_reset" class="lightbox_btn" title="Reset Zoom"><i class="fa fa-refresh"></i></button>
+				<a id="lightbox_download" href="#" target="_blank" download class="lightbox_btn" title="Download High-Res Image"><i class="fa fa-download"></i></a>
+			</div>
+			<button type="button" id="lightbox_close" class="lightbox_btn lightbox_close_btn" title="Close (Esc)"><i class="fa fa-times"></i></button>
+		</div>
+		<div class="lightbox_stage">
+			<div class="lightbox_img_wrap">
+				<img id="lightbox_img" src="" alt="Full view preview">
+			</div>
+		</div>
+	</div>

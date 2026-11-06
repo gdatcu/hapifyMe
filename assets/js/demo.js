@@ -389,4 +389,91 @@ $(document).ready(function() {
 			}
 		});
 	});
+
+	// =========================================================================
+	// Fullscreen Image Lightbox Viewer
+	// =========================================================================
+	var currentZoom = 1;
+	var $lightbox = $("#hapify_lightbox");
+	var $lightboxImg = $("#lightbox_img");
+	var $lightboxWrap = $(".lightbox_img_wrap");
+	var $lightboxDownload = $("#lightbox_download");
+
+	function setZoom(level) {
+		currentZoom = Math.min(3, Math.max(0.6, level));
+		$lightboxWrap.css("transform", "scale(" + currentZoom + ")");
+	}
+
+	function openLightbox(src) {
+		if (!src) return;
+		currentZoom = 1;
+		setZoom(1);
+		$lightboxImg.attr("src", src);
+		$lightboxDownload.attr("href", src);
+		$lightbox.fadeIn(200);
+		$("body").css("overflow", "hidden");
+	}
+
+	function closeLightbox() {
+		$lightbox.fadeOut(180, function() {
+			$lightboxImg.attr("src", "");
+			setZoom(1);
+			$("body").css("overflow", "");
+		});
+	}
+
+	// Delegated click on any post image or element with data-lightbox
+	$(document).on("click", ".postedImage, [data-lightbox]", function(e) {
+		e.stopPropagation();
+		e.preventDefault();
+		var src = $(this).attr("data-lightbox") || $(this).find("img").attr("src") || $(this).attr("src");
+		openLightbox(src);
+	});
+
+	// Close controls
+	$("#lightbox_close, .lightbox_backdrop").on("click", function(e) {
+		e.stopPropagation();
+		closeLightbox();
+	});
+
+	// Zoom Controls
+	$("#lightbox_zoom_in").on("click", function(e) {
+		e.stopPropagation();
+		setZoom(currentZoom + 0.35);
+	});
+
+	$("#lightbox_zoom_out").on("click", function(e) {
+		e.stopPropagation();
+		setZoom(currentZoom - 0.35);
+	});
+
+	$("#lightbox_zoom_reset").on("click", function(e) {
+		e.stopPropagation();
+		setZoom(1);
+	});
+
+	// Toggle 1x / 1.6x zoom on image click
+	$lightboxImg.on("click", function(e) {
+		e.stopPropagation();
+		if (currentZoom > 1) {
+			setZoom(1);
+		} else {
+			setZoom(1.6);
+		}
+	});
+
+	// Keyboard shortcuts: ESC to close, + / - to zoom
+	$(document).on("keydown", function(e) {
+		if ($lightbox.is(":visible")) {
+			if (e.key === "Escape" || e.keyCode === 27) {
+				closeLightbox();
+			} else if (e.key === "+" || e.key === "=") {
+				setZoom(currentZoom + 0.35);
+			} else if (e.key === "-" || e.key === "_") {
+				setZoom(currentZoom - 0.35);
+			} else if (e.key === "0") {
+				setZoom(1);
+			}
+		}
+	});
 });
