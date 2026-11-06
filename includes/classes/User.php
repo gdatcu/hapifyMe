@@ -1,14 +1,25 @@
 <?php
 class User {
+	private static $cache = [];
 	private $user;
 	private $con;
 	private $userFound;
 
 	public function __construct($con, $user){
 		$this->con = $con;
-		$user_details_query = mysqli_query($con, "SELECT * FROM users WHERE username='$user'");
-		$this->user = mysqli_fetch_array($user_details_query);
-		$this->userFound = ($this->user !== null);  // Check if user was found
+		if (isset(self::$cache[$user])) {
+			$this->user = self::$cache[$user];
+		} else {
+			$escaped = mysqli_real_escape_string($con, (string)$user);
+			$user_details_query = mysqli_query($con, "SELECT * FROM users WHERE username='$escaped'");
+			$this->user = mysqli_fetch_array($user_details_query);
+			self::$cache[$user] = $this->user;
+		}
+		$this->userFound = ($this->user !== null && is_array($this->user));
+	}
+
+	public static function clearCache() {
+		self::$cache = [];
 	}
 
 	public function userExists() {
@@ -24,33 +35,25 @@ class User {
 	}
 
 	public function getNumberOfFriendRequest() {
+		if (!$this->userFound) return 0;
 		$username = $this->user['username'];
-		$query = mysqli_query($this->con, "SELECT * FROM friend_requests WHERE user_to='$username'");
+		$query = mysqli_query($this->con, "SELECT id FROM friend_requests WHERE user_to='$username'");
 		return mysqli_num_rows($query);
 	}
 
 	public function getNumPosts() {
 		if (!$this->userFound) return 0;
-		$username = $this->user['username'];
-		$query = mysqli_query($this->con, "SELECT num_posts FROM users WHERE username='$username'");
-		$row = mysqli_fetch_array($query);
-		return $row['num_posts'] ?? 0;
+		return (int)($this->user['num_posts'] ?? 0);
 	}
 
 	public function getFirstAndLastName() {
 		if (!$this->userFound) return "Unknown User";
-		$username = $this->user['username'];
-		$query = mysqli_query($this->con, "SELECT first_name, last_name FROM users WHERE username='$username'");
-		$row = mysqli_fetch_array($query);
-		return ($row['first_name'] ?? '') . " " . ($row['last_name'] ?? '');
+		return trim(($this->user['first_name'] ?? '') . " " . ($this->user['last_name'] ?? ''));
 	}
 
 	public function getProfilePic() {
 		if (!$this->userFound) return "assets/images/profile_pics/defaults/head_deep_blue.png";
-		$username = $this->user['username'];
-		$query = mysqli_query($this->con, "SELECT profile_pic FROM users WHERE username='$username'");
-		$row = mysqli_fetch_array($query);
-		$pic = $row['profile_pic'] ?? '';
+		$pic = $this->user['profile_pic'] ?? '';
 		if ($pic == '' || !file_exists(__DIR__ . '/../../' . $pic)) {
 			return "assets/images/profile_pics/defaults/head_deep_blue.png";
 		}
@@ -59,18 +62,12 @@ class User {
 
 	public function getFriendArray() {
 		if (!$this->userFound) return "";
-		$username = $this->user['username'];
-		$query = mysqli_query($this->con, "SELECT friend_array FROM users WHERE username='$username'");
-		$row = mysqli_fetch_array($query);
-		return $row['friend_array'] ?? "";
+		return $this->user['friend_array'] ?? "";
 	}
 
 	public function isClosed() {
 		if (!$this->userFound) return false;
-		$username = $this->user['username'];
-		$query = mysqli_query($this->con, "SELECT user_closed FROM users WHERE username='$username'");
-		$row = mysqli_fetch_array($query);
-		return ($row['user_closed'] ?? '') === 'yes';
+		return ($this->user['user_closed'] ?? '') === 'yes';
 	}
 
 	public function isFriend($username_to_check) {

@@ -216,3 +216,31 @@ function getLiveSearchUsers(value, user) {
 
 
 
+
+function togglePostLike(postId, btn) {
+	var $btn = $(btn);
+	var isLiked = $btn.hasClass("liked");
+	var $icon = $btn.find("i");
+	var $label = $btn.find(".like_count_label");
+
+	if (isLiked) {
+		$btn.removeClass("liked");
+		$icon.removeClass("fa-heart").addClass("fa-heart-o");
+	} else {
+		$btn.addClass("liked");
+		$icon.removeClass("fa-heart-o").addClass("fa-heart");
+	}
+
+	$.post("includes/handlers/ajax_like.php", { post_id: postId }, function(response) {
+		if (response && response.status === 'success') {
+			$label.text(response.label);
+			if (response.liked) {
+				$btn.addClass("liked");
+				$icon.removeClass("fa-heart-o").addClass("fa-heart");
+			} else {
+				$btn.removeClass("liked");
+				$icon.removeClass("fa-heart").addClass("fa-heart-o");
+			}
+		}
+	}, "json");
+}

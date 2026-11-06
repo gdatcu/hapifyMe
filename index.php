@@ -146,8 +146,13 @@ if(isset($_POST['post'])){
 				</form>
 			</div>
 
-			<div class="posts_area"></div>
-			<img id="loading" src="assets/images/icons/loading.gif" alt="Loading posts...">
+			<div class="posts_area">
+				<?php 
+				$post_obj = new Post($con, $userLoggedIn);
+				$post_obj->loadPostsFriends(['page' => 1], 10);
+				?>
+			</div>
+			<img id="loading" src="assets/images/icons/loading.gif" alt="Loading posts..." style="display:none;">
 		</main>
 
 		<!-- Right Column: Trending & Community Widgets -->
@@ -182,53 +187,35 @@ if(isset($_POST['post'])){
 	var userLoggedIn = '<?php echo $userLoggedIn; ?>';
 
 	$(document).ready(function() {
-
-		$('#loading').show();
-
-		//Original ajax request for loading first posts 
-		$.ajax({
-			url: "includes/handlers/ajax_load_posts.php",
-			type: "POST",
-			data: "page=1&userLoggedIn=" + userLoggedIn,
-			cache:false,
-
-			success: function(data) {
-				$('#loading').hide();
-				$('.posts_area').html(data);
-			}
-		});
+		var inProgress = false;
 
 		$(window).scroll(function() {
-			var height = $('.posts_area').height(); //Div containing posts
-			var scroll_top = $(this).scrollTop();
 			var page = $('.posts_area').find('.nextPage').val();
 			var noMorePosts = $('.posts_area').find('.noMorePosts').val();
 
-			if ((document.body.scrollHeight == document.body.scrollTop + window.innerHeight) && noMorePosts == 'false') {
+			if (!inProgress && (window.innerHeight + window.pageYOffset >= document.body.offsetHeight - 300) && noMorePosts === 'false') {
+				inProgress = true;
 				$('#loading').show();
 
-				var ajaxReq = $.ajax({
+				$.ajax({
 					url: "includes/handlers/ajax_load_posts.php",
 					type: "POST",
 					data: "page=" + page + "&userLoggedIn=" + userLoggedIn,
-					cache:false,
-
+					cache: false,
 					success: function(response) {
-						$('.posts_area').find('.nextPage').remove(); //Removes current .nextpage 
-						$('.posts_area').find('.noMorePosts').remove(); //Removes current .nextpage 
-
+						$('.posts_area').find('.nextPage').remove();
+						$('.posts_area').find('.noMorePosts').remove();
 						$('#loading').hide();
 						$('.posts_area').append(response);
+						inProgress = false;
+					},
+					error: function() {
+						inProgress = false;
+						$('#loading').hide();
 					}
 				});
-
-			} //End if 
-
-			return false;
-
-		}); //End (window).scroll(function())
-
-
+			}
+		});
 	});
 
 	</script>

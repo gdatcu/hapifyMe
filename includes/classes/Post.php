@@ -149,7 +149,12 @@ class Post {
 
 
 		$str = ""; //String to return 
-		$data_query = mysqli_query($this->con, "SELECT * FROM posts WHERE deleted='no' ORDER BY id DESC");
+		$user_logged_obj = new User($this->con, $userLoggedIn);
+		$friends = $user_logged_obj->getFriendsList();
+		$friends[] = $userLoggedIn;
+		$escaped_friends = array_map(function($u) { return "'" . mysqli_real_escape_string($this->con, (string)$u) . "'"; }, $friends);
+		$in_clause = implode(",", $escaped_friends);
+		$data_query = mysqli_query($this->con, "SELECT * FROM posts WHERE deleted='no' AND (added_by IN ($in_clause) OR user_to='$userLoggedIn') ORDER BY id DESC");
 
 		if(mysqli_num_rows($data_query) > 0) {
 
@@ -201,25 +206,26 @@ class Post {
 						$delete_button = "";
 
 
-					$user_details_query = mysqli_query($this->con, "SELECT first_name, last_name, profile_pic FROM users WHERE username='$added_by'");
-					$user_row = mysqli_fetch_array($user_details_query);
-					$first_name = $user_row['first_name'];
-					$last_name = $user_row['last_name'];
-					$profile_pic = (!empty($user_row['profile_pic']) && file_exists(__DIR__ . '/../../' . $user_row['profile_pic'])) ? $user_row['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png';
+					$first_name = $added_by_obj->getFirstAndLastName();
+					$last_name = "";
+					$profile_pic = $added_by_obj->getProfilePic();
 
 
 					?>
 					<script> 
 						function toggle<?php echo $id; ?>() {
-
 							var target = $(event.target);
-							if (!target.is("a")) {
+							if (!target.is("a") && !target.closest(".post_like_btn").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
-
-								if(element.style.display == "block") 
+								if(element.style.display == "block") {
 									element.style.display = "none";
-								else 
+								} else {
 									element.style.display = "block";
+									var iframe = document.getElementById("comment_iframe_<?php echo $id; ?>");
+									if (iframe && (iframe.getAttribute("src") === "about:blank" || !iframe.getAttribute("src"))) {
+										iframe.setAttribute("src", iframe.getAttribute("data-src"));
+									}
+								}
 							}
 						}
 
@@ -228,6 +234,12 @@ class Post {
 
 					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
 					$comments_check_num = mysqli_num_rows($comments_check);
+					$chk_liked = mysqli_query($this->con, "SELECT id FROM likes WHERE username='$userLoggedIn' AND post_id='$id'");
+					$is_liked = (mysqli_num_rows($chk_liked) > 0);
+					$liked_cls = $is_liked ? "liked" : "";
+					$hrt_icon = $is_liked ? "fa-heart" : "fa-heart-o";
+					$num_likes = (int)($row['likes'] ?? 0);
+					$lbl_likes = ($num_likes == 1) ? "1 Like" : $num_likes . " Likes";
 
 
 					//Timeframe
@@ -325,13 +337,15 @@ class Post {
 								</div>
 
 								<div class='newsfeedPostOptions'>
-									<span class='comments_count' id='comments_count_$id'>Comments($comments_check_num)</span>&nbsp;&nbsp;&nbsp;
-									<iframe src='like.php?post_id=$id' scrolling='no'></iframe>
+									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
+									<button type='button' class='post_like_btn $liked_cls' onclick='togglePostLike($id, this)' title='Like post'>
+										<i class='fa $hrt_icon'></i> <span class='like_count_label'>$lbl_likes</span>
+									</button>
 								</div>
 
 							</div>
 							<div class='post_comment' id='toggleComment$id' style='display:none;'>
-								<iframe src='comment_frame.php?post_id=$id' id='comment_iframe' frameborder='0'></iframe>
+								<iframe data-src='comment_frame.php?post_id=$id' src='about:blank' id='comment_iframe_$id' frameborder='0'></iframe>
 							</div>
 							<hr>";
 				}
@@ -428,15 +442,18 @@ class Post {
 					?>
 					<script> 
 						function toggle<?php echo $id; ?>() {
-
 							var target = $(event.target);
-							if (!target.is("a")) {
+							if (!target.is("a") && !target.closest(".post_like_btn").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
-
-								if(element.style.display == "block") 
+								if(element.style.display == "block") {
 									element.style.display = "none";
-								else 
+								} else {
 									element.style.display = "block";
+									var iframe = document.getElementById("comment_iframe_<?php echo $id; ?>");
+									if (iframe && (iframe.getAttribute("src") === "about:blank" || !iframe.getAttribute("src"))) {
+										iframe.setAttribute("src", iframe.getAttribute("data-src"));
+									}
+								}
 							}
 						}
 
@@ -445,6 +462,12 @@ class Post {
 
 					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
 					$comments_check_num = mysqli_num_rows($comments_check);
+					$chk_liked = mysqli_query($this->con, "SELECT id FROM likes WHERE username='$userLoggedIn' AND post_id='$id'");
+					$is_liked = (mysqli_num_rows($chk_liked) > 0);
+					$liked_cls = $is_liked ? "liked" : "";
+					$hrt_icon = $is_liked ? "fa-heart" : "fa-heart-o";
+					$num_likes = (int)($row['likes'] ?? 0);
+					$lbl_likes = ($num_likes == 1) ? "1 Like" : $num_likes . " Likes";
 
 
 					//Timeframe
@@ -528,13 +551,15 @@ class Post {
 								</div>
 
 								<div class='newsfeedPostOptions'>
-									<span class='comments_count' id='comments_count_$id'>Comments($comments_check_num)</span>&nbsp;&nbsp;&nbsp;
-									<iframe src='like.php?post_id=$id' scrolling='no'></iframe>
+									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
+									<button type='button' class='post_like_btn $liked_cls' onclick='togglePostLike($id, this)' title='Like post'>
+										<i class='fa $hrt_icon'></i> <span class='like_count_label'>$lbl_likes</span>
+									</button>
 								</div>
 
 							</div>
 							<div class='post_comment' id='toggleComment$id' style='display:none;'>
-								<iframe src='comment_frame.php?post_id=$id' id='comment_iframe' frameborder='0'></iframe>
+								<iframe data-src='comment_frame.php?post_id=$id' src='about:blank' id='comment_iframe_$id' frameborder='0'></iframe>
 							</div>
 							<hr>";
 
@@ -628,15 +653,18 @@ class Post {
 					?>
 					<script> 
 						function toggle<?php echo $id; ?>() {
-
 							var target = $(event.target);
-							if (!target.is("a")) {
+							if (!target.is("a") && !target.closest(".post_like_btn").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
-
-								if(element.style.display == "block") 
+								if(element.style.display == "block") {
 									element.style.display = "none";
-								else 
+								} else {
 									element.style.display = "block";
+									var iframe = document.getElementById("comment_iframe_<?php echo $id; ?>");
+									if (iframe && (iframe.getAttribute("src") === "about:blank" || !iframe.getAttribute("src"))) {
+										iframe.setAttribute("src", iframe.getAttribute("data-src"));
+									}
+								}
 							}
 						}
 
@@ -645,6 +673,12 @@ class Post {
 
 					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
 					$comments_check_num = mysqli_num_rows($comments_check);
+					$chk_liked = mysqli_query($this->con, "SELECT id FROM likes WHERE username='$userLoggedIn' AND post_id='$id'");
+					$is_liked = (mysqli_num_rows($chk_liked) > 0);
+					$liked_cls = $is_liked ? "liked" : "";
+					$hrt_icon = $is_liked ? "fa-heart" : "fa-heart-o";
+					$num_likes = (int)($row['likes'] ?? 0);
+					$lbl_likes = ($num_likes == 1) ? "1 Like" : $num_likes . " Likes";
 
 
 					//Timeframe
@@ -728,13 +762,15 @@ class Post {
 								</div>
 
 								<div class='newsfeedPostOptions'>
-									<span class='comments_count' id='comments_count_$id'>Comments($comments_check_num)</span>&nbsp;&nbsp;&nbsp;
-									<iframe src='like.php?post_id=$id' scrolling='no'></iframe>
+									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
+									<button type='button' class='post_like_btn $liked_cls' onclick='togglePostLike($id, this)' title='Like post'>
+										<i class='fa $hrt_icon'></i> <span class='like_count_label'>$lbl_likes</span>
+									</button>
 								</div>
 
 							</div>
 							<div class='post_comment' id='toggleComment$id' style='display:none;'>
-								<iframe src='comment_frame.php?post_id=$id' id='comment_iframe' frameborder='0'></iframe>
+								<iframe data-src='comment_frame.php?post_id=$id' src='about:blank' id='comment_iframe_$id' frameborder='0'></iframe>
 							</div>
 							<hr>";
 
