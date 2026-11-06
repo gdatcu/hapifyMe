@@ -1,4 +1,76 @@
 $(document).ready(function() {
+	// =========================================================================
+	// Composer Poll Creator Interactions
+	// =========================================================================
+	var $pollToggleBtn = $("#poll_toggle_btn");
+	var $pollBox = $("#composer_poll_box");
+	var $pollOptionsList = $("#poll_options_list");
+	var $addPollOptBtn = $("#add_poll_option_btn");
+	var $closePollBtn = $("#close_poll_btn");
+
+	if ($pollToggleBtn.length && $pollBox.length) {
+		$pollToggleBtn.on("click", function(e) {
+			e.preventDefault();
+			$pollBox.slideToggle(200, function() {
+				if ($pollBox.is(":visible")) {
+					$("#poll_question").focus();
+					$pollToggleBtn.addClass("active");
+				} else {
+					$pollToggleBtn.removeClass("active");
+				}
+			});
+		});
+
+		$closePollBtn.on("click", function(e) {
+			e.preventDefault();
+			$pollBox.slideUp(200, function() {
+				$pollToggleBtn.removeClass("active");
+				$("#poll_question").val("");
+				$pollOptionsList.find(".poll_opt_input").val("");
+				while ($pollOptionsList.children().length > 2) {
+					$pollOptionsList.children().last().remove();
+				}
+				$addPollOptBtn.show();
+			});
+		});
+
+		$addPollOptBtn.on("click", function(e) {
+			e.preventDefault();
+			var count = $pollOptionsList.children().length;
+			if (count < 4) {
+				var newNum = count + 1;
+				var $newOpt = $(
+					'<div class="poll_opt_item" style="display:none;">' +
+						'<input type="text" name="poll_options[]" class="poll_field poll_opt_input" placeholder="Option ' + newNum + '" maxlength="200">' +
+						'<button type="button" class="btn_remove_poll_opt" title="Remove option"><i class="fa fa-times"></i></button>' +
+					'</div>'
+				);
+				$pollOptionsList.append($newOpt);
+				$newOpt.slideDown(150, function() {
+					$newOpt.find("input").focus();
+				});
+
+				if ($pollOptionsList.children().length >= 4) {
+					$addPollOptBtn.hide();
+				}
+			}
+		});
+
+		$(document).on("click", ".btn_remove_poll_opt", function(e) {
+			e.preventDefault();
+			var $item = $(this).closest(".poll_opt_item");
+			$item.slideUp(150, function() {
+				$item.remove();
+				$pollOptionsList.find(".poll_opt_input").each(function(idx) {
+					$(this).attr("placeholder", "Option " + (idx + 1));
+				});
+				if ($pollOptionsList.children().length < 4) {
+					$addPollOptBtn.show();
+				}
+			});
+		});
+	}
+
 
 	$('#search_text_input').focus(function() {
 		if(window.matchMedia( "(min-width: 800px)" ).matches) {
@@ -503,6 +575,43 @@ function saveEditPost(postId, ev) {
 		error: function() {
 			$saveBtn.prop("disabled", false).html(originalSaveHtml);
 			alert("Connection error while saving post. Please try again.");
+		}
+	});
+}
+
+
+function votePoll(pollId, optionId, btn, ev) {
+	var e = ev || window.event;
+	if (e) {
+		if (typeof e.stopPropagation === "function") e.stopPropagation();
+		if (typeof e.preventDefault === "function") e.preventDefault();
+	}
+	var $btn = $(btn);
+	var $container = $("#post_poll_container_" + pollId);
+
+	$btn.addClass("voting").prop("disabled", true);
+	$container.find(".poll_vote_btn").prop("disabled", true);
+
+	$.ajax({
+		url: "includes/handlers/ajax_vote_poll.php",
+		type: "POST",
+		data: { poll_id: pollId, option_id: optionId },
+		dataType: "json",
+		success: function(response) {
+			if (response && response.status === "success") {
+				var $newContainer = $(response.poll_html);
+				$container.fadeOut(150, function() {
+					$container.replaceWith($newContainer);
+					$newContainer.hide().fadeIn(200);
+				});
+			} else {
+				$container.find(".poll_vote_btn").prop("disabled", false).removeClass("voting");
+				alert(response && response.message ? response.message : "Error recording vote");
+			}
+		},
+		error: function() {
+			$container.find(".poll_vote_btn").prop("disabled", false).removeClass("voting");
+			alert("Connection error recording vote. Please try again.");
 		}
 	});
 }

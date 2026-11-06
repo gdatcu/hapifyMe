@@ -102,7 +102,91 @@ class Post {
 		return "<span class='post_edited_badge' id='edited_badge_$id'{$style_attr} title='Edited'>(edited)</span>";
 	}
 
-	public function getPostBodyHtml($id, $body, $imageDiv) {
+	
+	public function getPollHtml($postId, $userLoggedIn) {
+		$poll_query = mysqli_query($this->con, "SELECT * FROM polls WHERE post_id='$postId'");
+		if (mysqli_num_rows($poll_query) == 0) {
+			return "";
+		}
+		$poll = mysqli_fetch_assoc($poll_query);
+		return $this->renderPollComponent($poll, $userLoggedIn);
+	}
+
+	public function getPollHtmlByPollId($pollId, $userLoggedIn) {
+		$poll_query = mysqli_query($this->con, "SELECT * FROM polls WHERE id='$pollId'");
+		if (mysqli_num_rows($poll_query) == 0) {
+			return "";
+		}
+		$poll = mysqli_fetch_assoc($poll_query);
+		return $this->renderPollComponent($poll, $userLoggedIn);
+	}
+
+	private function renderPollComponent($poll, $userLoggedIn) {
+		$poll_id = $poll['id'];
+		$question = htmlspecialchars($poll['question']);
+		$is_closed = ($poll['closed'] === 'yes');
+
+		// Check if user has voted
+		$vote_check = mysqli_query($this->con, "SELECT option_id FROM poll_votes WHERE poll_id='$poll_id' AND username='$userLoggedIn'");
+		$has_voted = (mysqli_num_rows($vote_check) > 0);
+		$user_voted_opt = $has_voted ? mysqli_fetch_assoc($vote_check)['option_id'] : null;
+
+		// Fetch options & total votes
+		$opt_query = mysqli_query($this->con, "SELECT * FROM poll_options WHERE poll_id='$poll_id' ORDER BY id ASC");
+		$options = [];
+		$total_votes = 0;
+		while ($opt = mysqli_fetch_assoc($opt_query)) {
+			$options[] = $opt;
+			$total_votes += (int)$opt['votes'];
+		}
+
+		$output = "<div class='post_poll_card' id='post_poll_container_$poll_id' data-poll-id='$poll_id'>
+					<div class='poll_question'><i class='fa fa-bar-chart'></i> $question</div>
+					<div class='poll_items_wrapper'>";
+
+		if ($has_voted || $is_closed) {
+			// Show percentage bars
+			foreach ($options as $opt) {
+				$opt_id = $opt['id'];
+				$opt_text = htmlspecialchars($opt['option_text']);
+				$votes = (int)$opt['votes'];
+				$pct = ($total_votes > 0) ? round(($votes / $total_votes) * 100) : 0;
+				$is_user_choice = ($user_voted_opt == $opt_id);
+				$choice_cls = $is_user_choice ? " user_voted" : "";
+				$check_icon = $is_user_choice ? " <i class='fa fa-check-circle poll_check_icon'></i>" : "";
+
+				$output .= "<div class='poll_result_item$choice_cls'>
+								<div class='poll_result_bar_fill' style='width: {$pct}%;'></div>
+								<div class='poll_result_content'>
+									<span class='poll_opt_label'>$opt_text$check_icon</span>
+									<span class='poll_opt_stats mono_num'><strong>{$pct}%</strong> ({$votes})</span>
+								</div>
+							</div>";
+			}
+		} else {
+			// Show vote buttons
+			foreach ($options as $opt) {
+				$opt_id = $opt['id'];
+				$opt_text = htmlspecialchars($opt['option_text']);
+				$output .= "<button type='button' class='poll_vote_btn' onclick='votePoll($poll_id, $opt_id, this, event)' title='Vote for $opt_text'>
+								<span class='poll_radio_dot'></span>
+								<span class='poll_vote_text'>$opt_text</span>
+							</button>";
+			}
+		}
+
+		$status_label = $is_closed ? "Final results" : ($has_voted ? "Vote recorded" : "Active poll");
+		$output .= "</div>
+					<div class='poll_card_footer'>
+						<span class='poll_votes_badge mono_num'><i class='fa fa-users'></i> $total_votes " . ($total_votes == 1 ? "vote" : "votes") . "</span>
+						<span class='poll_status_label'>&middot; $status_label</span>
+					</div>
+				</div>";
+
+		return $output;
+	}
+
+	public function getPostBodyHtml($id, $body, $imageDiv, $pollHtml = "") {
 		$formatted = self::formatPostBody($body);
 		$raw = htmlspecialchars(preg_replace('/<br\s*\/?>/i', "\n", $body), ENT_QUOTES);
 		return "<div id='post_body'>
@@ -120,6 +204,7 @@ class Post {
 							</div>
 						</div>
 					</div>
+					$pollHtml
 					<br>
 					$imageDiv
 					<br>
@@ -127,7 +212,7 @@ class Post {
 				</div>";
 	}
 
-	public function submitPost($body, $user_to, $imageName) {
+	public function submitPost($body, $user_to, $imageName, $pollData = null) {
 		$body = strip_tags($body); //removes html tags 
 		$body = mysqli_real_escape_string($this->con, $body);
 		$body = str_replace('\r\n', "\n", $body);
@@ -164,9 +249,22 @@ class Post {
 			if($user_to == $added_by)
 				$user_to = "none";
 
+			$has_poll = (!empty($pollData) && !empty($pollData['question']) && !empty($pollData['options']) && count($pollData['options']) >= 2) ? 'yes' : 'no';
 			//insert post 
-			$query = mysqli_query($this->con, "INSERT INTO posts (body, added_by, user_to, date_added, user_closed, deleted, likes, image, edited) VALUES('$body', '$added_by', '$user_to', '$date_added', 'no', 'no', '0', '$imageName', 'no')");
+			$query = mysqli_query($this->con, "INSERT INTO posts (body, added_by, user_to, date_added, user_closed, deleted, likes, image, edited, has_poll) VALUES('$body', '$added_by', '$user_to', '$date_added', 'no', 'no', '0', '$imageName', 'no', '$has_poll')");
 			$returned_id = mysqli_insert_id($this->con);
+
+			if ($has_poll === 'yes') {
+				$q_text = mysqli_real_escape_string($this->con, strip_tags($pollData['question']));
+				mysqli_query($this->con, "INSERT INTO polls (post_id, question, date_created, closed) VALUES ('$returned_id', '$q_text', '$date_added', 'no')");
+				$poll_id = mysqli_insert_id($this->con);
+				foreach ($pollData['options'] as $opt) {
+					$opt_text = mysqli_real_escape_string($this->con, strip_tags($opt));
+					if (!empty($opt_text)) {
+						mysqli_query($this->con, "INSERT INTO poll_options (poll_id, option_text, votes) VALUES ('$poll_id', '$opt_text', 0)");
+					}
+				}
+			}
 
 			//Insert notification
 			if($user_to != 'none') {
@@ -357,7 +455,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -467,7 +565,7 @@ $stopWords = "a about above across after again against all almost alone along al
 									" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
 									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
 								</div>
-								" . $this->getPostBodyHtml($id, $body, $imageDiv) . "
+								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
 
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
@@ -555,7 +653,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -661,7 +759,7 @@ $stopWords = "a about above across after again against all almost alone along al
 									" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
 									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
 								</div>
-								" . $this->getPostBodyHtml($id, $body, $imageDiv) . "
+								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
 
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
@@ -747,7 +845,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -853,7 +951,7 @@ $stopWords = "a about above across after again against all almost alone along al
 									" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
 									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
 								</div>
-								" . $this->getPostBodyHtml($id, $body, $imageDiv) . "
+								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
 
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
@@ -965,7 +1063,7 @@ $stopWords = "a about above across after again against all almost alone along al
 								" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
 									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
 								</div>
-								" . $this->getPostBodyHtml($id, $body, $imageDiv) . "
+								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
 
 							<div class='newsfeedPostOptions'>
 								<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
@@ -1071,7 +1169,7 @@ $stopWords = "a about above across after again against all almost alone along al
 				<script> 
 					function toggle<?php echo $id; ?>() {
 						var target = $(event.target);
-						if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention").length) {
+						if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
 							var element = document.getElementById("toggleComment<?php echo $id; ?>");
 							if(element.style.display == "block") {
 								element.style.display = "none";
@@ -1097,7 +1195,7 @@ $stopWords = "a about above across after again against all almost alone along al
 								" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
 									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
 								</div>
-								" . $this->getPostBodyHtml($id, $body, $imageDiv) . "
+								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
 
 							<div class='newsfeedPostOptions'>
 								<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>

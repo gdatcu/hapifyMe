@@ -37,7 +37,17 @@ if(isset($_POST['post'])){
 
 	if($uploadOk) {
 		$post = new Post($con, $userLoggedIn);
-		$post->submitPost($_POST['post_text'], 'none', $imageName);
+		$pollData = null;
+		if (!empty($_POST['poll_question']) && !empty($_POST['poll_options']) && is_array($_POST['poll_options'])) {
+			$clean_options = array_filter(array_map('trim', $_POST['poll_options']));
+			if (count($clean_options) >= 2) {
+				$pollData = [
+					'question' => trim($_POST['poll_question']),
+					'options' => array_values($clean_options)
+				];
+			}
+		}
+		$post->submitPost($_POST['post_text'], 'none', $imageName, $pollData);
 	}
 	else {
 		echo "<div style='text-align:center;' class='alert alert-danger'>
@@ -130,6 +140,29 @@ if(isset($_POST['post'])){
 						<div id="preview_filename" class="preview_filename"></div>
 					</div>
 
+					
+					<!-- Poll Creator Box -->
+					<div class="composer_poll_box" id="composer_poll_box" style="display:none;">
+						<div class="poll_box_header">
+							<span><i class="fa fa-bar-chart"></i> Create a Poll</span>
+							<button type="button" id="close_poll_btn" class="poll_close_btn" title="Remove poll"><i class="fa fa-times"></i></button>
+						</div>
+						<div class="poll_input_wrap">
+							<input type="text" name="poll_question" id="poll_question" class="poll_field" placeholder="Ask a question..." maxlength="255">
+						</div>
+						<div class="poll_options_list" id="poll_options_list">
+							<div class="poll_opt_item">
+								<input type="text" name="poll_options[]" class="poll_field poll_opt_input" placeholder="Option 1" maxlength="200">
+							</div>
+							<div class="poll_opt_item">
+								<input type="text" name="poll_options[]" class="poll_field poll_opt_input" placeholder="Option 2" maxlength="200">
+							</div>
+						</div>
+						<div class="poll_box_footer">
+							<button type="button" id="add_poll_option_btn" class="btn_add_poll_opt"><i class="fa fa-plus"></i> Add option (max 4)</button>
+							<span class="poll_length_badge"><i class="fa fa-clock-o"></i> 7 days</span>
+						</div>
+					</div>
 					<div class="composer_bottom">
 						<div class="composer_actions">
 							<input type="file" name="fileToUpload" id="fileToUpload" accept="image/jpeg,image/png,image/jpg" style="display:none;">
@@ -155,6 +188,11 @@ if(isset($_POST['post'])){
 									<div class="emoji_picker_grid" id="emoji_picker_grid"></div>
 								</div>
 							</div>
+						</div>
+						
+							<button type="button" id="poll_toggle_btn" class="composer_action_btn" title="Create a Poll">
+								<i class="fa fa-bar-chart"></i> <span>Poll</span>
+							</button>
 						</div>
 						<div class="composer_submit_area">
 							<span id="char_counter" class="char_counter">0 / 280</span>
