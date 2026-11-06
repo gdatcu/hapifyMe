@@ -81,6 +81,11 @@ if(isset($_POST['post_message'])) {
 					var textarea = document.getElementById("message_textarea");
 					var form = document.getElementById("chat_post_form");
 					if(textarea && form) {
+						textarea.addEventListener("input", function() {
+							this.style.height = "auto";
+							this.style.height = Math.min(140, Math.max(38, this.scrollHeight)) + "px";
+						});
+
 						textarea.addEventListener("keydown", function(e) {
 							if(e.key === "Enter" && !e.shiftKey) {
 								e.preventDefault();

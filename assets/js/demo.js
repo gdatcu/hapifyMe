@@ -345,4 +345,48 @@ $(document).ready(function() {
 			$("html, body").animate({ scrollTop: 0 }, 400);
 		});
 	}
+
+	// Reactive Post Deletion with slideUp animation
+	$(document).on("click", ".delete_button", function(e) {
+		e.stopPropagation();
+		e.preventDefault();
+		var $btn = $(this);
+		var postId = $btn.attr("data-id") || $btn.attr("id").replace("post", "");
+		var $postCard = $btn.closest(".status_post");
+
+		bootbox.confirm({
+			message: "Are you sure you want to delete this post? This cannot be undone.",
+			buttons: {
+				confirm: {
+					label: "<i class='fa fa-trash'></i> Delete",
+					className: "btn-danger"
+				},
+				cancel: {
+					label: "Cancel",
+					className: "btn-default"
+				}
+			},
+			callback: function(result) {
+				if (result) {
+					$.post("includes/form_handlers/delete_post.php", { post_id: postId, result: true }, function(response) {
+						if (response && response.status === "success") {
+							$postCard.slideUp(300, function() {
+								$(this).next("hr").remove();
+								$(this).remove();
+							});
+
+							// Optimistically update user's post count chip
+							var $postStat = $(".tech_stat_chip:first .stat_num");
+							if ($postStat.length) {
+								var curVal = parseInt($postStat.text(), 10) || 0;
+								$postStat.text(Math.max(0, curVal - 1));
+							}
+						} else {
+							bootbox.alert(response.message || "Failed to delete post.");
+						}
+					}, "json");
+				}
+			}
+		});
+	});
 });

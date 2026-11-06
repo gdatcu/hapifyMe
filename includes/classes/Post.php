@@ -251,7 +251,7 @@ class Post {
 					}
 
 					if($userLoggedIn == $added_by)
-						$delete_button = "<button class='delete_button btn-danger' id='post$id'>X</button>";
+						$delete_button = "<button type='button' class='delete_button btn-danger' data-id='$id' id='post$id' title='Delete post'><i class='fa fa-times'></i></button>";
 					else 
 						$delete_button = "";
 
@@ -395,29 +395,6 @@ class Post {
 							<hr>";
 				}
 
-
-				?>
-				<script>
-
-					$(document).ready(function() {
-
-						$('#post<?php echo $id; ?>').on('click', function() {
-							bootbox.confirm("Are you sure you want to delete this post?", function(result) {
-
-								$.post("includes/form_handlers/delete_post.php?post_id=<?php echo $id; ?>", {result:result});
-
-								if(result)
-									location.reload();
-
-							});
-						});
-
-
-					});
-
-				</script>
-				<?php
-
 			} //End while loop
 
 			if($count > $limit) 
@@ -472,7 +449,7 @@ class Post {
 					}
 
 					if($userLoggedIn == $added_by)
-						$delete_button = "<button class='delete_button btn-danger' id='post$id'>X</button>";
+						$delete_button = "<button type='button' class='delete_button btn-danger' data-id='$id' id='post$id' title='Delete post'><i class='fa fa-times'></i></button>";
 					else 
 						$delete_button = "";
 
@@ -603,28 +580,6 @@ class Post {
 							</div>
 							<hr>";
 
-				?>
-				<script>
-
-					$(document).ready(function() {
-
-						$('#post<?php echo $id; ?>').on('click', function() {
-							bootbox.confirm("Are you sure you want to delete this post?", function(result) {
-
-								$.post("includes/form_handlers/delete_post.php?post_id=<?php echo $id; ?>", {result:result});
-
-								if(result)
-									location.reload();
-
-							});
-						});
-
-
-					});
-
-				</script>
-				<?php
-
 			} //End while loop
 
 			if($count > $limit) 
@@ -678,7 +633,7 @@ class Post {
 
 
 					if($userLoggedIn == $added_by)
-						$delete_button = "<button class='delete_button btn-danger' id='post$id'>X</button>";
+						$delete_button = "<button type='button' class='delete_button btn-danger' data-id='$id' id='post$id' title='Delete post'><i class='fa fa-times'></i></button>";
 					else 
 						$delete_button = "";
 
@@ -808,29 +763,6 @@ class Post {
 								<iframe data-src='comment_frame.php?post_id=$id' src='about:blank' id='comment_iframe_$id' frameborder='0'></iframe>
 							</div>
 							<hr>";
-
-
-				?>
-				<script>
-
-					$(document).ready(function() {
-
-						$('#post<?php echo $id; ?>').on('click', function() {
-							bootbox.confirm("Are you sure you want to delete this post?", function(result) {
-
-								$.post("includes/form_handlers/delete_post.php?post_id=<?php echo $id; ?>", {result:result});
-
-								if(result)
-									location.reload();
-
-							});
-						});
-
-
-					});
-
-				</script>
-				<?php
 				}
 				else {
 					echo "<p>You cannot see this post because you are not friends with this user.</p>";
