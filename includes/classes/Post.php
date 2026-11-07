@@ -525,7 +525,8 @@ $stopWords = "a about above across after again against all almost alone along al
 		$friends[] = $userLoggedIn;
 		$escaped_friends = array_map(function($u) { return "'" . mysqli_real_escape_string($this->con, (string)$u) . "'"; }, $friends);
 		$in_clause = implode(",", $escaped_friends);
-		$data_query = mysqli_query($this->con, "SELECT * FROM posts WHERE deleted='no' AND (added_by IN ($in_clause) OR user_to='$userLoggedIn') ORDER BY id DESC");
+		$fetch_limit = (int)$limit + 1;
+		$data_query = mysqli_query($this->con, "SELECT * FROM posts WHERE deleted='no' AND (added_by IN ($in_clause) OR user_to='$userLoggedIn') ORDER BY id DESC LIMIT $start, $fetch_limit");
 
 		if(mysqli_num_rows($data_query) > 0) {
 
@@ -743,7 +744,8 @@ $stopWords = "a about above across after again against all almost alone along al
 
 
 		$str = ""; //String to return 
-		$data_query = mysqli_query($this->con, "SELECT * FROM posts WHERE deleted='no' AND ((added_by='$profileUser' AND user_to='none') OR user_to='$profileUser')  ORDER BY pinned DESC, id DESC");
+		$fetch_limit = (int)$limit + 1;
+		$data_query = mysqli_query($this->con, "SELECT * FROM posts WHERE deleted='no' AND ((added_by='$profileUser' AND user_to='none') OR user_to='$profileUser') ORDER BY pinned DESC, id DESC LIMIT $start, $fetch_limit");
 
 		if(mysqli_num_rows($data_query) > 0) {
 
@@ -1136,7 +1138,8 @@ $stopWords = "a about above across after again against all almost alone along al
 		$str = "";
 		$clean_tag = mysqli_real_escape_string($this->con, ltrim($tag, '#'));
 		
-		$data_query = mysqli_query($this->con, "SELECT * FROM posts WHERE deleted='no' AND body LIKE '%#$clean_tag%' ORDER BY id DESC");
+		$fetch_limit = (int)$limit + 1;
+		$data_query = mysqli_query($this->con, "SELECT * FROM posts WHERE deleted='no' AND body LIKE '%#$clean_tag%' ORDER BY id DESC LIMIT $start, $fetch_limit");
 
 		if(mysqli_num_rows($data_query) > 0) {
 			$num_iterations = 0;
@@ -1251,7 +1254,8 @@ $stopWords = "a about above across after again against all almost alone along al
 			$start = ($page - 1) * $limit;
 
 		$str = "";
-		$data_query = mysqli_query($this->con, "SELECT p.*, sp.date_saved FROM saved_posts sp JOIN posts p ON sp.post_id = p.id WHERE sp.username='$userLoggedIn' AND p.deleted='no' ORDER BY sp.id DESC");
+		$fetch_limit = (int)$limit + 1;
+		$data_query = mysqli_query($this->con, "SELECT p.*, sp.date_saved FROM saved_posts sp JOIN posts p ON sp.post_id = p.id WHERE sp.username='$userLoggedIn' AND p.deleted='no' ORDER BY sp.id DESC LIMIT $start, $fetch_limit");
 
 		if(mysqli_num_rows($data_query) > 0) {
 			$num_iterations = 0;

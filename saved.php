@@ -141,7 +141,7 @@ $(document).ready(function() {
 		var page = $('.posts_area').find('.nextPage').val();
 		var noMorePosts = $('.posts_area').find('.noMorePosts').val();
 
-		if (!inProgress && (window.innerHeight + window.pageYOffset >= document.body.offsetHeight - 300) && noMorePosts === 'false') {
+		if (!inProgress && window.pageYOffset > 50 && (window.innerHeight + window.pageYOffset >= document.body.offsetHeight - 300) && noMorePosts === 'false') {
 			inProgress = true;
 			$('#loading').show();
 

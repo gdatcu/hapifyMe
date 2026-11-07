@@ -1,0 +1,166 @@
+<?php
+/**
+ * Automatic Self-Healing Database Schema Migrator
+ * Runs once per PHP session / process to ensure all required tables, columns,
+ * and performance indexes exist in the target database (local or production).
+ */
+class SchemaMigrator {
+    private static $migrated = false;
+
+    public static function run(mysqli $con): void {
+        if (self::$migrated) {
+            return;
+        }
+
+        // Use session flag to avoid repeated queries across requests
+        if (session_status() === PHP_SESSION_ACTIVE && !empty($_SESSION['hapify_db_migrated'])) {
+            self::$migrated = true;
+            return;
+        }
+
+        try {
+            self::ensureTables($con);
+            self::ensureColumns($con);
+            self::ensureIndexes($con);
+
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                $_SESSION['hapify_db_migrated'] = true;
+            }
+            self::$migrated = true;
+        } catch (Throwable $e) {
+            error_log("SchemaMigrator notice: " . $e->getMessage());
+        }
+    }
+
+    private static function ensureTables(mysqli $con): void {
+        // 1. saved_posts
+        mysqli_query($con, "
+            CREATE TABLE IF NOT EXISTS `saved_posts` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `username` varchar(60) NOT NULL,
+                `post_id` int(11) NOT NULL,
+                `date_saved` datetime NOT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uniq_user_post` (`username`, `post_id`),
+                KEY `idx_post_id` (`post_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ");
+
+        // 2. polls
+        mysqli_query($con, "
+            CREATE TABLE IF NOT EXISTS `polls` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `post_id` int(11) NOT NULL,
+                `question` varchar(255) NOT NULL,
+                `date_created` datetime NOT NULL,
+                `closed` varchar(3) NOT NULL DEFAULT 'no',
+                `total_votes` int(11) NOT NULL DEFAULT 0,
+                PRIMARY KEY (`id`),
+                KEY `idx_post_id` (`post_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ");
+
+        // 3. poll_options
+        mysqli_query($con, "
+            CREATE TABLE IF NOT EXISTS `poll_options` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `poll_id` int(11) NOT NULL,
+                `option_text` varchar(255) NOT NULL,
+                `votes` int(11) NOT NULL DEFAULT 0,
+                PRIMARY KEY (`id`),
+                KEY `idx_poll_id` (`poll_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ");
+
+        // 4. poll_votes
+        mysqli_query($con, "
+            CREATE TABLE IF NOT EXISTS `poll_votes` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `poll_id` int(11) NOT NULL,
+                `option_id` int(11) NOT NULL,
+                `username` varchar(60) NOT NULL,
+                `date_voted` datetime NOT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uniq_poll_user` (`poll_id`, `username`),
+                KEY `idx_opt` (`option_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ");
+
+        // 5. typing_status
+        mysqli_query($con, "
+            CREATE TABLE IF NOT EXISTS `typing_status` (
+                `user_from` varchar(60) NOT NULL,
+                `user_to` varchar(60) NOT NULL,
+                `is_typing` tinyint(1) NOT NULL DEFAULT 0,
+                `last_updated` datetime NOT NULL,
+                PRIMARY KEY (`user_from`, `user_to`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ");
+
+        // 6. post_views
+        mysqli_query($con, "
+            CREATE TABLE IF NOT EXISTS `post_views` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `post_id` int(11) NOT NULL,
+                `username` varchar(60) NOT NULL,
+                `view_date` datetime NOT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uniq_post_user_view` (`post_id`, `username`),
+                KEY `idx_post_views_post` (`post_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ");
+    }
+
+    private static function ensureColumns(mysqli $con): void {
+        // Columns needed in `posts` table
+        $postColumns = [
+            'edited'         => "varchar(3) NOT NULL DEFAULT 'no'",
+            'date_edited'    => "datetime DEFAULT NULL",
+            'has_poll'       => "varchar(3) NOT NULL DEFAULT 'no'",
+            'pinned'         => "varchar(3) NOT NULL DEFAULT 'no'",
+            'shared_post_id' => "int(11) NOT NULL DEFAULT 0",
+            'shares'         => "int(11) NOT NULL DEFAULT 0",
+            'views'          => "int(11) NOT NULL DEFAULT 0"
+        ];
+
+        // Fetch existing columns in `posts`
+        $existingCols = [];
+        $res = mysqli_query($con, "SHOW COLUMNS FROM `posts`");
+        if ($res) {
+            while ($row = mysqli_fetch_assoc($res)) {
+                $existingCols[strtolower($row['Field'])] = true;
+            }
+        }
+
+        foreach ($postColumns as $col => $def) {
+            if (!isset($existingCols[strtolower($col)])) {
+                @mysqli_query($con, "ALTER TABLE `posts` ADD COLUMN `$col` $def");
+            }
+        }
+
+        // Column needed in `likes` table
+        $resLikes = mysqli_query($con, "SHOW COLUMNS FROM `likes` LIKE 'type'");
+        if ($resLikes && mysqli_num_rows($resLikes) === 0) {
+            @mysqli_query($con, "ALTER TABLE `likes` ADD COLUMN `type` varchar(20) NOT NULL DEFAULT 'like'");
+        }
+    }
+
+    private static function ensureIndexes(mysqli $con): void {
+        // Check and add indexes on `posts`
+        self::addIndexIfNotExists($con, 'posts', 'idx_posts_feed', '(`deleted`, `added_by`, `id`)');
+        self::addIndexIfNotExists($con, 'posts', 'idx_posts_user_to', '(`deleted`, `user_to`, `id`)');
+
+        // Check and add indexes on other high-traffic tables
+        self::addIndexIfNotExists($con, 'likes', 'idx_likes_post_user', '(`post_id`, `username`)');
+        self::addIndexIfNotExists($con, 'comments', 'idx_comments_post', '(`post_id`, `removed`)');
+        self::addIndexIfNotExists($con, 'messages', 'idx_messages_chat', '(`user_to`, `user_from`, `deleted`)');
+        self::addIndexIfNotExists($con, 'notifications', 'idx_notif_user', '(`user_to`, `opened`)');
+    }
+
+    private static function addIndexIfNotExists(mysqli $con, string $table, string $indexName, string $columns): void {
+        $check = mysqli_query($con, "SHOW INDEX FROM `$table` WHERE Key_name = '$indexName'");
+        if ($check && mysqli_num_rows($check) === 0) {
+            @mysqli_query($con, "ALTER TABLE `$table` ADD INDEX `$indexName` $columns");
+        }
+    }
+}

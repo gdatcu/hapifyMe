@@ -38,6 +38,11 @@ try {
     if ($con->connect_error) {
         throw new Exception($con->connect_error);
     }
+
+    // Auto-migrate schema (tables, columns, indexes) on startup
+    require_once __DIR__ . '/../includes/classes/SchemaMigrator.php';
+    SchemaMigrator::run($con);
+
 } catch (Throwable $e) {
     error_log("Database connection failed: " . $e->getMessage());
     die("Connection failed: " . $e->getMessage());
