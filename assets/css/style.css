@@ -5468,3 +5468,129 @@ html.theme-transitioning *::after {
 [data-theme="dark"] .quick_nav_card .nav_pill:hover {
 	background: var(--bg-card-hover);
 }
+
+/* =========================================================
+   Feature 12: Post Views & Impressions Counter
+   ========================================================= */
+
+/* In-Post View Counter Item */
+.post_views_count {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	color: var(--text-light);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	padding: 5px 10px;
+	border-radius: var(--radius-pill);
+	transition: all 0.15s ease;
+	user-select: none;
+}
+
+.post_views_count i {
+	font-size: 13.5px;
+	transition: transform 0.15s ease;
+}
+
+.post_views_count:hover {
+	color: var(--primary);
+	background: rgba(99, 102, 241, 0.08);
+}
+
+.post_views_count:hover i {
+	transform: scale(1.15);
+}
+
+.post_views_count .views_num {
+	font-family: var(--font-mono);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+/* Analytics Modal Grid & Stat Cards */
+.analytics_grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 12px;
+	margin-bottom: 14px;
+}
+
+.analytics_stat_card {
+	background: var(--bg-card-subtle);
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-lg);
+	padding: 14px;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	transition: transform 0.15s ease;
+}
+
+.analytics_stat_card:hover {
+	transform: translateY(-2px);
+	border-color: var(--primary);
+}
+
+.analytics_stat_icon {
+	font-size: 20px;
+	margin-bottom: 2px;
+}
+
+.analytics_stat_val {
+	font-size: 22px;
+	font-weight: 800;
+	color: var(--text-main);
+	font-family: var(--font-mono);
+	line-height: 1.1;
+}
+
+.analytics_stat_lbl {
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--text-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.4px;
+}
+
+/* Engagement Rate Banner */
+.analytics_rate_banner {
+	background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+	border: 1px solid rgba(99, 102, 241, 0.25);
+	border-radius: var(--radius-lg);
+	padding: 14px 18px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.analytics_rate_title {
+	font-size: 13.5px;
+	font-weight: 700;
+	color: var(--text-main);
+}
+
+.analytics_rate_sub {
+	font-size: 11px;
+	color: var(--text-muted);
+}
+
+.analytics_rate_pct {
+	font-size: 24px;
+	font-weight: 800;
+	color: var(--primary);
+	font-family: var(--font-mono);
+}
+
+/* Dark Mode Overrides for Views & Analytics */
+[data-theme="dark"] .analytics_stat_card {
+	background: var(--bg-card-subtle);
+	border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .analytics_rate_banner {
+	background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%);
+	border-color: rgba(99, 102, 241, 0.35);
+}

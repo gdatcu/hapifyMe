@@ -111,6 +111,16 @@ class Post {
 					<i class='fa fa-retweet'></i> <span>Share</span>$shares_label
 				</button>";
 	}
+	public function getViewsCountHtml($id, $views = 0, $isAuthor = false, $likes = 0, $shares = 0, $commentsCount = 0) {
+		$views = (int)$views;
+		$formatted_views = ($views >= 1000000) ? round($views / 1000000, 1) . 'M' : (($views >= 1000) ? round($views / 1000, 1) . 'K' : $views);
+		$author_attr = $isAuthor ? " data-author='1' data-likes='$likes' data-shares='$shares' data-comments='$commentsCount'" : "";
+		$title_attr = $isAuthor ? "Total views & engagement metrics" : "Total views";
+		return "<span class='post_views_count' id='post_views_$id'$author_attr onclick='showPostAnalytics($id, this, event)' title='$title_attr'>
+					<i class='fa fa-eye'></i> <span class='views_num' id='views_num_$id'>$formatted_views</span>
+				</span>";
+	}
+
 
 	public function getSharedPostHtml($shared_post_id) {
 		$shared_post_id = (int)$shared_post_id;
@@ -576,7 +586,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .post_pin_btn, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .post_pin_btn, .post_views_count, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -697,6 +707,7 @@ $stopWords = "a about above across after again against all almost alone along al
 									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
 									" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
 									" . $this->getShareButtonHtml($id, (int)($row['shares'] ?? 0)) . "
+									" . $this->getViewsCountHtml($id, (int)($row['views'] ?? 0), ($userLoggedIn === $added_by), (int)($row['likes'] ?? 0), (int)($row['shares'] ?? 0), $comments_check_num) . "
 								</div>
 
 							</div>
@@ -776,7 +787,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .post_pin_btn, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .post_pin_btn, .post_views_count, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -893,6 +904,7 @@ $stopWords = "a about above across after again against all almost alone along al
 									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
 									" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
 									" . $this->getShareButtonHtml($id, (int)($row['shares'] ?? 0)) . "
+									" . $this->getViewsCountHtml($id, (int)($row['views'] ?? 0), ($userLoggedIn === $added_by), (int)($row['likes'] ?? 0), (int)($row['shares'] ?? 0), $comments_check_num) . "
 								</div>
 
 							</div>
@@ -970,7 +982,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .post_pin_btn, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .post_pin_btn, .post_views_count, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -1087,6 +1099,7 @@ $stopWords = "a about above across after again against all almost alone along al
 									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
 									" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
 									" . $this->getShareButtonHtml($id, (int)($row['shares'] ?? 0)) . "
+									" . $this->getViewsCountHtml($id, (int)($row['views'] ?? 0), ($userLoggedIn === $added_by), (int)($row['likes'] ?? 0), (int)($row['shares'] ?? 0), $comments_check_num) . "
 								</div>
 
 							</div>
@@ -1201,7 +1214,8 @@ $stopWords = "a about above across after again against all almost alone along al
 								" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
 								" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
 								" . $this->getShareButtonHtml($id, (int)($row['shares'] ?? 0)) . "
-							</div>
+									" . $this->getViewsCountHtml($id, (int)($row['views'] ?? 0), ($userLoggedIn === $added_by), (int)($row['likes'] ?? 0), (int)($row['shares'] ?? 0), $comments_check_num) . "
+								</div>
 
 						</div>
 						<div class='post_comment' id='toggleComment$id' style='display:none;'>
@@ -1298,7 +1312,7 @@ $stopWords = "a about above across after again against all almost alone along al
 				<script> 
 					function toggle<?php echo $id; ?>() {
 						var target = $(event.target);
-						if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .post_pin_btn, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
+						if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .post_pin_btn, .post_views_count, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
 							var element = document.getElementById("toggleComment<?php echo $id; ?>");
 							if(element.style.display == "block") {
 								element.style.display = "none";
@@ -1335,7 +1349,8 @@ $stopWords = "a about above across after again against all almost alone along al
 								" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
 								" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
 								" . $this->getShareButtonHtml($id, (int)($row['shares'] ?? 0)) . "
-							</div>
+									" . $this->getViewsCountHtml($id, (int)($row['views'] ?? 0), ($userLoggedIn === $added_by), (int)($row['likes'] ?? 0), (int)($row['shares'] ?? 0), $comments_check_num) . "
+								</div>
 
 						</div>
 						<div class='post_comment' id='toggleComment$id' style='display:none;'>

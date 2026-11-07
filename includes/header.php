@@ -334,3 +334,49 @@ else {
 		</div>
 	</div>
 
+	<!-- Post Engagement Analytics Modal -->
+	<div id="hapify_analytics_modal" class="share_modal_overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="analytics_modal_title">
+		<div class="share_modal_backdrop" onclick="closeAnalyticsModal()"></div>
+		<div class="share_modal_dialog modern_card" style="max-width:440px;">
+			<div class="share_modal_header">
+				<h4 id="analytics_modal_title" class="share_modal_title"><i class="fa fa-line-chart" style="color:var(--primary);"></i> Post Performance</h4>
+				<button type="button" class="share_modal_close" onclick="closeAnalyticsModal()" title="Close">&times;</button>
+			</div>
+			<div class="share_modal_body" style="padding:22px;">
+				<div class="analytics_grid">
+					<div class="analytics_stat_card">
+						<span class="analytics_stat_icon" style="color:#6366f1;"><i class="fa fa-eye"></i></span>
+						<span class="analytics_stat_val" id="analytics_val_views">0</span>
+						<span class="analytics_stat_lbl">Total Views</span>
+					</div>
+					<div class="analytics_stat_card">
+						<span class="analytics_stat_icon" style="color:#10b981;"><i class="fa fa-thumbs-up"></i></span>
+						<span class="analytics_stat_val" id="analytics_val_likes">0</span>
+						<span class="analytics_stat_lbl">Reactions</span>
+					</div>
+					<div class="analytics_stat_card">
+						<span class="analytics_stat_icon" style="color:#06b6d4;"><i class="fa fa-comments"></i></span>
+						<span class="analytics_stat_val" id="analytics_val_comments">0</span>
+						<span class="analytics_stat_lbl">Comments</span>
+					</div>
+					<div class="analytics_stat_card">
+						<span class="analytics_stat_icon" style="color:#8b5cf6;"><i class="fa fa-retweet"></i></span>
+						<span class="analytics_stat_val" id="analytics_val_shares">0</span>
+						<span class="analytics_stat_lbl">Reposts</span>
+					</div>
+				</div>
+
+				<div class="analytics_rate_banner">
+					<div>
+						<div class="analytics_rate_title">Engagement Rate</div>
+						<div class="analytics_rate_sub">Engagements relative to unique views</div>
+					</div>
+					<div class="analytics_rate_pct" id="analytics_val_rate">0.0%</div>
+				</div>
+			</div>
+			<div class="share_modal_footer" style="justify-content: flex-end;">
+				<button type="button" class="btn_share_cancel" onclick="closeAnalyticsModal()">Done</button>
+			</div>
+		</div>
+	</div>
+

@@ -1310,3 +1310,127 @@ $(document).ready(function() {
 	var activeTheme = document.documentElement.getAttribute("data-theme") || localStorage.getItem("hapify_theme") || "light";
 	updateThemeToggleUI(activeTheme);
 });
+
+/* =========================================================
+   Feature 12: Post Views & Impressions Counter
+   ========================================================= */
+window.pendingViewBatch = [];
+window.viewFlushTimer = null;
+window.recordedPostViews = {};
+
+function flushPendingViews() {
+	if (!window.pendingViewBatch.length) return;
+	var idsToSend = window.pendingViewBatch.slice();
+	window.pendingViewBatch = [];
+
+	$.ajax({
+		url: "includes/handlers/ajax_record_view.php",
+		type: "POST",
+		data: { post_ids: idsToSend.join(",") },
+		dataType: "json",
+		success: function(response) {
+			if (response.status === "success" && response.counts) {
+				for (var pid in response.counts) {
+					var rawVal = response.counts[pid];
+					var formatted = (rawVal >= 1000000) ? (Math.round(rawVal / 100000) / 10) + "M" : ((rawVal >= 1000) ? (Math.round(rawVal / 100) / 10) + "K" : rawVal);
+					$("#views_num_" + pid).text(formatted);
+
+					if (response.analytics && response.analytics[pid]) {
+						var a = response.analytics[pid];
+						var $el = $("#post_views_" + pid);
+						$el.attr("data-likes", a.likes);
+						$el.attr("data-shares", a.shares);
+						$el.attr("data-comments", a.comments);
+						$el.attr("data-views", a.views);
+					}
+				}
+			}
+		}
+	});
+}
+
+function initImpressionObserver() {
+	if (!("IntersectionObserver" in window)) return;
+
+	var observer = new IntersectionObserver(function(entries) {
+		entries.forEach(function(entry) {
+			if (entry.isIntersecting) {
+				var el = entry.target;
+				var pid = $(el).attr("data-post-id");
+				if (pid && !window.recordedPostViews[pid]) {
+					window.recordedPostViews[pid] = true;
+					observer.unobserve(el);
+
+					window.pendingViewBatch.push(pid);
+					clearTimeout(window.viewFlushTimer);
+					window.viewFlushTimer = setTimeout(flushPendingViews, 1200);
+				}
+			}
+		});
+	}, {
+		threshold: 0.4
+	});
+
+	$(".status_post[data-post-id]").each(function() {
+		var pid = $(this).attr("data-post-id");
+		if (pid && !window.recordedPostViews[pid]) {
+			observer.observe(this);
+		}
+	});
+
+	// Re-observe on ajax completion (infinite scroll)
+	$(document).ajaxComplete(function() {
+		$(".status_post[data-post-id]").each(function() {
+			var pid = $(this).attr("data-post-id");
+			if (pid && !window.recordedPostViews[pid]) {
+				observer.observe(this);
+			}
+		});
+	});
+}
+
+function showPostAnalytics(postId, el, event) {
+	if (event) {
+		event.stopPropagation();
+		event.preventDefault();
+	}
+
+	var $el = $(el);
+	var isAuthor = $el.attr("data-author") === "1";
+	var views = parseInt($el.attr("data-views") || $el.find(".views_num").text().replace(/[^0-9]/g, "") || "0", 10);
+	var likes = parseInt($el.attr("data-likes") || "0", 10);
+	var shares = parseInt($el.attr("data-shares") || "0", 10);
+	var comments = parseInt($el.attr("data-comments") || "0", 10);
+
+	if (!isAuthor) {
+		if (typeof showPinToast === "function") {
+			showPinToast("<i class='fa fa-eye'></i> Post has " + views + " view" + (views === 1 ? "" : "s"));
+		}
+		return;
+	}
+
+	var totalEng = likes + shares + comments;
+	var rate = (views > 0) ? ((totalEng / views) * 100).toFixed(1) + "%" : "0.0%";
+
+	$("#analytics_val_views").text(views);
+	$("#analytics_val_likes").text(likes);
+	$("#analytics_val_comments").text(comments);
+	$("#analytics_val_shares").text(shares);
+	$("#analytics_val_rate").text(rate);
+
+	$("#hapify_analytics_modal").fadeIn(150);
+}
+
+function closeAnalyticsModal() {
+	$("#hapify_analytics_modal").fadeOut(150);
+}
+
+$(document).on("keydown", function(e) {
+	if ($("#hapify_analytics_modal").is(":visible") && (e.key === "Escape" || e.keyCode === 27)) {
+		closeAnalyticsModal();
+	}
+});
+
+$(document).ready(function() {
+	initImpressionObserver();
+});
