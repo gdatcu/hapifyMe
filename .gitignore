@@ -10,3 +10,9 @@ cypress/screenshots/
 .env.local
 *.mp4
 .migrated*
+
+# Mobile (React Native / Expo)
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
