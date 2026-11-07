@@ -116,7 +116,8 @@ else {
 </head>
 <body>
 
-	<div class="top_bar"> 
+	<div class="top_bar">
+		<div class="top_bar_inner">
 
 		<div class="logo">
 			<a href="index.php" class="brand_logo">
@@ -209,7 +210,8 @@ else {
 		</nav>
 
 		<div class="dropdown_data_window" style="height:0px; border:none;"></div>
-		<input type="hidden" id="dropdown_data_type" value="">
+			<input type="hidden" id="dropdown_data_type" value="">
+		</div><!-- .top_bar_inner -->
 	</div>
 
 
