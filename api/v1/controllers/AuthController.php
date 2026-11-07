@@ -8,22 +8,22 @@ class AuthController {
      */
     public static function login(mysqli $con): void {
         $body = Response::getBody();
-        $email = filter_var($body['email'] ?? '', FILTER_SANITIZE_EMAIL);
-        $password = (string)($body['password'] ?? '');
+        $login = trim($body['email'] ?? $body['username'] ?? $body['login'] ?? $body['log_email'] ?? '');
+        $password = (string)($body['password'] ?? $body['log_password'] ?? '');
 
-        if (empty($email) || empty($password)) {
-            Response::error('Email and password are required', 422);
+        if (empty($login) || empty($password)) {
+            Response::error('Email or username and password are required', 422);
         }
 
-        $stmt = $con->prepare("SELECT * FROM users WHERE email = ?");
-        $stmt->bind_param("s", $email);
+        $stmt = $con->prepare("SELECT * FROM users WHERE email = ? OR username = ? LIMIT 1");
+        $stmt->bind_param("ss", $login, $login);
         $stmt->execute();
         $result = $stmt->get_result();
         $user = $result->fetch_assoc();
         $stmt->close();
 
         if (!$user) {
-            Response::error('Invalid email or password', 401);
+            Response::error('Invalid credentials', 401);
         }
 
         $hashedPassword = $user['password'];

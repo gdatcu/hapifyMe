@@ -579,7 +579,7 @@ img {
 		gap: 16px;
 	}
 	.feed_left_column {
-		width: 100%;
+		display: none; /* Hide sidebar on mobile/narrow viewports; top bar provides full navigation */
 	}
 	.feed_center_column {
 		width: 100%;

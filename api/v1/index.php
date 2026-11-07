@@ -11,9 +11,12 @@ require_once __DIR__ . '/services/Response.php';
 require_once __DIR__ . '/middleware/AuthMiddleware.php';
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/PostController.php';
+require_once __DIR__ . '/controllers/CommentController.php';
 require_once __DIR__ . '/controllers/MessageController.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/DiscoveryController.php';
+require_once __DIR__ . '/controllers/UploadController.php';
+require_once __DIR__ . '/controllers/LinkPreviewController.php';
 
 // Handle CORS early for all requests
 Response::handleCors();
@@ -39,12 +42,17 @@ try {
             'service' => 'hapifyMe Mobile & Web REST API',
             'version' => 'v1.0.0',
             'status'  => 'online',
-            'docs'    => [
+            'docs_url'=> '/api/v1/docs/',
+            'endpoints' => [
                 'auth'          => ['POST /auth/login', 'POST /auth/register', 'GET /auth/me'],
                 'posts'         => ['GET /posts', 'POST /posts', 'GET /posts/:id', 'DELETE /posts/:id', 'POST /posts/:id/react', 'POST /posts/:id/save', 'POST /posts/:id/repost', 'POST /posts/:id/poll/vote', 'POST /posts/views'],
+                'comments'      => ['GET /posts/:id/comments', 'POST /posts/:id/comments', 'DELETE /comments/:id'],
                 'messages'      => ['GET /messages/conversations', 'GET /messages/:username', 'POST /messages/:username', 'POST /messages/typing'],
-                'users'         => ['GET /users/:username', 'GET /users/:username/posts', 'GET /users/:username/friends', 'POST /friends/request/:username', 'POST /friends/respond'],
-                'discovery'     => ['GET /notifications', 'POST /notifications/mark-read', 'GET /search', 'GET /trends', 'GET /hashtags/:tag']
+                'users'         => ['GET /users/:username', 'GET /users/:username/posts', 'GET /users/:username/friends', 'PUT /users/profile', 'POST /users/profile/picture', 'POST /users/close-account'],
+                'friends'       => ['GET /friends/requests', 'POST /friends/request/:username', 'POST /friends/cancel/:username', 'POST /friends/respond', 'POST /friends/remove/:username'],
+                'discovery'     => ['GET /notifications', 'POST /notifications/mark-read', 'GET /search', 'GET /trends', 'GET /hashtags/:tag'],
+                'media'         => ['POST /upload/media'],
+                'links'         => ['GET /links/preview?url=...']
             ]
         ], 200);
     }
@@ -95,6 +103,27 @@ try {
         PostController::votePoll($con, (int)$m[1], AuthMiddleware::authenticate($con));
     }
 
+    // --- Comments ---
+    if (preg_match('#^/posts/([0-9]+)/comments$#', $path, $m)) {
+        $postId = (int)$m[1];
+        if ($method === 'GET') {
+            CommentController::getComments($con, $postId, AuthMiddleware::optionalUser($con));
+        } elseif ($method === 'POST') {
+            CommentController::createComment($con, $postId, AuthMiddleware::authenticate($con));
+        }
+    }
+    if (preg_match('#^/comments/([0-9]+)$#', $path, $m) && $method === 'DELETE') {
+        CommentController::deleteComment($con, (int)$m[1], AuthMiddleware::authenticate($con));
+    }
+
+    // --- Media & Uploads ---
+    if ($path === '/upload/media' && $method === 'POST') {
+        UploadController::uploadMedia($con, AuthMiddleware::authenticate($con));
+    }
+    if ($path === '/users/profile/picture' && $method === 'POST') {
+        UploadController::updateProfilePicture($con, AuthMiddleware::authenticate($con));
+    }
+
     // --- Messages & Chat ---
     if ($path === '/messages/conversations' && $method === 'GET') {
         MessageController::getConversations($con, AuthMiddleware::authenticate($con));
@@ -111,7 +140,13 @@ try {
         }
     }
 
-    // --- Users & Friends ---
+    // --- Users & Profile Settings ---
+    if ($path === '/users/profile' && ($method === 'PUT' || $method === 'POST')) {
+        UserController::updateProfile($con, AuthMiddleware::authenticate($con));
+    }
+    if ($path === '/users/close-account' && $method === 'POST') {
+        UserController::closeAccount($con, AuthMiddleware::authenticate($con));
+    }
     if (preg_match('#^/users/([a-zA-Z0-9_.-]+)$#', $path, $m) && $method === 'GET') {
         UserController::getProfile($con, $m[1], AuthMiddleware::optionalUser($con));
     }
@@ -121,8 +156,19 @@ try {
     if (preg_match('#^/users/([a-zA-Z0-9_.-]+)/friends$#', $path, $m) && $method === 'GET') {
         UserController::getFriends($con, $m[1]);
     }
+
+    // --- Friendship Lifecycle ---
+    if ($path === '/friends/requests' && $method === 'GET') {
+        UserController::getFriendRequests($con, AuthMiddleware::authenticate($con));
+    }
     if (preg_match('#^/friends/request/([a-zA-Z0-9_.-]+)$#', $path, $m) && $method === 'POST') {
         UserController::sendFriendRequest($con, $m[1], AuthMiddleware::authenticate($con));
+    }
+    if (preg_match('#^/friends/cancel/([a-zA-Z0-9_.-]+)$#', $path, $m) && $method === 'POST') {
+        UserController::cancelFriendRequest($con, $m[1], AuthMiddleware::authenticate($con));
+    }
+    if (preg_match('#^/friends/remove/([a-zA-Z0-9_.-]+)$#', $path, $m) && $method === 'POST') {
+        UserController::removeFriend($con, $m[1], AuthMiddleware::authenticate($con));
     }
     if ($path === '/friends/respond' && $method === 'POST') {
         UserController::respondFriendRequest($con, AuthMiddleware::authenticate($con));
@@ -143,6 +189,11 @@ try {
     }
     if (preg_match('#^/hashtags/([a-zA-Z0-9_]+)$#', $path, $m) && $method === 'GET') {
         DiscoveryController::getHashtagPosts($con, $m[1], AuthMiddleware::optionalUser($con));
+    }
+
+    // --- Link Previews ---
+    if ($path === '/links/preview' && $method === 'GET') {
+        LinkPreviewController::getPreview();
     }
 
     // Route not found

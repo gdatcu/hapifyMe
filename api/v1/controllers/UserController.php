@@ -167,4 +167,179 @@ class UserController {
             Response::json(['message' => 'Friend request declined', 'status' => 'declined'], 200);
         }
     }
+
+    /**
+     * PUT /api/v1/users/profile
+     * Update current user's profile details and/or password
+     */
+    public static function updateProfile(mysqli $con, array $currentUser): void {
+        $username = $currentUser['username'];
+        $body = Response::getBody();
+
+        // 1. Details update (first_name, last_name, email)
+        $firstName = isset($body['first_name']) ? mysqli_real_escape_string($con, trim($body['first_name'])) : null;
+        $lastName  = isset($body['last_name']) ? mysqli_real_escape_string($con, trim($body['last_name'])) : null;
+        $email     = isset($body['email']) ? mysqli_real_escape_string($con, trim($body['email'])) : null;
+
+        $updates = [];
+        if ($firstName !== null) {
+            if (strlen($firstName) < 2 || strlen($firstName) > 25) {
+                Response::error('First name must be between 2 and 25 characters', 422);
+            }
+            $updates[] = "first_name='$firstName'";
+        }
+
+        if ($lastName !== null) {
+            if (strlen($lastName) < 2 || strlen($lastName) > 25) {
+                Response::error('Last name must be between 2 and 25 characters', 422);
+            }
+            $updates[] = "last_name='$lastName'";
+        }
+
+        if ($email !== null) {
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                Response::error('Invalid email format', 422);
+            }
+            $emailCheck = mysqli_query($con, "SELECT username FROM users WHERE email='$email' AND username != '$username'");
+            if (mysqli_num_rows($emailCheck) > 0) {
+                Response::error('Email is already in use by another account', 409);
+            }
+            $updates[] = "email='$email'";
+        }
+
+        // 2. Password update
+        $oldPassword = $body['old_password'] ?? null;
+        $newPassword = $body['new_password'] ?? null;
+
+        if ($newPassword !== null) {
+            if (empty($oldPassword)) {
+                Response::error('Old password is required to change password', 422);
+            }
+            $pwQ = mysqli_query($con, "SELECT password FROM users WHERE username='$username'");
+            $pwRow = mysqli_fetch_assoc($pwQ);
+            if (md5($oldPassword) !== ($pwRow['password'] ?? '')) {
+                Response::error('Current password is incorrect', 401);
+            }
+            if (strlen($newPassword) < 5) {
+                Response::error('New password must be at least 5 characters', 422);
+            }
+            $newHash = md5($newPassword);
+            $updates[] = "password='$newHash'";
+        }
+
+        if (empty($updates)) {
+            Response::error('No fields provided for update', 422);
+        }
+
+        $sql = "UPDATE users SET " . implode(', ', $updates) . " WHERE username='$username'";
+        if (!mysqli_query($con, $sql)) {
+            Response::error('Failed to update profile: ' . mysqli_error($con), 500);
+        }
+
+        // Fetch refreshed user record
+        $refreshedQ = mysqli_query($con, "SELECT id, first_name, last_name, username, email, profile_pic, num_posts, num_likes FROM users WHERE username='$username'");
+        $refreshed = mysqli_fetch_assoc($refreshedQ);
+
+        Response::json([
+            'message' => 'Profile updated successfully',
+            'user'    => [
+                'id'          => (int)$refreshed['id'],
+                'username'    => $refreshed['username'],
+                'first_name'  => $refreshed['first_name'],
+                'last_name'   => $refreshed['last_name'],
+                'name'        => trim($refreshed['first_name'] . ' ' . $refreshed['last_name']),
+                'email'       => $refreshed['email'],
+                'profile_pic' => $refreshed['profile_pic']
+            ]
+        ], 200);
+    }
+
+    /**
+     * GET /api/v1/friends/requests
+     * Fetch pending incoming and outgoing friend requests
+     */
+    public static function getFriendRequests(mysqli $con, array $currentUser): void {
+        $username = $currentUser['username'];
+        $userObj = new User($con, $username);
+
+        // 1. Incoming requests
+        $inQ = mysqli_query($con, "SELECT id, user_from FROM friend_requests WHERE user_to='$username' ORDER BY id DESC");
+        $incoming = [];
+        while ($row = mysqli_fetch_assoc($inQ)) {
+            $from = $row['user_from'];
+            $fObj = new User($con, $from);
+            $incoming[] = [
+                'request_id'     => (int)$row['id'],
+                'username'       => $from,
+                'name'           => $fObj->getFirstAndLastName(),
+                'profile_pic'    => $fObj->getProfilePic(),
+                'mutual_friends' => $userObj->getMutualFriends($from)
+            ];
+        }
+
+        // 2. Outgoing requests
+        $outQ = mysqli_query($con, "SELECT id, user_to FROM friend_requests WHERE user_from='$username' ORDER BY id DESC");
+        $outgoing = [];
+        while ($row = mysqli_fetch_assoc($outQ)) {
+            $to = $row['user_to'];
+            $tObj = new User($con, $to);
+            $outgoing[] = [
+                'request_id'     => (int)$row['id'],
+                'username'       => $to,
+                'name'           => $tObj->getFirstAndLastName(),
+                'profile_pic'    => $tObj->getProfilePic(),
+                'mutual_friends' => $userObj->getMutualFriends($to)
+            ];
+        }
+
+        Response::json([
+            'incoming' => $incoming,
+            'outgoing' => $outgoing,
+            'total_incoming' => count($incoming),
+            'total_outgoing' => count($outgoing)
+        ], 200);
+    }
+
+    /**
+     * POST /api/v1/friends/cancel/:username
+     */
+    public static function cancelFriendRequest(mysqli $con, string $targetUsername, array $currentUser): void {
+        $username = $currentUser['username'];
+        $userObj = new User($con, $username);
+        $userObj->cancelRequest($targetUsername);
+
+        Response::json([
+            'message' => 'Friend request cancelled successfully',
+            'status'  => 'cancelled',
+            'is_friend_request_sent' => false
+        ], 200);
+    }
+
+    /**
+     * POST /api/v1/friends/remove/:username
+     */
+    public static function removeFriend(mysqli $con, string $targetUsername, array $currentUser): void {
+        $username = $currentUser['username'];
+        $userObj = new User($con, $username);
+        $userObj->removeFriend($targetUsername);
+
+        Response::json([
+            'message' => 'Friend removed successfully',
+            'status'  => 'removed',
+            'is_friend' => false
+        ], 200);
+    }
+
+    /**
+     * POST /api/v1/users/close-account
+     */
+    public static function closeAccount(mysqli $con, array $currentUser): void {
+        $username = $currentUser['username'];
+        mysqli_query($con, "UPDATE users SET user_closed='yes' WHERE username='$username'");
+
+        Response::json([
+            'message' => 'Account closed successfully',
+            'status'  => 'closed'
+        ], 200);
+    }
 }

@@ -1,0 +1,1288 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "hapifyMe Mobile & Web REST API",
+    "version": "1.0.0",
+    "description": "Production-ready REST API for the hapifyMe social platform. Powers native mobile applications (iOS / Android / Flutter / React Native) and third-party integrations with JWT authentication, real-time messaging, comments, media uploads, and OpenGraph previews."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Current Host API v1"
+    },
+    {
+      "url": "https://apps.qualiadept.eu/hapifyme/api/v1",
+      "description": "Production Server"
+    },
+    {
+      "url": "http://localhost:8000/api/v1",
+      "description": "Local Development Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Enter your JWT token obtained from POST /auth/login or POST /auth/register"
+      }
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Auth",
+      "description": "Authentication & session token management"
+    },
+    {
+      "name": "Posts",
+      "description": "Feed, timeline, post creation, reactions, polls & views"
+    },
+    {
+      "name": "Comments",
+      "description": "Comment threads on posts, replies & mentions"
+    },
+    {
+      "name": "Uploads",
+      "description": "Multipart and base64 media uploads & avatar management"
+    },
+    {
+      "name": "Messages",
+      "description": "Direct messaging, conversations & typing indicators"
+    },
+    {
+      "name": "Users",
+      "description": "User profiles, timeline posts & personal settings"
+    },
+    {
+      "name": "Friends",
+      "description": "Friend requests, cancellations, acceptance & removals"
+    },
+    {
+      "name": "Discovery",
+      "description": "Notifications, search, trending hashtags & hashtag feeds"
+    },
+    {
+      "name": "Links",
+      "description": "Rich OpenGraph link preview extraction"
+    }
+  ],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Log in with email/username and password",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "log_email",
+                  "log_password"
+                ],
+                "properties": {
+                  "log_email": {
+                    "type": "string",
+                    "example": "test_automat"
+                  },
+                  "log_password": {
+                    "type": "string",
+                    "example": "password123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful, returns JWT token and user profile"
+          },
+          "401": {
+            "description": "Invalid credentials or account closed"
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Register a new user account",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reg_fname",
+                  "reg_lname",
+                  "reg_email",
+                  "reg_email2",
+                  "reg_password",
+                  "reg_password2"
+                ],
+                "properties": {
+                  "reg_fname": {
+                    "type": "string",
+                    "example": "John"
+                  },
+                  "reg_lname": {
+                    "type": "string",
+                    "example": "Doe"
+                  },
+                  "reg_email": {
+                    "type": "string",
+                    "example": "john@example.com"
+                  },
+                  "reg_email2": {
+                    "type": "string",
+                    "example": "john@example.com"
+                  },
+                  "reg_password": {
+                    "type": "string",
+                    "example": "secret123"
+                  },
+                  "reg_password2": {
+                    "type": "string",
+                    "example": "secret123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Account created successfully, returns JWT token and user profile"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Get current authenticated user profile & counters",
+        "responses": {
+          "200": {
+            "description": "Current user profile, unread message and notification counts"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/posts": {
+      "get": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Get personalized home feed posts",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of posts"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Create a new post with text, image, and optional poll",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "example": "Hello hapifyMe mobile world! #coding"
+                  },
+                  "image": {
+                    "type": "string",
+                    "example": "assets/images/posts/xyz.png"
+                  },
+                  "poll": {
+                    "type": "object",
+                    "properties": {
+                      "question": {
+                        "type": "string",
+                        "example": "Favorite mobile framework?"
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "example": [
+                          "Flutter",
+                          "React Native",
+                          "Swift/Kotlin"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Post created successfully"
+          }
+        }
+      }
+    },
+    "/posts/{id}": {
+      "get": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Get a single post by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Post object"
+          },
+          "404": {
+            "description": "Post not found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Delete a post by ID (Author only)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Post deleted"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/posts/{id}/react": {
+      "post": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "React to a post (like, love, haha, wow, sad, angry)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reaction": {
+                    "type": "string",
+                    "default": "like",
+                    "enum": [
+                      "like",
+                      "love",
+                      "haha",
+                      "wow",
+                      "sad",
+                      "angry"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reaction toggled"
+          }
+        }
+      }
+    },
+    "/posts/{id}/save": {
+      "post": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Bookmark / save or unsave a post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saved state toggled"
+          }
+        }
+      }
+    },
+    "/posts/{id}/repost": {
+      "post": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Repost / share a post with optional quote commentary",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "comment": {
+                    "type": "string",
+                    "example": "Great perspective!"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Post shared"
+          }
+        }
+      }
+    },
+    "/posts/{id}/poll/vote": {
+      "post": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Vote on a poll attached to a post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "option_id"
+                ],
+                "properties": {
+                  "option_id": {
+                    "type": "integer",
+                    "example": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vote recorded and updated poll results returned"
+          }
+        }
+      }
+    },
+    "/posts/views": {
+      "post": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Batch record view impressions for posts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "post_ids"
+                ],
+                "properties": {
+                  "post_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "example": [
+                      1,
+                      2,
+                      5
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Views recorded"
+          }
+        }
+      }
+    },
+    "/posts/{id}/comments": {
+      "get": {
+        "tags": [
+          "Comments"
+        ],
+        "summary": "Get paginated comments for a post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated comments list"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Comments"
+        ],
+        "summary": "Post a comment on a post with automatic @mention notifications",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "example": "Totally agree with this! @test_automat check this out."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Comment created"
+          }
+        }
+      }
+    },
+    "/comments/{id}": {
+      "delete": {
+        "tags": [
+          "Comments"
+        ],
+        "summary": "Delete a comment (Comment author or post author)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Comment deleted"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/upload/media": {
+      "post": {
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Upload image media (multipart/form-data or base64 JSON)",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "folder": {
+                    "type": "string",
+                    "default": "posts",
+                    "enum": [
+                      "posts",
+                      "messages",
+                      "profile"
+                    ]
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "base64"
+                ],
+                "properties": {
+                  "base64": {
+                    "type": "string",
+                    "example": "data:image/png;base64,iVBORw0KGgo..."
+                  },
+                  "folder": {
+                    "type": "string",
+                    "default": "posts"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "File uploaded successfully, returns file path and URL"
+          }
+        }
+      }
+    },
+    "/users/profile/picture": {
+      "post": {
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Upload and update current user's avatar picture",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "base64"
+                ],
+                "properties": {
+                  "base64": {
+                    "type": "string",
+                    "example": "data:image/jpeg;base64,..."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avatar updated"
+          }
+        }
+      }
+    },
+    "/messages/conversations": {
+      "get": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "Get list of conversation threads with latest message & unread badge",
+        "responses": {
+          "200": {
+            "description": "Conversations array"
+          }
+        }
+      }
+    },
+    "/messages/{username}": {
+      "get": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "Get direct message history with a specific user",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Messages array and typing status"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "Send a direct message to a user",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "example": "Hey, are you free for a call?"
+                  },
+                  "image": {
+                    "type": "string",
+                    "example": "assets/images/posts/xyz.png"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Message sent"
+          }
+        }
+      }
+    },
+    "/messages/typing": {
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "Update typing status indicator for a conversation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "other_user",
+                  "is_typing"
+                ],
+                "properties": {
+                  "other_user": {
+                    "type": "string",
+                    "example": "test_automat"
+                  },
+                  "is_typing": {
+                    "type": "boolean",
+                    "example": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Typing status updated"
+          }
+        }
+      }
+    },
+    "/users/{username}": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get public user profile and friendship status",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User profile details"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      }
+    },
+    "/users/{username}/posts": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get posts authored by or posted on a user's timeline",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated user timeline posts"
+          }
+        }
+      }
+    },
+    "/users/{username}/friends": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get a user's friends list",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Friends array"
+          }
+        }
+      }
+    },
+    "/users/profile": {
+      "put": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Update user profile names, email, and/or password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "first_name": {
+                    "type": "string",
+                    "example": "John"
+                  },
+                  "last_name": {
+                    "type": "string",
+                    "example": "Smith"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "john.smith@example.com"
+                  },
+                  "old_password": {
+                    "type": "string",
+                    "example": "current_pass"
+                  },
+                  "new_password": {
+                    "type": "string",
+                    "example": "new_secure_pass"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile updated"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/users/close-account": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Close current user account",
+        "responses": {
+          "200": {
+            "description": "Account closed"
+          }
+        }
+      }
+    },
+    "/friends/requests": {
+      "get": {
+        "tags": [
+          "Friends"
+        ],
+        "summary": "Get pending incoming and outgoing friend requests",
+        "responses": {
+          "200": {
+            "description": "Incoming and outgoing requests arrays"
+          }
+        }
+      }
+    },
+    "/friends/request/{username}": {
+      "post": {
+        "tags": [
+          "Friends"
+        ],
+        "summary": "Send a friend request to a user",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Friend request sent"
+          }
+        }
+      }
+    },
+    "/friends/cancel/{username}": {
+      "post": {
+        "tags": [
+          "Friends"
+        ],
+        "summary": "Cancel a pending outgoing friend request",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Friend request cancelled"
+          }
+        }
+      }
+    },
+    "/friends/respond": {
+      "post": {
+        "tags": [
+          "Friends"
+        ],
+        "summary": "Accept or decline an incoming friend request",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "from_user",
+                  "action"
+                ],
+                "properties": {
+                  "from_user": {
+                    "type": "string",
+                    "example": "jane_doe"
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "accept",
+                      "decline"
+                    ],
+                    "example": "accept"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Friend request handled"
+          }
+        }
+      }
+    },
+    "/friends/remove/{username}": {
+      "post": {
+        "tags": [
+          "Friends"
+        ],
+        "summary": "Unfriend / remove a user from your friends list",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Friend removed"
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Get notifications for authenticated user",
+        "responses": {
+          "200": {
+            "description": "Notifications array"
+          }
+        }
+      }
+    },
+    "/notifications/mark-read": {
+      "post": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Mark all notifications as opened/read",
+        "responses": {
+          "200": {
+            "description": "Notifications marked as read"
+          }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Search users by first name or last name",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching users array"
+          }
+        }
+      }
+    },
+    "/trends": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Get trending hashtags and usage counts",
+        "responses": {
+          "200": {
+            "description": "Trending tags array"
+          }
+        }
+      }
+    },
+    "/hashtags/{tag}": {
+      "get": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Get feed of posts containing a specific hashtag",
+        "parameters": [
+          {
+            "name": "tag",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated posts list"
+          }
+        }
+      }
+    },
+    "/links/preview": {
+      "get": {
+        "tags": [
+          "Links"
+        ],
+        "summary": "Extract OpenGraph metadata (title, description, image, favicon) for any URL",
+        "security": [],
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "https://github.com"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OpenGraph preview metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "domain": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "image": {
+                          "type": "string"
+                        },
+                        "favicon": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
