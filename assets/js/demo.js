@@ -1032,3 +1032,86 @@ $(document).ready(function() {
 		}
 	});
 });
+
+/* =========================================================
+   Feature 9: Profile Pinned Posts
+   ========================================================= */
+function showPinToast(message) {
+	var $toast = $("#pin_toast_notice");
+	if (!$toast.length) {
+		$toast = $("<div id='pin_toast_notice' class='pin_toast_notice'></div>").appendTo("body");
+	}
+	$toast.html(message).addClass("show");
+	clearTimeout($toast.data("hideTimeout"));
+	var to = setTimeout(function() {
+		$toast.removeClass("show");
+	}, 2800);
+	$toast.data("hideTimeout", to);
+}
+
+function togglePinPost(postId, btn, event) {
+	if (event) {
+		event.stopPropagation();
+		event.preventDefault();
+	}
+
+	var $btn = $(btn);
+	$btn.prop("disabled", true);
+
+	$.ajax({
+		url: "includes/handlers/ajax_pin_post.php",
+		type: "POST",
+		data: { post_id: postId },
+		dataType: "json",
+		success: function(response) {
+			$btn.prop("disabled", false);
+			if (response.status === "success") {
+				var $card = $btn.closest(".status_post");
+				var $badge = $("#pinned_badge_" + postId);
+
+				if (response.action === "pinned") {
+					// 1. Reset any previously pinned post on screen
+					$(".post_pin_btn.pinned").not($btn).each(function() {
+						$(this).removeClass("pinned").attr("title", "Pin to profile");
+						var otherId = $(this).attr("data-id");
+						$("#pinned_badge_" + otherId).slideUp(200);
+						$(this).closest(".status_post").removeClass("is_pinned");
+					});
+
+					// 2. Mark target post as pinned
+					$btn.addClass("pinned").attr("title", "Unpin from profile");
+					$card.addClass("is_pinned");
+					if ($badge.length) {
+						$badge.slideDown(200);
+					}
+
+					// 3. If on profile page, reorder card to top of .posts_area
+					var $postsArea = $card.closest(".posts_area");
+					if ($postsArea.length && window.location.pathname.indexOf("profile") !== -1) {
+						$card.fadeOut(200, function() {
+							$postsArea.prepend($card);
+							$card.fadeIn(300);
+							$("html, body").animate({ scrollTop: $card.offset().top - 100 }, 300);
+						});
+					}
+
+					showPinToast("<i class='fa fa-thumb-tack'></i> Post pinned to the top of your profile!");
+				} else if (response.action === "unpinned") {
+					$btn.removeClass("pinned").attr("title", "Pin to profile");
+					$card.removeClass("is_pinned");
+					if ($badge.length) {
+						$badge.slideUp(200);
+					}
+
+					showPinToast("<i class='fa fa-thumb-tack'></i> Post unpinned from your profile.");
+				}
+			} else {
+				alert(response.message || "Failed to update pin status");
+			}
+		},
+		error: function() {
+			$btn.prop("disabled", false);
+			alert("An error occurred while updating pin status.");
+		}
+	});
+}

@@ -86,14 +86,24 @@ class Post {
 				</button>";
 	}
 
-	public function getAuthorActionsHtml($id, $userLoggedIn, $added_by) {
+	public function getAuthorActionsHtml($id, $userLoggedIn, $added_by, $pinned = 'no') {
 		if ($userLoggedIn === $added_by) {
+			$is_pinned = ($pinned === 'yes');
+			$pin_title = $is_pinned ? "Unpin from profile" : "Pin to profile";
+			$pin_class = $is_pinned ? "post_pin_btn pinned" : "post_pin_btn";
 			return "<div class='post_actions_top'>
+						<button type='button' class='$pin_class' data-id='$id' onclick='togglePinPost($id, this, event)' title='$pin_title'><i class='fa fa-thumb-tack'></i></button>
 						<button type='button' class='edit_button' data-id='$id' onclick='openEditPost($id, event)' title='Edit post'><i class='fa fa-pencil'></i></button>
 						<button type='button' class='delete_button btn-danger' data-id='$id' id='post$id' title='Delete post'><i class='fa fa-times'></i></button>
 					</div>";
 		}
 		return "";
+	}
+
+	public function getPinnedBadgeHtml($id, $pinned = 'no') {
+		$is_pinned = ($pinned === 'yes');
+		$style_attr = $is_pinned ? "" : " style='display:none;'";
+		return "<div class='pinned_post_badge' id='pinned_badge_$id'$style_attr><i class='fa fa-thumb-tack'></i> <span>Pinned Post</span></div>";
 	}
 
 	public function getEditedBadgeHtml($id, $edited) {
@@ -455,7 +465,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .post_pin_btn, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -554,7 +564,10 @@ $stopWords = "a about above across after again against all almost alone along al
 
 					// Surround variables with specific elements for easier checking
 					
-					$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
+					$pinned_status = $row['pinned'] ?? 'no';
+					$is_pinned_class = ($pinned_status === 'yes') ? " is_pinned" : "";
+					$str .= "<div class='status_post$is_pinned_class' id='status_post_$id' data-post-id='$id' onClick='javascript:toggle$id()'>
+								" . $this->getPinnedBadgeHtml($id, $pinned_status) . "
 								<div class='post_profile_pic'>
 									<img src='$profile_pic' width='50' height='50' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
 								</div>
@@ -563,7 +576,7 @@ $stopWords = "a about above across after again against all almost alone along al
 									<a href='$added_by'> $first_name $last_name </a> 
 									<span class='user_to'>$user_to</span> &nbsp;&nbsp;&nbsp;&nbsp;$time_message
 									" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
-									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
+									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by, $row['pinned'] ?? 'no') . "
 								</div>
 								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
 
@@ -609,7 +622,7 @@ $stopWords = "a about above across after again against all almost alone along al
 
 
 		$str = ""; //String to return 
-		$data_query = mysqli_query($this->con, "SELECT * FROM posts WHERE deleted='no' AND ((added_by='$profileUser' AND user_to='none') OR user_to='$profileUser')  ORDER BY id DESC");
+		$data_query = mysqli_query($this->con, "SELECT * FROM posts WHERE deleted='no' AND ((added_by='$profileUser' AND user_to='none') OR user_to='$profileUser')  ORDER BY pinned DESC, id DESC");
 
 		if(mysqli_num_rows($data_query) > 0) {
 
@@ -653,7 +666,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .post_pin_btn, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -749,7 +762,10 @@ $stopWords = "a about above across after again against all almost alone along al
 						$imageDiv = "";
 					}
 
-					$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
+					$pinned_status = $row['pinned'] ?? 'no';
+					$is_pinned_class = ($pinned_status === 'yes') ? " is_pinned" : "";
+					$str .= "<div class='status_post$is_pinned_class' id='status_post_$id' data-post-id='$id' onClick='javascript:toggle$id()'>
+								" . $this->getPinnedBadgeHtml($id, $pinned_status) . "
 								<div class='post_profile_pic'>
 									<img src='$profile_pic' width='50' height='50' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
 								</div>
@@ -757,7 +773,7 @@ $stopWords = "a about above across after again against all almost alone along al
 								<div class='posted_by' style='color:#ACACAC;'>
 									<a href='$added_by'> $first_name $last_name </a> &nbsp;&nbsp;&nbsp;&nbsp;$time_message
 									" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
-									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
+									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by, $row['pinned'] ?? 'no') . "
 								</div>
 								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
 
@@ -845,7 +861,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					<script> 
 						function toggle<?php echo $id; ?>() {
 							var target = $(event.target);
-							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
+							if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .post_pin_btn, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
 								var element = document.getElementById("toggleComment<?php echo $id; ?>");
 								if(element.style.display == "block") {
 									element.style.display = "none";
@@ -941,7 +957,10 @@ $stopWords = "a about above across after again against all almost alone along al
 						$imageDiv = "";
 					}
 
-					$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
+					$pinned_status = $row['pinned'] ?? 'no';
+					$is_pinned_class = ($pinned_status === 'yes') ? " is_pinned" : "";
+					$str .= "<div class='status_post$is_pinned_class' id='status_post_$id' data-post-id='$id' onClick='javascript:toggle$id()'>
+								" . $this->getPinnedBadgeHtml($id, $pinned_status) . "
 								<div class='post_profile_pic'>
 									<img src='$profile_pic' width='50' height='50' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
 								</div>
@@ -949,7 +968,7 @@ $stopWords = "a about above across after again against all almost alone along al
 								<div class='posted_by' style='color:#ACACAC;'>
 									<a href='$added_by'> $first_name $last_name </a> $user_to &nbsp;&nbsp;&nbsp;&nbsp;$time_message
 									" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
-									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
+									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by, $row['pinned'] ?? 'no') . "
 								</div>
 								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
 
@@ -1053,7 +1072,10 @@ $stopWords = "a about above across after again against all almost alone along al
 				$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
 				$comments_check_num = mysqli_num_rows($comments_check);
 
-				$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
+				$pinned_status = $row['pinned'] ?? 'no';
+					$is_pinned_class = ($pinned_status === 'yes') ? " is_pinned" : "";
+					$str .= "<div class='status_post$is_pinned_class' id='status_post_$id' data-post-id='$id' onClick='javascript:toggle$id()'>
+								" . $this->getPinnedBadgeHtml($id, $pinned_status) . "
 							<div class='post_profile_pic'>
 								<img src='$profile_pic' width='50' height='50' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
 							</div>
@@ -1061,7 +1083,7 @@ $stopWords = "a about above across after again against all almost alone along al
 							<div class='posted_by' style='color:#ACACAC;'>
 								<a href='$added_by'> $first_name </a> &nbsp;&nbsp;&nbsp;&nbsp;$time_message
 								" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
-									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
+									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by, $row['pinned'] ?? 'no') . "
 								</div>
 								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
 
@@ -1169,7 +1191,7 @@ $stopWords = "a about above across after again against all almost alone along al
 				<script> 
 					function toggle<?php echo $id; ?>() {
 						var target = $(event.target);
-						if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
+						if (!target.is("a") && !target.closest(".reactions_container, .post_save_btn, .post_share_btn, .delete_button, .edit_button, .post_pin_btn, .inline_edit_container, .postedImage, .user_mention, .post_poll_card").length) {
 							var element = document.getElementById("toggleComment<?php echo $id; ?>");
 							if(element.style.display == "block") {
 								element.style.display = "none";
@@ -1185,7 +1207,10 @@ $stopWords = "a about above across after again against all almost alone along al
 				</script>
 				<?php
 
-				$str .= "<div class='status_post' onClick='javascript:toggle$id()'>
+				$pinned_status = $row['pinned'] ?? 'no';
+					$is_pinned_class = ($pinned_status === 'yes') ? " is_pinned" : "";
+					$str .= "<div class='status_post$is_pinned_class' id='status_post_$id' data-post-id='$id' onClick='javascript:toggle$id()'>
+								" . $this->getPinnedBadgeHtml($id, $pinned_status) . "
 							<div class='post_profile_pic'>
 								<img src='$profile_pic' width='50' height='50' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
 							</div>
@@ -1193,7 +1218,7 @@ $stopWords = "a about above across after again against all almost alone along al
 							<div class='posted_by' style='color:#ACACAC;'>
 								<a href='$added_by'> $first_name </a> &nbsp;&nbsp;&nbsp;&nbsp;$time_message
 								" . $this->getEditedBadgeHtml($id, $row['edited'] ?? 'no') . "
-									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by) . "
+									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by, $row['pinned'] ?? 'no') . "
 								</div>
 								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
 
