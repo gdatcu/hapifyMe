@@ -194,4 +194,30 @@ class MessageController {
             'status'        => 'seen'
         ], 200);
     }
+
+    /**
+     * DELETE /api/v1/messages/:id
+     * Recall / soft-delete a message (sender only)
+     */
+    public static function deleteMessage(mysqli $con, int $messageId, array $currentUser): void {
+        $username = $currentUser['username'];
+        $q = mysqli_query($con, "SELECT id, user_from FROM messages WHERE id='$messageId' AND deleted='no'");
+        $msg = mysqli_fetch_assoc($q);
+
+        if (!$msg) {
+            Response::error('Message not found', 404);
+        }
+
+        if ($msg['user_from'] !== $username) {
+            Response::error('Forbidden: You can only delete messages sent by you', 403);
+        }
+
+        mysqli_query($con, "UPDATE messages SET deleted='yes' WHERE id='$messageId'");
+
+        Response::json([
+            'message_id' => $messageId,
+            'deleted'    => true,
+            'message'    => 'Message deleted successfully'
+        ], 200);
+    }
 }

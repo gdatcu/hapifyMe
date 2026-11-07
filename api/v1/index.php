@@ -17,6 +17,7 @@ require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/DiscoveryController.php';
 require_once __DIR__ . '/controllers/UploadController.php';
 require_once __DIR__ . '/controllers/LinkPreviewController.php';
+require_once __DIR__ . '/controllers/DeviceController.php';
 
 // Handle CORS early for all requests
 Response::handleCors();
@@ -44,15 +45,16 @@ try {
             'status'  => 'online',
             'docs_url'=> '/api/v1/docs/',
             'endpoints' => [
-                'auth'          => ['POST /auth/login', 'POST /auth/register', 'GET /auth/me'],
-                'posts'         => ['GET /posts', 'POST /posts', 'GET /posts/:id', 'PUT /posts/:id', 'DELETE /posts/:id', 'POST /posts/:id/react', 'POST /posts/:id/save', 'GET /posts/saved', 'POST /posts/:id/repost', 'POST /posts/:id/poll/vote', 'POST /posts/:id/pin', 'POST /posts/views'],
+                'auth'          => ['POST /auth/login', 'POST /auth/register', 'GET /auth/me', 'POST /auth/refresh', 'POST /auth/logout', 'POST /auth/forgot-password'],
+                'posts'         => ['GET /posts', 'POST /posts', 'GET /posts/:id', 'PUT /posts/:id', 'DELETE /posts/:id', 'POST /posts/:id/react', 'POST /posts/:id/save', 'GET /posts/saved', 'POST /posts/:id/repost', 'POST /posts/:id/poll/vote', 'POST /posts/:id/pin', 'POST /posts/views', 'GET /posts/:id/views'],
                 'comments'      => ['GET /posts/:id/comments', 'POST /posts/:id/comments', 'DELETE /comments/:id'],
-                'messages'      => ['GET /messages/conversations', 'GET /messages/:username', 'POST /messages/:username', 'POST /messages/:username/seen', 'POST /messages/typing'],
+                'messages'      => ['GET /messages/conversations', 'GET /messages/:username', 'POST /messages/:username', 'DELETE /messages/:id', 'POST /messages/:username/seen', 'POST /messages/typing'],
                 'users'         => ['GET /users/:username', 'GET /users/:username/posts', 'GET /users/:username/friends', 'PUT /users/profile', 'POST /users/profile/picture', 'POST /users/close-account'],
                 'friends'       => ['GET /friends/requests', 'POST /friends/request/:username', 'POST /friends/cancel/:username', 'POST /friends/respond', 'POST /friends/remove/:username'],
-                'discovery'     => ['GET /notifications', 'POST /notifications/mark-read', 'GET /search', 'GET /trends', 'GET /hashtags/:tag'],
+                'discovery'     => ['GET /notifications', 'POST /notifications/mark-read', 'GET /search', 'GET /search/posts', 'GET /trends', 'GET /hashtags/:tag'],
                 'media'         => ['POST /upload/media'],
-                'links'         => ['GET /links/preview?url=...']
+                'links'         => ['GET /links/preview?url=...'],
+                'devices'       => ['POST /devices/register', 'DELETE /devices/unregister']
             ]
         ], 200);
     }
@@ -67,6 +69,17 @@ try {
     if ($path === '/auth/me' && $method === 'GET') {
         $user = AuthMiddleware::authenticate($con);
         AuthController::me($con, $user);
+    }
+    if ($path === '/auth/refresh' && $method === 'POST') {
+        $user = AuthMiddleware::authenticate($con);
+        AuthController::refresh($con, $user);
+    }
+    if ($path === '/auth/logout' && $method === 'POST') {
+        $user = AuthMiddleware::authenticate($con);
+        AuthController::logout($con, $user);
+    }
+    if ($path === '/auth/forgot-password' && $method === 'POST') {
+        AuthController::forgotPassword($con);
     }
 
     // --- Posts & Feed ---
@@ -98,6 +111,9 @@ try {
     }
     if (preg_match('#^/posts/([0-9]+)/pin$#', $path, $m) && $method === 'POST') {
         PostController::togglePin($con, (int)$m[1], AuthMiddleware::authenticate($con));
+    }
+    if (preg_match('#^/posts/([0-9]+)/views$#', $path, $m) && $method === 'GET') {
+        PostController::getPostViews($con, (int)$m[1], AuthMiddleware::authenticate($con));
     }
     if (preg_match('#^/posts/([0-9]+)/react$#', $path, $m) && $method === 'POST') {
         PostController::react($con, (int)$m[1], AuthMiddleware::authenticate($con));
@@ -139,6 +155,9 @@ try {
     }
     if ($path === '/messages/typing' && $method === 'POST') {
         MessageController::setTyping($con, AuthMiddleware::authenticate($con));
+    }
+    if (preg_match('#^/messages/([0-9]+)$#', $path, $m) && $method === 'DELETE') {
+        MessageController::deleteMessage($con, (int)$m[1], AuthMiddleware::authenticate($con));
     }
     if (preg_match('#^/messages/([a-zA-Z0-9_.-]+)/seen$#', $path, $m) && $method === 'POST') {
         MessageController::markAsSeen($con, $m[1], AuthMiddleware::authenticate($con));
@@ -193,6 +212,9 @@ try {
     if ($path === '/notifications/mark-read' && $method === 'POST') {
         DiscoveryController::markNotificationsRead($con, AuthMiddleware::authenticate($con));
     }
+    if ($path === '/search/posts' && $method === 'GET') {
+        DiscoveryController::searchPosts($con, AuthMiddleware::optionalUser($con));
+    }
     if ($path === '/search' && $method === 'GET') {
         DiscoveryController::search($con, AuthMiddleware::optionalUser($con));
     }
@@ -201,6 +223,14 @@ try {
     }
     if (preg_match('#^/hashtags/([a-zA-Z0-9_]+)$#', $path, $m) && $method === 'GET') {
         DiscoveryController::getHashtagPosts($con, $m[1], AuthMiddleware::optionalUser($con));
+    }
+
+    // --- Mobile Push Devices ---
+    if ($path === '/devices/register' && $method === 'POST') {
+        DeviceController::registerDevice($con, AuthMiddleware::authenticate($con));
+    }
+    if ($path === '/devices/unregister' && ($method === 'DELETE' || $method === 'POST')) {
+        DeviceController::unregisterDevice($con, AuthMiddleware::authenticate($con));
     }
 
     // --- Link Previews ---

@@ -12,7 +12,7 @@ class SchemaMigrator {
             return;
         }
 
-        $markerFile = __DIR__ . '/../../.migrated';
+        $markerFile = __DIR__ . '/../../.migrated_v2';
         if (file_exists($markerFile)) {
             self::$migrated = true;
             return;
@@ -106,6 +106,7 @@ class SchemaMigrator {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         ");
 
+        
         // 6. post_views
         mysqli_query($con, "
             CREATE TABLE IF NOT EXISTS `post_views` (
@@ -119,6 +120,36 @@ class SchemaMigrator {
                 KEY `idx_post_views_post` (`post_id`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         ");
+
+        // 7. device_tokens (Mobile Push Notifications - FCM / APNs)
+        mysqli_query($con, "
+            CREATE TABLE IF NOT EXISTS `device_tokens` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `username` varchar(60) NOT NULL,
+                `token` varchar(255) NOT NULL,
+                `platform` varchar(20) NOT NULL DEFAULT 'android',
+                `created_at` datetime NOT NULL,
+                `updated_at` datetime NOT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uniq_user_token` (`username`, `token`),
+                KEY `idx_username` (`username`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ");
+
+        // 8. password_resets
+        mysqli_query($con, "
+            CREATE TABLE IF NOT EXISTS `password_resets` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `email` varchar(100) NOT NULL,
+                `token` varchar(100) NOT NULL,
+                `expires_at` datetime NOT NULL,
+                `created_at` datetime NOT NULL,
+                PRIMARY KEY (`id`),
+                KEY `idx_token` (`token`),
+                KEY `idx_email` (`email`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ");
+
     }
 
     private static function ensureColumns(mysqli $con): void {
@@ -156,6 +187,18 @@ class SchemaMigrator {
         $resPv = mysqli_query($con, "SHOW COLUMNS FROM `post_views` LIKE 'ip_address'");
         if ($resPv && mysqli_num_rows($resPv) === 0) {
             @mysqli_query($con, "ALTER TABLE `post_views` ADD COLUMN `ip_address` varchar(50) DEFAULT ''");
+        }
+
+        // Post_views view_date / date_viewed column compatibility
+        $resVd = mysqli_query($con, "SHOW COLUMNS FROM `post_views` LIKE 'view_date'");
+        if ($resVd && mysqli_num_rows($resVd) === 0) {
+            @mysqli_query($con, "ALTER TABLE `post_views` ADD COLUMN `view_date` datetime DEFAULT NULL");
+            @mysqli_query($con, "UPDATE `post_views` SET `view_date` = `date_viewed`");
+        }
+        $resDv = mysqli_query($con, "SHOW COLUMNS FROM `post_views` LIKE 'date_viewed'");
+        if ($resDv && mysqli_num_rows($resDv) === 0) {
+            @mysqli_query($con, "ALTER TABLE `post_views` ADD COLUMN `date_viewed` datetime DEFAULT NULL");
+            @mysqli_query($con, "UPDATE `post_views` SET `date_viewed` = `view_date`");
         }
     }
 

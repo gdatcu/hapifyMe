@@ -558,4 +558,61 @@ class PostController {
             ], 200);
         }
     }
+
+    /**
+     * GET /api/v1/posts/:id/views
+     * Get detailed viewer impressions & engagement analytics (author only)
+     */
+    public static function getPostViews(mysqli $con, int $postId, array $currentUser): void {
+        $username = $currentUser['username'];
+        $q = mysqli_query($con, "SELECT id, added_by, views, likes, shares FROM posts WHERE id='$postId' AND deleted='no'");
+        $post = mysqli_fetch_assoc($q);
+
+        if (!$post) {
+            Response::error('Post not found', 404);
+        }
+
+        if ($post['added_by'] !== $username) {
+            Response::error('Forbidden: You can only view detailed analytics for your own posts', 403);
+        }
+
+        $views = (int)$post['views'];
+        $likes = (int)$post['likes'];
+        $shares = (int)$post['shares'];
+
+        $cQ = mysqli_query($con, "SELECT id FROM comments WHERE post_id='$postId' AND removed='no'");
+        $comments = mysqli_num_rows($cQ);
+
+        $engRate = round((($likes + $comments + $shares) / max($views, 1)) * 100, 1);
+
+        // Fetch recent registered viewers
+        $vQ = mysqli_query($con, "
+            SELECT pv.view_date, u.username, u.first_name, u.last_name, u.profile_pic 
+            FROM post_views pv
+            JOIN users u ON pv.username = u.username
+            WHERE pv.post_id = '$postId' AND pv.username NOT LIKE 'guest_%'
+            ORDER BY pv.id DESC LIMIT 20
+        ");
+
+        $viewers = [];
+        while ($vRow = mysqli_fetch_assoc($vQ)) {
+            $viewers[] = [
+                'username'    => $vRow['username'],
+                'name'        => trim($vRow['first_name'] . ' ' . $vRow['last_name']),
+                'avatar'      => $vRow['profile_pic'] ?? '',
+                'viewed_at'   => $vRow['view_date']
+            ];
+        }
+
+        Response::json([
+            'post_id'         => $postId,
+            'views'           => $views,
+            'likes'           => $likes,
+            'comments'        => $comments,
+            'shares'          => $shares,
+            'engagement_rate' => $engRate . '%',
+            'viewers_count'   => count($viewers),
+            'recent_viewers'  => $viewers
+        ], 200);
+    }
 }

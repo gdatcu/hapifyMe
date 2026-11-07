@@ -222,4 +222,90 @@ class AuthController {
             ]
         ], 200);
     }
+
+    /**
+     * POST /api/v1/auth/refresh
+     * Refresh active JWT token without re-login
+     */
+    public static function refresh(mysqli $con, array $currentUser): void {
+        $username = $currentUser['username'];
+        $q = mysqli_query($con, "SELECT id, username, email, first_name, last_name, user_closed FROM users WHERE username='$username'");
+        $user = mysqli_fetch_assoc($q);
+
+        if (!$user || $user['user_closed'] === 'yes') {
+            Response::error('User account is closed or not found', 401);
+        }
+
+        $token = JWT::encode([
+            'sub'      => $user['username'],
+            'user_id'  => (int)$user['id'],
+            'username' => $user['username'],
+            'email'    => $user['email'],
+            'iat'      => time(),
+            'exp'      => time() + (30 * 24 * 60 * 60)
+        ]);
+
+        Response::json([
+            'token'     => $token,
+            'token_type'=> 'Bearer',
+            'expires_in'=> 30 * 24 * 60 * 60,
+            'user'      => [
+                'id'         => (int)$user['id'],
+                'username'   => $user['username'],
+                'name'       => trim($user['first_name'] . ' ' . $user['last_name']),
+                'email'      => $user['email']
+            ]
+        ], 200);
+    }
+
+    /**
+     * POST /api/v1/auth/logout
+     * Log out current device session
+     */
+    public static function logout(mysqli $con, array $currentUser): void {
+        $username = $currentUser['username'];
+        $body = Response::getBody();
+        $deviceToken = trim($body['device_token'] ?? '');
+
+        if (!empty($deviceToken)) {
+            $escaped = mysqli_real_escape_string($con, $deviceToken);
+            mysqli_query($con, "DELETE FROM device_tokens WHERE username='$username' AND token='$escaped'");
+        }
+
+        Response::json([
+            'message' => 'Logged out successfully',
+            'status'  => 'logged_out'
+        ], 200);
+    }
+
+    /**
+     * POST /api/v1/auth/forgot-password
+     * Request password reset token
+     */
+    public static function forgotPassword(mysqli $con): void {
+        $body = Response::getBody();
+        $email = filter_var(trim($body['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+
+        if (!$email) {
+            Response::error('A valid email address is required', 422);
+        }
+
+        $emailEscaped = mysqli_real_escape_string($con, $email);
+        $userQ = mysqli_query($con, "SELECT id, username FROM users WHERE email='$emailEscaped' AND user_closed='no'");
+
+        if (mysqli_num_rows($userQ) > 0) {
+            // Generate secure reset token
+            $resetToken = bin2hex(random_bytes(32));
+            $expiresAt = date("Y-m-d H:i:s", time() + 3600); // 1 hour
+            $createdAt = date("Y-m-d H:i:s");
+
+            mysqli_query($con, "INSERT INTO password_resets (email, token, expires_at, created_at) VALUES ('$emailEscaped', '$resetToken', '$expiresAt', '$createdAt')");
+        }
+
+        // Always return success for security (prevent email enumeration)
+        Response::json([
+            'message'          => 'If an account exists with that email, password reset instructions have been generated.',
+            'reset_token_sent' => true
+        ], 200);
+    }
 }
