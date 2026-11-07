@@ -1,6 +1,12 @@
 <?php
 $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 
+// Route API v1 requests directly to API gateway
+if ($uri === '/api/v1' || strpos($uri, '/api/v1/') === 0) {
+    require __DIR__ . '/api/v1/index.php';
+    return true;
+}
+
 // Serve existing static or php files directly
 if ($uri !== '/' && file_exists(__DIR__ . $uri)) {
     return false;

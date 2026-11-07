@@ -1,0 +1,225 @@
+<?php
+require_once __DIR__ . '/../services/Response.php';
+require_once __DIR__ . '/../services/JWT.php';
+
+class AuthController {
+    /**
+     * POST /api/v1/auth/login
+     */
+    public static function login(mysqli $con): void {
+        $body = Response::getBody();
+        $email = filter_var($body['email'] ?? '', FILTER_SANITIZE_EMAIL);
+        $password = (string)($body['password'] ?? '');
+
+        if (empty($email) || empty($password)) {
+            Response::error('Email and password are required', 422);
+        }
+
+        $stmt = $con->prepare("SELECT * FROM users WHERE email = ?");
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $user = $result->fetch_assoc();
+        $stmt->close();
+
+        if (!$user) {
+            Response::error('Invalid email or password', 401);
+        }
+
+        $hashedPassword = $user['password'];
+        $passwordMatches = password_verify($password, $hashedPassword);
+
+        // Fallback for md5 or plaintext legacy passwords with auto-upgrade
+        if (!$passwordMatches && (md5($password) === $hashedPassword || $password === $hashedPassword)) {
+            $passwordMatches = true;
+            $newHash = password_hash($password, PASSWORD_BCRYPT);
+            $upgradeStmt = $con->prepare('UPDATE users SET password = ? WHERE email = ?');
+            if ($upgradeStmt) {
+                $upgradeStmt->bind_param('ss', $newHash, $email);
+                $upgradeStmt->execute();
+                $upgradeStmt->close();
+            }
+        }
+
+        if (!$passwordMatches) {
+            Response::error('Invalid email or password', 401);
+        }
+
+        // Reopen closed accounts automatically upon login
+        if ($user['user_closed'] === 'yes') {
+            $reopenStmt = $con->prepare("UPDATE users SET user_closed = 'no' WHERE email = ?");
+            $reopenStmt->bind_param("s", $email);
+            $reopenStmt->execute();
+            $reopenStmt->close();
+            $user['user_closed'] = 'no';
+        }
+
+        $username = $user['username'];
+        $token = JWT::encode([
+            'sub'       => $username,
+            'user_id'   => (int)$user['id'],
+            'email'     => $user['email']
+        ]);
+
+        Response::json([
+            'token'      => $token,
+            'token_type' => 'Bearer',
+            'expires_in' => 2592000,
+            'user'       => [
+                'id'          => (int)$user['id'],
+                'username'    => $user['username'],
+                'first_name'  => $user['first_name'],
+                'last_name'   => $user['last_name'],
+                'email'       => $user['email'],
+                'profile_pic' => $user['profile_pic'],
+                'num_posts'   => (int)$user['num_posts'],
+                'num_likes'   => (int)$user['num_likes']
+            ]
+        ], 200);
+    }
+
+    /**
+     * POST /api/v1/auth/register
+     */
+    public static function register(mysqli $con): void {
+        $body = Response::getBody();
+
+        $firstName = strip_tags(trim($body['first_name'] ?? ''));
+        $lastName  = strip_tags(trim($body['last_name'] ?? ''));
+        $email     = filter_var(trim($body['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+        $password  = (string)($body['password'] ?? '');
+
+        $errors = [];
+        if (strlen($firstName) < 2 || strlen($firstName) > 25) {
+            $errors['first_name'] = 'First name must be between 2 and 25 characters';
+        }
+        if (strlen($lastName) < 2 || strlen($lastName) > 25) {
+            $errors['last_name'] = 'Last name must be between 2 and 25 characters';
+        }
+        if (!$email) {
+            $errors['email'] = 'Invalid email address';
+        }
+        if (strlen($password) < 5) {
+            $errors['password'] = 'Password must be at least 5 characters long';
+        }
+
+        if (!empty($errors)) {
+            Response::error('Validation failed', 422, $errors);
+        }
+
+        // Check if email already registered
+        $stmt = $con->prepare("SELECT id FROM users WHERE email = ?");
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $stmt->store_result();
+        if ($stmt->num_rows > 0) {
+            $stmt->close();
+            Response::error('Email is already registered', 409, ['email' => 'Email already in use']);
+        }
+        $stmt->close();
+
+        // Generate clean username
+        $baseUsername = strtolower($firstName . "_" . $lastName);
+        $baseUsername = preg_replace('/[^a-z0-9_]/', '', $baseUsername);
+        $username = $baseUsername;
+        $i = 0;
+        while (true) {
+            $checkStmt = $con->prepare("SELECT id FROM users WHERE username = ?");
+            $checkStmt->bind_param("s", $username);
+            $checkStmt->execute();
+            $checkStmt->store_result();
+            if ($checkStmt->num_rows === 0) {
+                $checkStmt->close();
+                break;
+            }
+            $checkStmt->close();
+            $i++;
+            $username = $baseUsername . "_" . $i;
+        }
+
+        // Default avatar
+        $defaults = [
+            'assets/images/profile_pics/defaults/head_deep_blue.png',
+            'assets/images/profile_pics/defaults/head_emerald.png',
+            'assets/images/profile_pics/defaults/head_sun_flower.png',
+            'assets/images/profile_pics/defaults/head_turquoise.png',
+            'assets/images/profile_pics/defaults/head_wet_asphalt.png'
+        ];
+        $profilePic = $defaults[array_rand($defaults)];
+
+        $passwordHash = password_hash($password, PASSWORD_BCRYPT);
+        $signupDate = date("Y-m-d");
+
+        $insertStmt = $con->prepare("INSERT INTO users (first_name, last_name, username, email, password, signup_date, profile_pic, num_posts, num_likes, user_closed, friend_array) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, 'no', ',')");
+        $insertStmt->bind_param("sssssss", $firstName, $lastName, $username, $email, $passwordHash, $signupDate, $profilePic);
+        if (!$insertStmt->execute()) {
+            $insertStmt->close();
+            Response::error('Could not create account', 500);
+        }
+        $newId = $insertStmt->insert_id;
+        $insertStmt->close();
+
+        $token = JWT::encode([
+            'sub'     => $username,
+            'user_id' => $newId,
+            'email'   => $email
+        ]);
+
+        Response::json([
+            'token'      => $token,
+            'token_type' => 'Bearer',
+            'expires_in' => 2592000,
+            'user'       => [
+                'id'          => $newId,
+                'username'    => $username,
+                'first_name'  => $firstName,
+                'last_name'   => $lastName,
+                'email'       => $email,
+                'profile_pic' => $profilePic,
+                'num_posts'   => 0,
+                'num_likes'   => 0
+            ]
+        ], 201);
+    }
+
+    /**
+     * GET /api/v1/auth/me
+     */
+    public static function me(mysqli $con, array $currentUser): void {
+        $username = $currentUser['username'];
+        $userObj = new User($con, $username);
+
+        $unreadMsgs  = $userObj->getNumberOfFriendRequests(); // or messages
+        $unreadReqs  = $userObj->getNumberOfFriendRequests();
+        $friendsList = $userObj->getFriendsList();
+
+        // Live unread messages count
+        $msgQ = mysqli_query($con, "SELECT COUNT(*) as unread FROM messages WHERE user_to='$username' AND opened='no' AND deleted='no'");
+        $msgRow = mysqli_fetch_assoc($msgQ);
+        $numUnreadMsgs = (int)($msgRow['unread'] ?? 0);
+
+        // Live unread notifications count
+        $notifQ = mysqli_query($con, "SELECT COUNT(*) as unread FROM notifications WHERE user_to='$username' AND opened='no'");
+        $notifRow = mysqli_fetch_assoc($notifQ);
+        $numUnreadNotifs = (int)($notifRow['unread'] ?? 0);
+
+        Response::json([
+            'user' => [
+                'id'            => (int)$currentUser['id'],
+                'username'      => $currentUser['username'],
+                'first_name'    => $currentUser['first_name'],
+                'last_name'     => $currentUser['last_name'],
+                'email'         => $currentUser['email'],
+                'profile_pic'   => $currentUser['profile_pic'],
+                'num_posts'     => (int)$currentUser['num_posts'],
+                'num_likes'     => (int)$currentUser['num_likes'],
+                'friends_count' => count($friendsList),
+                'counts'        => [
+                    'unread_messages'      => $numUnreadMsgs,
+                    'unread_notifications' => $numUnreadNotifs,
+                    'pending_requests'     => (int)$unreadReqs
+                ]
+            ]
+        ], 200);
+    }
+}
