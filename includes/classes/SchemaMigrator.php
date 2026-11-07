@@ -1,8 +1,8 @@
 <?php
 /**
  * Automatic Self-Healing Database Schema Migrator
- * Runs once per PHP session / process to ensure all required tables, columns,
- * and performance indexes exist in the target database (local or production).
+ * Runs once and creates a persistent marker file so it incurs ZERO overhead
+ * on all subsequent page requests.
  */
 class SchemaMigrator {
     private static $migrated = false;
@@ -12,7 +12,13 @@ class SchemaMigrator {
             return;
         }
 
-        // Use session flag to avoid repeated queries across requests
+        $markerFile = __DIR__ . '/../../.migrated';
+        if (file_exists($markerFile)) {
+            self::$migrated = true;
+            return;
+        }
+
+        // Fast session check
         if (session_status() === PHP_SESSION_ACTIVE && !empty($_SESSION['hapify_db_migrated'])) {
             self::$migrated = true;
             return;
@@ -22,6 +28,9 @@ class SchemaMigrator {
             self::ensureTables($con);
             self::ensureColumns($con);
             self::ensureIndexes($con);
+
+            // Create persistent marker file so this never runs again
+            @touch($markerFile);
 
             if (session_status() === PHP_SESSION_ACTIVE) {
                 $_SESSION['hapify_db_migrated'] = true;
@@ -103,6 +112,7 @@ class SchemaMigrator {
                 `id` int(11) NOT NULL AUTO_INCREMENT,
                 `post_id` int(11) NOT NULL,
                 `username` varchar(60) NOT NULL,
+                `ip_address` varchar(50) DEFAULT '',
                 `view_date` datetime NOT NULL,
                 PRIMARY KEY (`id`),
                 UNIQUE KEY `uniq_post_user_view` (`post_id`, `username`),
@@ -112,7 +122,6 @@ class SchemaMigrator {
     }
 
     private static function ensureColumns(mysqli $con): void {
-        // Columns needed in `posts` table
         $postColumns = [
             'edited'         => "varchar(3) NOT NULL DEFAULT 'no'",
             'date_edited'    => "datetime DEFAULT NULL",
@@ -123,7 +132,6 @@ class SchemaMigrator {
             'views'          => "int(11) NOT NULL DEFAULT 0"
         ];
 
-        // Fetch existing columns in `posts`
         $existingCols = [];
         $res = mysqli_query($con, "SHOW COLUMNS FROM `posts`");
         if ($res) {
@@ -138,19 +146,22 @@ class SchemaMigrator {
             }
         }
 
-        // Column needed in `likes` table
+        // Likes column
         $resLikes = mysqli_query($con, "SHOW COLUMNS FROM `likes` LIKE 'type'");
         if ($resLikes && mysqli_num_rows($resLikes) === 0) {
             @mysqli_query($con, "ALTER TABLE `likes` ADD COLUMN `type` varchar(20) NOT NULL DEFAULT 'like'");
         }
+
+        // Post_views ip_address column
+        $resPv = mysqli_query($con, "SHOW COLUMNS FROM `post_views` LIKE 'ip_address'");
+        if ($resPv && mysqli_num_rows($resPv) === 0) {
+            @mysqli_query($con, "ALTER TABLE `post_views` ADD COLUMN `ip_address` varchar(50) DEFAULT ''");
+        }
     }
 
     private static function ensureIndexes(mysqli $con): void {
-        // Check and add indexes on `posts`
         self::addIndexIfNotExists($con, 'posts', 'idx_posts_feed', '(`deleted`, `added_by`, `id`)');
         self::addIndexIfNotExists($con, 'posts', 'idx_posts_user_to', '(`deleted`, `user_to`, `id`)');
-
-        // Check and add indexes on other high-traffic tables
         self::addIndexIfNotExists($con, 'likes', 'idx_likes_post_user', '(`post_id`, `username`)');
         self::addIndexIfNotExists($con, 'comments', 'idx_comments_post', '(`post_id`, `removed`)');
         self::addIndexIfNotExists($con, 'messages', 'idx_messages_chat', '(`user_to`, `user_from`, `deleted`)');

@@ -560,11 +560,7 @@ $stopWords = "a about above across after again against all almost alone along al
 				$user_logged_obj = new User($this->con, $userLoggedIn);
 				if($user_logged_obj->isFriend($added_by)){
 
-					if($num_iterations++ < $start)
-						continue; 
-
-
-					//Once 10 posts have been loaded, break
+					//Once limit posts have been loaded, break
 					if($count > $limit) {
 						break;
 					}
@@ -604,7 +600,7 @@ $stopWords = "a about above across after again against all almost alone along al
 					</script>
 					<?php
 
-					$comments_check = mysqli_query($this->con, "SELECT * FROM comments WHERE post_id='$id' AND removed='no'");
+					$comments_check = mysqli_query($this->con, "SELECT id FROM comments WHERE post_id='$id' AND removed='no'");
 					$comments_check_num = mysqli_num_rows($comments_check);
 					
 

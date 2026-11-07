@@ -37,7 +37,7 @@ $ip_escaped = mysqli_real_escape_string($con, $ip);
 
 foreach ($post_ids as $pid) {
     // Attempt deduplicated view insert
-    $insert_q = mysqli_query($con, "INSERT IGNORE INTO post_views (post_id, username, ip_address, date_viewed) VALUES ('$pid', '$username_escaped', '$ip_escaped', '$now')");
+    $insert_q = mysqli_query($con, "INSERT IGNORE INTO post_views (post_id, username, ip_address, view_date) VALUES ('$pid', '$username_escaped', '$ip_escaped', '$now')");
     if (mysqli_affected_rows($con) > 0) {
         mysqli_query($con, "UPDATE posts SET views = views + 1 WHERE id='$pid'");
     }

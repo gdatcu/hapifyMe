@@ -13,8 +13,13 @@ if (isset($_SESSION['username'])) {
 }
 else {
 	header("Location: login_register.php");
+	exit();
 }
 
+if (!headers_sent()) {
+	$dur = round((microtime(true) - ($hapify_start_time ?? microtime(true))) * 1000, 1);
+	header("Server-Timing: app;desc=\"PHP Server Time\";dur=$dur");
+}
 ?>
 
 <html>
