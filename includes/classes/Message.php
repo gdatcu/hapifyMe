@@ -83,12 +83,19 @@ class Message {
 			$formatted_body = preg_replace($url_pattern, '<a href="$1" target="_blank" rel="noopener noreferrer" class="chat_link">$1</a>', $clean_body);
 
 			$button = "<span class='deleteButton' onclick='deleteMessage($id, this)' title='Delete message'><i class='fa fa-times'></i></span>";
+			$status_html = "";
+			if(!$is_incoming) {
+				$is_seen = (isset($row['opened']) && $row['opened'] == 'yes');
+				$status_html = $is_seen 
+					? "<span class='message_status_icon seen' title='Seen'><i class='fa fa-check-circle'></i></span>"
+					: "<span class='message_status_icon delivered' title='Delivered'><i class='fa fa-check'></i></span>";
+			}
 
-			$data .= "<div class='message_row message_row_{$direction_class}'>
+			$data .= "<div class='message_row message_row_{$direction_class}' data-msg-id='{$id}'>
 						<div class='message {$direction_class}' id='{$bubble_id}'>
 							$button
 							<div class='message_text'>$formatted_body</div>
-							" . (!empty($time_formatted) ? "<div class='message_meta'><span class='message_time'>$time_formatted</span></div>" : "") . "
+							<div class='message_meta'>" . (!empty($time_formatted) ? "<span class='message_time'>$time_formatted</span>" : "") . "$status_html</div>
 						</div>
 					  </div>";
 		}
@@ -215,8 +222,10 @@ class Message {
 			$split = substr($latest_message_details[1], 0, 30) . $dots; 
 
 			$is_active = ($active_user !== "" && $username === $active_user) ? "active_convo" : "";
+			$name_attr = htmlspecialchars(strtolower($user_found_obj->getFirstAndLastName()), ENT_QUOTES, 'UTF-8');
+			$uname_attr = htmlspecialchars(strtolower($username), ENT_QUOTES, 'UTF-8');
 
-			$return_string .= "<a href='messages.php?u=$username' class='dropdown_msg_link $is_active'> 
+			$return_string .= "<a href='messages.php?u=$username' class='dropdown_msg_link $is_active' data-name='$name_attr' data-username='$uname_attr'> 
 								<div class='user_found_messages'>
 									<div class='convo_avatar_wrap'>
 										<img src='" . $user_found_obj->getProfilePic() . "' class='dropdown_msg_avatar' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
