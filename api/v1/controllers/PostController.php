@@ -226,24 +226,33 @@ class PostController {
 
         // Image upload handling (multipart or base64)
         $imageName = "";
+        $rootDir = dirname(__DIR__, 3);
+        $postsUploadDir = $rootDir . "/assets/images/posts/";
+        if (!is_dir($postsUploadDir)) {
+            @mkdir($postsUploadDir, 0777, true);
+        }
+
         if (!empty($_FILES['fileToUpload']['name'])) {
-            $targetDir = __DIR__ . "/../../assets/images/posts/";
             $imageFileType = strtolower(pathinfo($_FILES['fileToUpload']['name'], PATHINFO_EXTENSION));
             if (in_array($imageFileType, ['jpg', 'jpeg', 'png', 'webp'])) {
                 $uniqueName = "assets/images/posts/" . uniqid() . "." . $imageFileType;
-                if (move_uploaded_file($_FILES['fileToUpload']['tmp_name'], __DIR__ . "/../../" . $uniqueName)) {
+                if (move_uploaded_file($_FILES['fileToUpload']['tmp_name'], $rootDir . "/" . $uniqueName)) {
                     $imageName = $uniqueName;
                 }
             }
         } elseif (!empty($body['image_base64'])) {
             $data = $body['image_base64'];
-            if (preg_match('/^data:image\/(\w+);base64,/', $data, $type)) {
+            $type = 'jpg';
+            if (preg_match('/^data:image\/(\w+);base64,/', $data, $m)) {
                 $data = substr($data, strpos($data, ',') + 1);
-                $type = strtolower($type[1]);
-                $data = base64_decode($data);
-                if ($data !== false) {
-                    $uniqueName = "assets/images/posts/" . uniqid() . "." . $type;
-                    file_put_contents(__DIR__ . "/../../" . $uniqueName, $data);
+                $type = strtolower($m[1]);
+            }
+            $data = str_replace(' ', '+', $data);
+            $decoded = base64_decode($data);
+            if ($decoded !== false) {
+                $ext = in_array($type, ['jpg', 'jpeg', 'png', 'webp', 'gif']) ? ($type === 'jpeg' ? 'jpg' : $type) : 'jpg';
+                $uniqueName = "assets/images/posts/" . uniqid() . "." . $ext;
+                if (file_put_contents($rootDir . "/" . $uniqueName, $decoded) !== false) {
                     $imageName = $uniqueName;
                 }
             }

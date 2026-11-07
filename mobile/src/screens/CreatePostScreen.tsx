@@ -33,16 +33,19 @@ export const CreatePostScreen = ({ navigation, route }: any) => {
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ['images'],
       allowsEditing: true,
-      quality: 0.8,
+      quality: 0.7,
       base64: true,
     });
 
-    if (!result.canceled && result.assets[0]) {
+    if (!result.canceled && result.assets && result.assets[0]) {
       const asset = result.assets[0];
       if (asset.base64) {
-        setSelectedImage(`data:image/jpeg;base64,${asset.base64}`);
+        const fullBase64 = asset.base64.startsWith('data:')
+          ? asset.base64
+          : `data:image/jpeg;base64,${asset.base64}`;
+        setSelectedImage(fullBase64);
       } else {
         setSelectedImage(asset.uri);
       }

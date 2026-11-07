@@ -5,7 +5,8 @@ export interface User {
   last_name: string;
   name: string;
   email?: string;
-  profile_pic: string;
+  profile_pic?: string;
+  avatar?: string;
   num_posts?: number;
   num_likes?: number;
   friends_count?: number;

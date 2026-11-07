@@ -2,6 +2,7 @@ export const colors = {
   background: '#0f172a',      // Slate 900
   cardBackground: '#1e293b',  // Slate 800
   cardElevated: '#334155',    // Slate 700
+  cardBorder: '#334155',
   border: '#334155',
   borderSubtle: 'rgba(255, 255, 255, 0.08)',
   
@@ -19,6 +20,7 @@ export const colors = {
   textLight: '#64748b',       // Slate 500
   
   inputBg: '#0b1120',         // Darker input background
+  inputBackground: '#0b1120',
   inputBorder: '#334155',
   
   tabBar: '#0b1120',
