@@ -15,10 +15,18 @@ import * as ImagePicker from 'expo-image-picker';
 import { colors } from '../theme/colors';
 import { api } from '../services/api';
 
+const EMOJI_LIST = [
+  '😀', '😂', '😍', '🔥', '🎉', '👍', '🙌', '😎',
+  '❤️', '✨', '👏', '🚀', '💯', '😊', '🤔', '🥳',
+  '💪', '🙏', '💡', '🌟', '🎯', '👌', '🤩', '☕',
+  '🍕', '🏆', '🎵', '⚡', '🌈', '💬', '👀', '🤝'
+];
+
 export const CreatePostScreen = ({ navigation, route }: any) => {
   const [body, setBody] = useState('');
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   // Poll state
   const [showPoll, setShowPoll] = useState(false);
@@ -50,6 +58,10 @@ export const CreatePostScreen = ({ navigation, route }: any) => {
         setSelectedImage(asset.uri);
       }
     }
+  };
+
+  const handleAddEmoji = (emoji: string) => {
+    setBody(prev => prev + emoji);
   };
 
   const handleCreatePost = async () => {
@@ -98,13 +110,21 @@ export const CreatePostScreen = ({ navigation, route }: any) => {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <TextInput
         style={styles.textInput}
-        placeholder="What's on your mind? Use #hashtags and @mentions..."
+        placeholder="What's happening? Use #hashtags and @mentions..."
         placeholderTextColor={colors.textLight}
         multiline
         value={body}
         onChangeText={setBody}
+        maxLength={280}
         autoFocus
       />
+
+      {/* Character Counter */}
+      <View style={styles.counterRow}>
+        <Text style={[styles.counterText, body.length > 250 && { color: colors.warning }]}>
+          {body.length} / 280
+        </Text>
+      </View>
 
       {/* Selected Image Preview */}
       {selectedImage && (
@@ -160,32 +180,60 @@ export const CreatePostScreen = ({ navigation, route }: any) => {
         </View>
       )}
 
+      {/* Emoji Picker Popover */}
+      {showEmojiPicker && (
+        <View style={styles.emojiPickerContainer}>
+          <View style={styles.emojiGrid}>
+            {EMOJI_LIST.map((emoji, index) => (
+              <TouchableOpacity
+                key={index}
+                style={styles.emojiBtn}
+                onPress={() => handleAddEmoji(emoji)}
+              >
+                <Text style={styles.emojiText}>{emoji}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      )}
+
       {/* Bottom Tool Bar */}
       <View style={styles.toolBar}>
         <TouchableOpacity style={styles.toolBtn} onPress={pickImage}>
-          <Ionicons name="image-outline" size={24} color={colors.primary} />
+          <Ionicons name="image-outline" size={22} color={colors.primary} />
           <Text style={styles.toolBtnText}>Photo</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.toolBtn}
+          style={[styles.toolBtn, showEmojiPicker && styles.toolBtnActive]}
+          onPress={() => setShowEmojiPicker(!showEmojiPicker)}
+        >
+          <Ionicons name="happy-outline" size={22} color="#f59e0b" />
+          <Text style={styles.toolBtnText}>Emoji</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.toolBtn, showPoll && styles.toolBtnActive]}
           onPress={() => setShowPoll(!showPoll)}
         >
-          <Ionicons name="bar-chart-outline" size={24} color={colors.secondary} />
+          <Ionicons name="bar-chart-outline" size={22} color={colors.secondary} />
           <Text style={styles.toolBtnText}>Poll</Text>
         </TouchableOpacity>
       </View>
 
       {/* Submit Button */}
       <TouchableOpacity
-        style={[styles.publishBtn, isSubmitting && styles.btnDisabled]}
+        style={[styles.submitBtn, isSubmitting && styles.submitBtnDisabled]}
         onPress={handleCreatePost}
         disabled={isSubmitting}
       >
         {isSubmitting ? (
           <ActivityIndicator color="#0f172a" />
         ) : (
-          <Text style={styles.publishBtnText}>Publish Post</Text>
+          <>
+            <Ionicons name="send" size={18} color="#0f172a" style={{ marginRight: 8 }} />
+            <Text style={styles.submitBtnText}>Publish Post</Text>
+          </>
         )}
       </TouchableOpacity>
     </ScrollView>
@@ -198,41 +246,55 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    padding: 16,
+    padding: 20,
   },
   textInput: {
+    minHeight: 130,
     color: colors.text,
-    fontSize: 18,
-    minHeight: 140,
+    fontSize: 17,
     textAlignVertical: 'top',
-    marginBottom: 16,
+    padding: 12,
+    backgroundColor: colors.inputBackground,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+  },
+  counterRow: {
+    alignItems: 'flex-end',
+    marginTop: 6,
+    marginBottom: 10,
+  },
+  counterText: {
+    color: colors.textLight,
+    fontSize: 12,
   },
   imagePreviewContainer: {
     position: 'relative',
-    marginBottom: 16,
+    marginVertical: 14,
+    borderRadius: 12,
+    overflow: 'hidden',
   },
   imagePreview: {
     width: '100%',
     height: 220,
-    borderRadius: 14,
-    backgroundColor: '#0b1120',
+    borderRadius: 12,
   },
   removeImageBtn: {
     position: 'absolute',
     top: 10,
     right: 10,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    borderRadius: 16,
-    width: 32,
-    height: 32,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderRadius: 15,
+    width: 30,
+    height: 30,
     justifyContent: 'center',
     alignItems: 'center',
   },
   pollBox: {
     backgroundColor: colors.cardBackground,
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 16,
+    padding: 16,
+    borderRadius: 12,
+    marginVertical: 14,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
   },
@@ -244,73 +306,98 @@ const styles = StyleSheet.create({
   },
   pollTitle: {
     color: colors.text,
-    fontWeight: '700',
     fontSize: 15,
+    fontWeight: '700',
   },
   pollInput: {
-    backgroundColor: colors.inputBg,
+    backgroundColor: colors.inputBackground,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: colors.inputBorder,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderColor: colors.borderSubtle,
     color: colors.text,
-    marginBottom: 8,
+    padding: 10,
+    fontSize: 14,
+    marginBottom: 10,
   },
   pollOptionInput: {
-    backgroundColor: colors.inputBg,
+    backgroundColor: colors.inputBackground,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: colors.inputBorder,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    borderColor: colors.borderSubtle,
     color: colors.text,
-    marginBottom: 6,
+    padding: 10,
     fontSize: 14,
+    marginBottom: 8,
   },
   addOptionBtn: {
-    alignSelf: 'flex-start',
-    marginTop: 4,
+    paddingVertical: 8,
+    alignItems: 'center',
   },
   addOptionText: {
     color: colors.primary,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
+  },
+  emojiPickerContainer: {
+    backgroundColor: colors.cardBackground,
+    borderRadius: 12,
+    padding: 12,
+    marginVertical: 10,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+  },
+  emojiGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  emojiBtn: {
+    width: '12%',
+    paddingVertical: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emojiText: {
+    fontSize: 22,
   },
   toolBar: {
     flexDirection: 'row',
-    gap: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    paddingTop: 16,
-    marginBottom: 20,
+    gap: 10,
+    marginVertical: 14,
   },
   toolBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
     backgroundColor: colors.cardBackground,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
+    gap: 8,
+  },
+  toolBtnActive: {
+    borderColor: colors.primary,
+    backgroundColor: 'rgba(56, 189, 248, 0.1)',
   },
   toolBtnText: {
     color: colors.text,
     fontSize: 14,
     fontWeight: '600',
   },
-  publishBtn: {
+  submitBtn: {
+    flexDirection: 'row',
     backgroundColor: colors.primary,
-    borderRadius: 12,
-    paddingVertical: 16,
+    paddingVertical: 14,
+    borderRadius: 10,
+    justifyContent: 'center',
     alignItems: 'center',
+    marginTop: 10,
   },
-  btnDisabled: {
+  submitBtnDisabled: {
     opacity: 0.6,
   },
-  publishBtnText: {
+  submitBtnText: {
     color: '#0f172a',
     fontSize: 16,
     fontWeight: '800',

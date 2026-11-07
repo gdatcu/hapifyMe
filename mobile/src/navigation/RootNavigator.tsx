@@ -17,6 +17,10 @@ import { PostDetailScreen } from '../screens/PostDetailScreen';
 import { MessagesScreen } from '../screens/MessagesScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { SearchScreen } from '../screens/SearchScreen';
+import { FriendsScreen } from '../screens/FriendsScreen';
+import { NotificationsScreen } from '../screens/NotificationsScreen';
+import { SavedPostsScreen } from '../screens/SavedPostsScreen';
+import { SettingsScreen } from '../screens/SettingsScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -141,6 +145,34 @@ export const RootNavigator = () => {
               component={PostDetailScreen}
               options={{
                 title: 'Post',
+              }}
+            />
+            <Stack.Screen
+              name="Friends"
+              component={FriendsScreen}
+              options={{
+                title: 'Friends & Requests',
+              }}
+            />
+            <Stack.Screen
+              name="Notifications"
+              component={NotificationsScreen}
+              options={{
+                title: 'Notifications',
+              }}
+            />
+            <Stack.Screen
+              name="SavedPosts"
+              component={SavedPostsScreen}
+              options={{
+                title: 'Saved Posts',
+              }}
+            />
+            <Stack.Screen
+              name="Settings"
+              component={SettingsScreen}
+              options={{
+                title: 'Settings',
               }}
             />
           </>

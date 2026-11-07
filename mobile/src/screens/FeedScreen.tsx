@@ -3,6 +3,7 @@ import {
   View,
   Text,
   FlatList,
+  ScrollView,
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
@@ -21,9 +22,29 @@ export const FeedScreen = ({ navigation }: any) => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [hasMore, setHasMore] = useState(true);
 
-  const fetchPosts = async (targetPage = 1, shouldRefresh = false) => {
+  // Trending tags state
+  const [trends, setTrends] = useState<{ word: string; count: number }[]>([]);
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+
+  const fetchTrends = async () => {
     try {
-      const res = await api.get(`/posts?page=${targetPage}&limit=10`);
+      const res = await api.get('/trends');
+      if (res.data?.success && res.data?.data) {
+        setTrends(res.data.data);
+      }
+    } catch (e) {
+      // silent
+    }
+  };
+
+  const fetchPosts = async (targetPage = 1, shouldRefresh = false, tag: string | null = selectedTag) => {
+    try {
+      let endpoint = `/posts?page=${targetPage}&limit=10`;
+      if (tag) {
+        endpoint = `/hashtags/${encodeURIComponent(tag)}?page=${targetPage}&limit=10`;
+      }
+
+      const res = await api.get(endpoint);
       if (res.data?.success) {
         const newPosts: Post[] = res.data.data;
         if (shouldRefresh || targetPage === 1) {
@@ -43,26 +64,108 @@ export const FeedScreen = ({ navigation }: any) => {
   };
 
   useEffect(() => {
+    fetchTrends();
     fetchPosts(1);
   }, []);
 
+  const handleSelectTag = (tag: string | null) => {
+    setSelectedTag(tag);
+    setIsLoading(true);
+    fetchPosts(1, true, tag);
+  };
+
   const handleRefresh = useCallback(() => {
     setIsRefreshing(true);
-    fetchPosts(1, true);
-  }, []);
+    fetchTrends();
+    fetchPosts(1, true, selectedTag);
+  }, [selectedTag]);
 
   const handleLoadMore = () => {
     if (!isLoading && hasMore) {
-      fetchPosts(page + 1);
+      fetchPosts(page + 1, false, selectedTag);
     }
+  };
+
+  const renderTrendingBar = () => {
+    if (trends.length === 0) return null;
+
+    return (
+      <View style={styles.trendingContainer}>
+        <View style={styles.trendingHeader}>
+          <Ionicons name="flash" size={14} color="#f59e0b" />
+          <Text style={styles.trendingTitle}>Trending Topics</Text>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.trendingScroll}
+        >
+          <TouchableOpacity
+            style={[styles.trendChip, selectedTag === null && styles.trendChipActive]}
+            onPress={() => handleSelectTag(null)}
+          >
+            <Text style={[styles.trendChipText, selectedTag === null && styles.trendChipTextActive]}>
+              All Posts
+            </Text>
+          </TouchableOpacity>
+
+          {trends.map((t, idx) => {
+            const isSelected = selectedTag === t.word;
+            return (
+              <TouchableOpacity
+                key={idx}
+                style={[styles.trendChip, isSelected && styles.trendChipActive]}
+                onPress={() => handleSelectTag(isSelected ? null : t.word)}
+              >
+                <Text style={[styles.trendChipText, isSelected && styles.trendChipTextActive]}>
+                  #{t.word}
+                </Text>
+                <Text style={[styles.trendCount, isSelected && styles.trendCountActive]}>
+                  {t.count}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
+    );
   };
 
   return (
     <View style={styles.container}>
+      {/* Top Header Bar Icons */}
+      <View style={styles.topNavRow}>
+        <Text style={styles.brandTitle}>hapifyMe <Text style={styles.brandBadge}>v2.0</Text></Text>
+        <View style={styles.topNavActions}>
+          <TouchableOpacity
+            style={styles.navIconBtn}
+            onPress={() => navigation.navigate('Friends')}
+          >
+            <Ionicons name="people-outline" size={20} color={colors.text} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.navIconBtn}
+            onPress={() => navigation.navigate('SavedPosts')}
+          >
+            <Ionicons name="bookmark-outline" size={20} color={colors.text} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.navIconBtn}
+            onPress={() => navigation.navigate('Notifications')}
+          >
+            <Ionicons name="notifications-outline" size={20} color={colors.text} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {renderTrendingBar()}
+
       {isLoading && posts.length === 0 ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Loading your feed...</Text>
+          <Text style={styles.loadingText}>Loading feed...</Text>
         </View>
       ) : (
         <FlatList
@@ -73,6 +176,7 @@ export const FeedScreen = ({ navigation }: any) => {
               post={item}
               onPress={() => navigation.navigate('PostDetail', { postId: item.id })}
               onCommentPress={() => navigation.navigate('PostDetail', { postId: item.id })}
+              onTagPress={(tag) => handleSelectTag(tag)}
             />
           )}
           contentContainerStyle={styles.listContent}
@@ -89,7 +193,9 @@ export const FeedScreen = ({ navigation }: any) => {
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <Ionicons name="newspaper-outline" size={54} color={colors.textLight} />
-              <Text style={styles.emptyTitle}>No Posts Yet</Text>
+              <Text style={styles.emptyTitle}>
+                {selectedTag ? `No posts under #${selectedTag}` : 'No Posts Yet'}
+              </Text>
               <Text style={styles.emptySubtitle}>Be the first to share something with friends!</Text>
             </View>
           }
@@ -112,6 +218,92 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  topNavRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: colors.cardBackground,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSubtle,
+  },
+  brandTitle: {
+    color: colors.text,
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  brandBadge: {
+    fontSize: 11,
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  topNavActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  navIconBtn: {
+    backgroundColor: colors.inputBackground,
+    padding: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+  },
+  trendingContainer: {
+    backgroundColor: colors.cardBackground,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSubtle,
+  },
+  trendingHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    marginBottom: 6,
+    gap: 5,
+  },
+  trendingTitle: {
+    color: colors.textMuted,
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  trendingScroll: {
+    paddingHorizontal: 16,
+    gap: 8,
+  },
+  trendChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.inputBackground,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    gap: 5,
+  },
+  trendChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  trendChipText: {
+    color: colors.textMuted,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  trendChipTextActive: {
+    color: '#0f172a',
+    fontWeight: '800',
+  },
+  trendCount: {
+    color: colors.textLight,
+    fontSize: 11,
+  },
+  trendCountActive: {
+    color: '#0f172a',
   },
   listContent: {
     paddingVertical: 14,
