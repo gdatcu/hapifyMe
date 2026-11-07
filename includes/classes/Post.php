@@ -105,6 +105,117 @@ class Post {
 		$style_attr = $is_pinned ? "" : " style='display:none;'";
 		return "<div class='pinned_post_badge' id='pinned_badge_$id'$style_attr><i class='fa fa-thumb-tack'></i> <span>Pinned Post</span></div>";
 	}
+	public function getShareButtonHtml($id, $sharesCount = 0) {
+		$shares_label = ($sharesCount > 0) ? " <span class='share_count_num' id='share_count_$id'>($sharesCount)</span>" : "<span class='share_count_num' id='share_count_$id' style='display:none;'></span>";
+		return "<button type='button' class='post_share_btn' onclick='openShareModal($id, event)' title='Share post'>
+					<i class='fa fa-retweet'></i> <span>Share</span>$shares_label
+				</button>";
+	}
+
+	public function getSharedPostHtml($shared_post_id) {
+		$shared_post_id = (int)$shared_post_id;
+		if ($shared_post_id <= 0) {
+			return "";
+		}
+
+		$query = mysqli_query($this->con, "SELECT * FROM posts WHERE id='$shared_post_id'");
+		if (mysqli_num_rows($query) == 0) {
+			return "<div class='shared_post_card shared_post_deleted'>
+						<i class='fa fa-info-circle'></i> This original post is no longer available.
+					</div>";
+		}
+
+		$orig_row = mysqli_fetch_assoc($query);
+		if ($orig_row['deleted'] === 'yes') {
+			return "<div class='shared_post_card shared_post_deleted'>
+						<i class='fa fa-info-circle'></i> This original post has been deleted.
+					</div>";
+		}
+
+		$orig_id = (int)$orig_row['id'];
+		$orig_author = $orig_row['added_by'];
+		$orig_body = self::formatPostBody($orig_row['body']);
+		$orig_image = $orig_row['image'] ?? '';
+
+		$user_q = mysqli_query($this->con, "SELECT first_name, last_name, profile_pic FROM users WHERE username='$orig_author'");
+		$user_row = mysqli_fetch_assoc($user_q);
+		$orig_name = htmlspecialchars(($user_row['first_name'] ?? '') . " " . ($user_row['last_name'] ?? ''));
+		$orig_pic = (!empty($user_row['profile_pic']) && file_exists(__DIR__ . '/../../' . $user_row['profile_pic'])) ? $user_row['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png';
+
+		$date_time_now = date("Y-m-d H:i:s");
+		$start_date = new DateTime($orig_row['date_added']);
+		$end_date = new DateTime($date_time_now);
+		$interval = $start_date->diff($end_date);
+		if($interval->y >= 1) $orig_time = ($interval->y == 1) ? "1 year ago" : $interval->y . " years ago";
+		else if ($interval->m >= 1) $orig_time = ($interval->m == 1) ? "1 month ago" : $interval->m . " months ago";
+		else if ($interval->d >= 1) $orig_time = ($interval->d == 1) ? "Yesterday" : $interval->d . " days ago";
+		else if ($interval->h >= 1) $orig_time = ($interval->h == 1) ? "1 hour ago" : $interval->h . " hours ago";
+		else if ($interval->i >= 1) $orig_time = ($interval->i == 1) ? "1 min ago" : $interval->i . " mins ago";
+		else $orig_time = "Just now";
+
+		$orig_image_html = "";
+		if (!empty($orig_image)) {
+			$orig_image_html = "<div class='shared_post_media'><img src='" . htmlspecialchars($orig_image) . "' alt='Attachment'></div>";
+		}
+
+		return "<div class='shared_post_card' onclick='window.location.href=\'post.php?id=$orig_id\'; event.stopPropagation();' title='View original post by $orig_name'>
+					<div class='shared_post_header'>
+						<img src='$orig_pic' class='shared_post_avatar' alt='$orig_name' onerror=\"this.src='assets/images/profile_pics/defaults/head_deep_blue.png'\">
+						<div class='shared_post_meta'>
+							<span class='shared_post_name'>$orig_name</span>
+							<span class='shared_post_handle'>@" . htmlspecialchars($orig_author) . "</span>
+							<span class='shared_post_dot'>&middot;</span>
+							<span class='shared_post_time'>$orig_time</span>
+						</div>
+					</div>
+					" . (!empty(trim($orig_row['body'])) ? "<div class='shared_post_text'>$orig_body</div>" : "") . "
+					$orig_image_html
+				</div>";
+	}
+
+	public function submitSharePost($rootPostId, $commentary = "") {
+		$commentary = strip_tags($commentary);
+		$commentary = mysqli_real_escape_string($this->con, $commentary);
+		$commentary = str_replace('\r\n', "\n", $commentary);
+		$commentary = nl2br($commentary);
+		$date_added = date("Y-m-d H:i:s");
+		$added_by = $this->user_obj->getUsername();
+		$rootPostId = (int)$rootPostId;
+
+		mysqli_query($this->con, "INSERT INTO posts (body, added_by, user_to, date_added, user_closed, deleted, likes, image, edited, has_poll, pinned, shared_post_id, shares) VALUES ('$commentary', '$added_by', 'none', '$date_added', 'no', 'no', 0, '', 'no', 'no', 'no', '$rootPostId', 0)");
+		$returned_id = mysqli_insert_id($this->con);
+
+		// Update post count for user
+		$num_posts = $this->user_obj->getNumPosts();
+		$num_posts++;
+		mysqli_query($this->con, "UPDATE users SET num_posts='$num_posts' WHERE username='$added_by'");
+
+		// Extract and calculate trends for #hashtags
+		preg_match_all('/#([a-zA-Z0-9_]{2,50})/u', $commentary, $hash_matches);
+		if (!empty($hash_matches[1])) {
+			foreach ($hash_matches[1] as $htag) {
+				$this->calculateTrend($htag);
+			}
+		}
+
+		// Extract and dispatch notifications for @mentions
+		preg_match_all('/(?<=^|\s|[.,;:!?(\\[])@([a-zA-Z0-9_-]{2,60})/u', $commentary, $mention_matches);
+		if (!empty($mention_matches[1])) {
+			$unique_mentions = array_unique($mention_matches[1]);
+			$notif_obj = new Notification($this->con, $added_by);
+			foreach ($unique_mentions as $mentioned_user) {
+				if ($mentioned_user !== $added_by) {
+					$user_check = mysqli_query($this->con, "SELECT username FROM users WHERE username='$mentioned_user' AND user_closed='no'");
+				if (mysqli_num_rows($user_check) > 0) {
+					$notif_obj->insertNotification($returned_id, $mentioned_user, 'mention');
+				}
+			}
+		}
+		}
+
+		return $returned_id;
+	}
+
 
 	public function getEditedBadgeHtml($id, $edited) {
 		$is_edited = ($edited === 'yes');
@@ -579,14 +690,13 @@ $stopWords = "a about above across after again against all almost alone along al
 									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by, $row['pinned'] ?? 'no') . "
 								</div>
 								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
+								" . $this->getSharedPostHtml($row['shared_post_id'] ?? 0) . "
 
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
 									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
 									" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
-									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
-										<i class='fa fa-share-alt'></i> <span>Share</span>
-									</button>
+									" . $this->getShareButtonHtml($id, (int)($row['shares'] ?? 0)) . "
 								</div>
 
 							</div>
@@ -776,14 +886,13 @@ $stopWords = "a about above across after again against all almost alone along al
 									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by, $row['pinned'] ?? 'no') . "
 								</div>
 								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
+								" . $this->getSharedPostHtml($row['shared_post_id'] ?? 0) . "
 
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
 									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
 									" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
-									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
-										<i class='fa fa-share-alt'></i> <span>Share</span>
-									</button>
+									" . $this->getShareButtonHtml($id, (int)($row['shares'] ?? 0)) . "
 								</div>
 
 							</div>
@@ -971,14 +1080,13 @@ $stopWords = "a about above across after again against all almost alone along al
 									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by, $row['pinned'] ?? 'no') . "
 								</div>
 								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
+								" . $this->getSharedPostHtml($row['shared_post_id'] ?? 0) . "
 
 								<div class='newsfeedPostOptions'>
 									<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
 									" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
 									" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
-									<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
-										<i class='fa fa-share-alt'></i> <span>Share</span>
-									</button>
+									" . $this->getShareButtonHtml($id, (int)($row['shares'] ?? 0)) . "
 								</div>
 
 							</div>
@@ -1086,14 +1194,13 @@ $stopWords = "a about above across after again against all almost alone along al
 									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by, $row['pinned'] ?? 'no') . "
 								</div>
 								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
+								" . $this->getSharedPostHtml($row['shared_post_id'] ?? 0) . "
 
 							<div class='newsfeedPostOptions'>
 								<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
 								" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
 								" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
-								<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
-									<i class='fa fa-share-alt'></i> <span>Share</span>
-								</button>
+								" . $this->getShareButtonHtml($id, (int)($row['shares'] ?? 0)) . "
 							</div>
 
 						</div>
@@ -1221,14 +1328,13 @@ $stopWords = "a about above across after again against all almost alone along al
 									" . $this->getAuthorActionsHtml($id, $userLoggedIn, $added_by, $row['pinned'] ?? 'no') . "
 								</div>
 								" . $this->getPostBodyHtml($id, $body, $imageDiv, (isset($row['has_poll']) && $row['has_poll'] === 'yes') ? $this->getPollHtml($id, $userLoggedIn) : '') . "
+								" . $this->getSharedPostHtml($row['shared_post_id'] ?? 0) . "
 
 							<div class='newsfeedPostOptions'>
 								<span class='comments_count' id='comments_count_$id'><i class='fa fa-commenting-o'></i> Comments($comments_check_num)</span>
 								" . $this->getReactionsHtml($id, $userLoggedIn, (int)($row['likes'] ?? 0)) . "
 								" . $this->getSaveButtonHtml($id, $userLoggedIn) . "
-								<button type='button' class='post_share_btn' onclick='copyPostLink($id, this, event)' title='Copy link to post'>
-									<i class='fa fa-share-alt'></i> <span>Share</span>
-								</button>
+								" . $this->getShareButtonHtml($id, (int)($row['shares'] ?? 0)) . "
 							</div>
 
 						</div>

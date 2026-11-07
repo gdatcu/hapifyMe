@@ -275,3 +275,51 @@ else {
 			</div>
 		</div>
 	</div>
+
+	<!-- Share / Repost Modal -->
+	<div id="hapify_share_modal" class="share_modal_overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="share_modal_title">
+		<div class="share_modal_backdrop" onclick="closeShareModal()"></div>
+		<div class="share_modal_dialog modern_card">
+			<div class="share_modal_header">
+				<h4 id="share_modal_title" class="share_modal_title"><i class="fa fa-retweet" style="color:var(--primary);"></i> Share Post</h4>
+				<button type="button" class="share_modal_close" onclick="closeShareModal()" title="Close">&times;</button>
+			</div>
+			<div class="share_modal_body">
+				<div class="share_user_bar">
+					<img src="<?php echo (!empty($user['profile_pic']) && file_exists(__DIR__ . '/../' . $user['profile_pic'])) ? $user['profile_pic'] : 'assets/images/profile_pics/defaults/head_deep_blue.png'; ?>" class="share_user_avatar" alt="Avatar">
+					<div class="share_user_meta">
+						<span class="share_user_name"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></span>
+						<span class="share_user_scope"><i class="fa fa-globe"></i> Sharing to your feed</span>
+					</div>
+				</div>
+				<textarea id="share_commentary_input" class="share_commentary_input" placeholder="Add your thoughts... (optional)" rows="3"></textarea>
+				
+				<!-- Live Embedded Snippet of Original Post -->
+				<div id="share_post_preview" class="share_post_preview">
+					<div class="share_preview_header">
+						<img id="share_preview_avatar" src="" class="share_preview_avatar">
+						<div>
+							<strong id="share_preview_name"></strong>
+							<span id="share_preview_handle" class="share_preview_handle"></span>
+						</div>
+					</div>
+					<div id="share_preview_body" class="share_preview_body"></div>
+					<div id="share_preview_media" class="share_preview_media" style="display:none;">
+						<img id="share_preview_img" src="">
+					</div>
+				</div>
+			</div>
+			<div class="share_modal_footer">
+				<button type="button" class="btn_share_copy_link" id="btn_share_copy_link" onclick="copyCurrentShareLink()" title="Copy link to clipboard">
+					<i class="fa fa-link"></i> <span>Copy Link</span>
+				</button>
+				<div class="share_modal_submit_group">
+					<button type="button" class="btn_share_cancel" onclick="closeShareModal()">Cancel</button>
+					<button type="button" id="btn_submit_share" class="btn_share_submit" onclick="submitSharePost()">
+						<i class="fa fa-retweet"></i> <span>Repost</span>
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+

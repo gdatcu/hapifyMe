@@ -1115,3 +1115,154 @@ function togglePinPost(postId, btn, event) {
 		}
 	});
 }
+
+/* =========================================================
+   Feature 10: Post Share / Repost System
+   ========================================================= */
+window.currentSharePostId = null;
+
+function openShareModal(postId, event) {
+	if (event) {
+		event.stopPropagation();
+		event.preventDefault();
+	}
+
+	window.currentSharePostId = postId;
+	var $card = $("[data-post-id='" + postId + "']");
+	if (!$card.length) {
+		$card = $("#status_post_" + postId);
+	}
+
+	var avatar = "assets/images/profile_pics/defaults/head_deep_blue.png";
+	var authorName = "User";
+	var authorHandle = "";
+	var bodyText = "";
+	var mediaSrc = "";
+
+	if ($card.length) {
+		var $avatarImg = $card.find(".post_profile_pic img");
+		if ($avatarImg.length && $avatarImg.attr("src")) {
+			avatar = $avatarImg.attr("src");
+		}
+
+		var $authorLink = $card.find(".posted_by a").first();
+		if ($authorLink.length) {
+			authorName = $authorLink.text().trim();
+			authorHandle = $authorLink.attr("href") || "";
+		}
+
+		var $bodyContent = $card.find(".post_body_content");
+		if ($bodyContent.length) {
+			bodyText = $bodyContent.html();
+		}
+
+		var $mediaImg = $card.find(".postedImage img");
+		if ($mediaImg.length && $mediaImg.attr("src")) {
+			mediaSrc = $mediaImg.attr("src");
+		}
+	}
+
+	$("#share_preview_avatar").attr("src", avatar);
+	$("#share_preview_name").text(authorName);
+	$("#share_preview_handle").text(authorHandle ? ("@" + authorHandle.replace(/^@/, "")) : "");
+	$("#share_preview_body").html(bodyText);
+
+	if (mediaSrc) {
+		$("#share_preview_img").attr("src", mediaSrc);
+		$("#share_preview_media").show();
+	} else {
+		$("#share_preview_media").hide();
+	}
+
+	$("#share_commentary_input").val("");
+	$("#hapify_share_modal").fadeIn(150, function() {
+		$("#share_commentary_input").focus();
+	});
+}
+
+function closeShareModal() {
+	$("#hapify_share_modal").fadeOut(150);
+	$("#share_commentary_input").val("");
+	window.currentSharePostId = null;
+}
+
+function copyCurrentShareLink() {
+	if (!window.currentSharePostId) return;
+	var postUrl = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1) + "post.php?id=" + window.currentSharePostId;
+
+	if (navigator.clipboard && navigator.clipboard.writeText) {
+		navigator.clipboard.writeText(postUrl).then(onCopied).catch(fallbackCopy);
+	} else {
+		fallbackCopy();
+	}
+
+	function fallbackCopy() {
+		var $temp = $("<input style='position:absolute; left:-9999px;'>");
+		$("body").append($temp);
+		$temp.val(postUrl).select();
+		document.execCommand("copy");
+		$temp.remove();
+		onCopied();
+	}
+
+	function onCopied() {
+		var $btn = $("#btn_share_copy_link");
+		var origHtml = $btn.html();
+		$btn.html("<i class='fa fa-check' style='color:#10b981;'></i> <span>Copied!</span>");
+		setTimeout(function() {
+			$btn.html(origHtml);
+		}, 2200);
+		if (typeof showPinToast === "function") {
+			showPinToast("<i class='fa fa-link'></i> Post link copied to clipboard!");
+		}
+	}
+}
+
+function submitSharePost() {
+	if (!window.currentSharePostId) return;
+
+	var $submitBtn = $("#btn_submit_share");
+	var commentary = $("#share_commentary_input").val().trim();
+	var postId = window.currentSharePostId;
+
+	$submitBtn.prop("disabled", true).html("<i class='fa fa-spinner fa-spin'></i> <span>Sharing...</span>");
+
+	$.ajax({
+		url: "includes/handlers/ajax_repost.php",
+		type: "POST",
+		data: {
+			post_id: postId,
+			commentary: commentary
+		},
+		dataType: "json",
+		success: function(response) {
+			$submitBtn.prop("disabled", false).html("<i class='fa fa-retweet'></i> <span>Repost</span>");
+			if (response.status === "success") {
+				closeShareModal();
+
+				// Update share count badge on post
+				var $countEl = $("#share_count_" + postId);
+				if ($countEl.length) {
+					$countEl.text("(" + response.shares_count + ")").show();
+				}
+
+				if (typeof showPinToast === "function") {
+					showPinToast("<i class='fa fa-retweet'></i> Post re-shared to your feed!");
+				}
+			} else {
+				alert(response.message || "Failed to share post");
+			}
+		},
+		error: function() {
+			$submitBtn.prop("disabled", false).html("<i class='fa fa-retweet'></i> <span>Repost</span>");
+			alert("An error occurred while sharing the post.");
+		}
+	});
+}
+
+// Close Share modal on ESC key
+$(document).on("keydown", function(e) {
+	if ($("#hapify_share_modal").is(":visible") && (e.key === "Escape" || e.keyCode === 27)) {
+		closeShareModal();
+	}
+});

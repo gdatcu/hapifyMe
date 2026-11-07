@@ -191,6 +191,10 @@ class Notification {
 			case 'comment_mention':
 				$message = $userLoggedInName . " mentioned you in a comment";
 				break;
+			case 'repost':
+			case 'share':
+				$message = $userLoggedInName . " shared your post 🔄";
+				break;
 		}
 
 		$link = "post.php?id=" . $post_id;
