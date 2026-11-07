@@ -102,7 +102,7 @@ else {
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.3/jquery.min.js"></script>
 	<script src="assets/js/bootstrap.js"></script>
 	<script src="assets/js/bootbox.min.js"></script>
-	<script src="assets/js/demo.js"></script>
+	<script src="assets/js/demo.js?v=2.2"></script>
 		<?php if(basename($_SERVER['PHP_SELF']) == 'upload.php'): ?>
 	<script src="assets/js/jquery.Jcrop.js"></script>
 	<script src="assets/js/jcrop_bits.js"></script>
@@ -112,7 +112,7 @@ else {
 	<link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" />
 	<link rel="stylesheet" type="text/css" href="assets/css/bootstrap.css"/>
 	<link rel="stylesheet" href="assets/css/jquery.Jcrop.css" type="text/css"/>
-	<link rel="stylesheet" type="text/css" href="assets/css/style.css"/>
+	<link rel="stylesheet" type="text/css" href="assets/css/style.css?v=2.2"/>
 </head>
 <body>
 
@@ -266,7 +266,7 @@ else {
 
 
 	<div class="wrapper">
-	<button type="button" id="back_to_top" class="back_to_top_btn" title="Back to top" aria-label="Back to top">
+	<button type="button" id="back_to_top" class="back_to_top_btn" title="Back to top" aria-label="Back to top" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">
 		<i class="fa fa-chevron-up"></i>
 	</button>
 

@@ -641,9 +641,13 @@ $(document).ready(function() {
 			}
 		});
 
-		$backToTop.on("click", function(e) {
+		$(document).on("click", "#back_to_top", function(e) {
 			e.preventDefault();
-			$("html, body").animate({ scrollTop: 0 }, 400);
+			if (typeof window.scrollTo === "function") {
+				window.scrollTo({ top: 0, behavior: "smooth" });
+			} else {
+				$("html, body").scrollTop(0);
+			}
 		});
 	}
 
