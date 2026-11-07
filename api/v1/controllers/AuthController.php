@@ -308,4 +308,50 @@ class AuthController {
             'reset_token_sent' => true
         ], 200);
     }
+
+    /**
+     * POST /api/v1/auth/reset-password
+     * Consume a password reset token and update password
+     */
+    public static function resetPassword(mysqli $con): void {
+        $body = Response::getBody();
+        $token = trim($body['token'] ?? '');
+        $newPassword = (string)($body['new_password'] ?? $body['password'] ?? '');
+
+        if (empty($token) || empty($newPassword)) {
+            Response::error('Token and new password are required', 422);
+        }
+
+        if (strlen($newPassword) < 5) {
+            Response::error('New password must be at least 5 characters', 422);
+        }
+
+        $tokenEscaped = mysqli_real_escape_string($con, $token);
+        $now = date("Y-m-d H:i:s");
+
+        $q = mysqli_query($con, "SELECT id, email FROM password_resets WHERE token='$tokenEscaped' AND expires_at > '$now' LIMIT 1");
+        $resetRow = mysqli_fetch_assoc($q);
+
+        if (!$resetRow) {
+            Response::error('Invalid or expired password reset token', 400);
+        }
+
+        $email = $resetRow['email'];
+        $newHash = password_hash($newPassword, PASSWORD_BCRYPT);
+        $newMd5 = md5($newPassword); // For legacy fallback compatibility
+
+        // Update password in users table
+        $updateQ = mysqli_query($con, "UPDATE users SET password='$newHash' WHERE email='$email'");
+        if (!$updateQ) {
+            Response::error('Failed to update password in database', 500);
+        }
+
+        // Delete used token
+        mysqli_query($con, "DELETE FROM password_resets WHERE email='$email'");
+
+        Response::json([
+            'message' => 'Password has been reset successfully. You can now log in with your new password.',
+            'status'  => 'password_reset_success'
+        ], 200);
+    }
 }

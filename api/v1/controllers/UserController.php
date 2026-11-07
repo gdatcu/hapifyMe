@@ -342,4 +342,49 @@ class UserController {
             'status'  => 'closed'
         ], 200);
     }
+
+    /**
+     * GET /api/v1/users/:username/mutual-friends
+     * Get detailed list of mutual friends between current user and target user
+     */
+    public static function getMutualFriendsList(mysqli $con, string $targetUsername, array $currentUser): void {
+        $username = $currentUser['username'];
+        $targetUsername = mysqli_real_escape_string($con, $targetUsername);
+
+        $targetObj = new User($con, $targetUsername);
+        $userObj = new User($con, $username);
+
+        $myFriends = $userObj->getFriendsList();
+        $theirFriends = $targetObj->getFriendsList();
+
+        $mutualUsernames = array_values(array_intersect($myFriends, $theirFriends));
+
+        if (empty($mutualUsernames)) {
+            Response::json([
+                'target_username' => $targetUsername,
+                'mutual_count'    => 0,
+                'mutual_friends'  => []
+            ], 200);
+        }
+
+        $escaped = array_map(function($u) use ($con) { return "'" . mysqli_real_escape_string($con, (string)$u) . "'"; }, $mutualUsernames);
+        $inClause = implode(",", $escaped);
+
+        $q = mysqli_query($con, "SELECT id, first_name, last_name, username, profile_pic FROM users WHERE username IN ($inClause) AND user_closed='no'");
+        $mutualList = [];
+        while ($row = mysqli_fetch_assoc($q)) {
+            $mutualList[] = [
+                'id'          => (int)$row['id'],
+                'username'    => $row['username'],
+                'name'        => trim($row['first_name'] . ' ' . $row['last_name']),
+                'profile_pic' => $row['profile_pic']
+            ];
+        }
+
+        Response::json([
+            'target_username' => $targetUsername,
+            'mutual_count'    => count($mutualList),
+            'mutual_friends'  => $mutualList
+        ], 200);
+    }
 }

@@ -615,4 +615,61 @@ class PostController {
             'recent_viewers'  => $viewers
         ], 200);
     }
+
+    /**
+     * GET /api/v1/posts/:id/reactions
+     * Get detailed reactions breakdown and list of users who reacted
+     */
+    public static function getReactions(mysqli $con, int $postId, ?array $currentUser): void {
+        $q = mysqli_query($con, "SELECT id FROM posts WHERE id='$postId' AND deleted='no'");
+        if (mysqli_num_rows($q) === 0) {
+            Response::error('Post not found', 404);
+        }
+
+        $typeFilter = trim($_GET['type'] ?? '');
+        $whereType = !empty($typeFilter) ? "AND l.type = '" . mysqli_real_escape_string($con, $typeFilter) . "'" : "";
+
+        $lQ = mysqli_query($con, "
+            SELECT l.type, u.username, u.first_name, u.last_name, u.profile_pic 
+            FROM likes l
+            JOIN users u ON l.username = u.username
+            WHERE l.post_id = '$postId' $whereType
+            ORDER BY l.id DESC
+        ");
+
+        $summary = [
+            'like'  => 0,
+            'love'  => 0,
+            'haha'  => 0,
+            'wow'   => 0,
+            'sad'   => 0,
+            'angry' => 0
+        ];
+
+        $users = [];
+        while ($row = mysqli_fetch_assoc($lQ)) {
+            $t = $row['type'] ?: 'like';
+            if (isset($summary[$t])) {
+                $summary[$t]++;
+            } else {
+                $summary[$t] = 1;
+            }
+
+            $users[] = [
+                'username'      => $row['username'],
+                'name'          => trim($row['first_name'] . ' ' . $row['last_name']),
+                'avatar'        => $row['profile_pic'] ?? '',
+                'reaction_type' => $t
+            ];
+        }
+
+        $total = array_sum($summary);
+
+        Response::json([
+            'post_id'         => $postId,
+            'total_reactions' => $total,
+            'summary'         => $summary,
+            'reactors'        => $users
+        ], 200);
+    }
 }

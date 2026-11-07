@@ -45,18 +45,34 @@ try {
             'status'  => 'online',
             'docs_url'=> '/api/v1/docs/',
             'endpoints' => [
-                'auth'          => ['POST /auth/login', 'POST /auth/register', 'GET /auth/me', 'POST /auth/refresh', 'POST /auth/logout', 'POST /auth/forgot-password'],
-                'posts'         => ['GET /posts', 'POST /posts', 'GET /posts/:id', 'PUT /posts/:id', 'DELETE /posts/:id', 'POST /posts/:id/react', 'POST /posts/:id/save', 'GET /posts/saved', 'POST /posts/:id/repost', 'POST /posts/:id/poll/vote', 'POST /posts/:id/pin', 'POST /posts/views', 'GET /posts/:id/views'],
+                'auth'          => ['POST /auth/login', 'POST /auth/register', 'GET /auth/me', 'POST /auth/refresh', 'POST /auth/logout', 'POST /auth/forgot-password', 'POST /auth/reset-password'],
+                'posts'         => ['GET /posts', 'POST /posts', 'GET /posts/:id', 'PUT /posts/:id', 'DELETE /posts/:id', 'POST /posts/:id/react', 'POST /posts/:id/save', 'GET /posts/saved', 'POST /posts/:id/repost', 'POST /posts/:id/poll/vote', 'POST /posts/:id/pin', 'POST /posts/views', 'GET /posts/:id/views', 'GET /posts/:id/reactions'],
                 'comments'      => ['GET /posts/:id/comments', 'POST /posts/:id/comments', 'DELETE /comments/:id'],
                 'messages'      => ['GET /messages/conversations', 'GET /messages/:username', 'POST /messages/:username', 'DELETE /messages/:id', 'POST /messages/:username/seen', 'POST /messages/typing'],
-                'users'         => ['GET /users/:username', 'GET /users/:username/posts', 'GET /users/:username/friends', 'PUT /users/profile', 'POST /users/profile/picture', 'POST /users/close-account'],
+                'users'         => ['GET /users/:username', 'GET /users/:username/posts', 'GET /users/:username/friends', 'GET /users/:username/mutual-friends', 'PUT /users/profile', 'POST /users/profile/picture', 'POST /users/close-account'],
                 'friends'       => ['GET /friends/requests', 'POST /friends/request/:username', 'POST /friends/cancel/:username', 'POST /friends/respond', 'POST /friends/remove/:username'],
                 'discovery'     => ['GET /notifications', 'POST /notifications/mark-read', 'GET /search', 'GET /search/posts', 'GET /trends', 'GET /hashtags/:tag'],
                 'media'         => ['POST /upload/media'],
                 'links'         => ['GET /links/preview?url=...'],
-                'devices'       => ['POST /devices/register', 'DELETE /devices/unregister']
+                'devices'       => ['POST /devices/register', 'DELETE /devices/unregister'],
+                'system'        => ['GET /health']
             ]
         ], 200);
+    }
+
+    // --- System Health Check ---
+    if ($path === '/health' && $method === 'GET') {
+        $start = microtime(true);
+        $dbPing = @mysqli_ping($con);
+        $latencyMs = round((microtime(true) - $start) * 1000, 2);
+        Response::json([
+            'status'      => $dbPing ? 'healthy' : 'degraded',
+            'service'     => 'hapifyMe REST API v1',
+            'database'    => $dbPing ? 'connected' : 'disconnected',
+            'latency_ms'  => $latencyMs,
+            'php_version' => PHP_VERSION,
+            'timestamp'   => date('c')
+        ], $dbPing ? 200 : 503);
     }
 
     // --- Authentication ---
@@ -80,6 +96,9 @@ try {
     }
     if ($path === '/auth/forgot-password' && $method === 'POST') {
         AuthController::forgotPassword($con);
+    }
+    if ($path === '/auth/reset-password' && $method === 'POST') {
+        AuthController::resetPassword($con);
     }
 
     // --- Posts & Feed ---
@@ -114,6 +133,9 @@ try {
     }
     if (preg_match('#^/posts/([0-9]+)/views$#', $path, $m) && $method === 'GET') {
         PostController::getPostViews($con, (int)$m[1], AuthMiddleware::authenticate($con));
+    }
+    if (preg_match('#^/posts/([0-9]+)/reactions$#', $path, $m) && $method === 'GET') {
+        PostController::getReactions($con, (int)$m[1], AuthMiddleware::optionalUser($con));
     }
     if (preg_match('#^/posts/([0-9]+)/react$#', $path, $m) && $method === 'POST') {
         PostController::react($con, (int)$m[1], AuthMiddleware::authenticate($con));
@@ -186,6 +208,9 @@ try {
     }
     if (preg_match('#^/users/([a-zA-Z0-9_.-]+)/friends$#', $path, $m) && $method === 'GET') {
         UserController::getFriends($con, $m[1]);
+    }
+    if (preg_match('#^/users/([a-zA-Z0-9_.-]+)/mutual-friends$#', $path, $m) && $method === 'GET') {
+        UserController::getMutualFriendsList($con, $m[1], AuthMiddleware::authenticate($con));
     }
 
     // --- Friendship Lifecycle ---

@@ -1656,6 +1656,128 @@
           }
         }
       }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "System health check & database latency probe",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "API healthy & database connected"
+          },
+          "503": {
+            "description": "Database degraded"
+          }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Set new password using password reset token",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token",
+                  "new_password"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "example": "reset_token_hex_string"
+                  },
+                  "new_password": {
+                    "type": "string",
+                    "example": "newSecurePassword123!"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset successfully"
+          },
+          "400": {
+            "description": "Invalid or expired token"
+          }
+        }
+      }
+    },
+    "/posts/{id}/reactions": {
+      "get": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Get reactions breakdown and list of users who reacted to a post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "like",
+                "love",
+                "haha",
+                "wow",
+                "sad",
+                "angry"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reactions summary and reactors list"
+          },
+          "404": {
+            "description": "Post not found"
+          }
+        }
+      }
+    },
+    "/users/{username}/mutual-friends": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get detailed list of mutual friends between authenticated user and target user",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mutual friends list"
+          }
+        }
+      }
     }
   }
 }
