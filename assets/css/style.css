@@ -5329,3 +5329,142 @@ nav a i {
 	opacity: 0.85;
 	margin-left: 2px;
 }
+
+/* =========================================================
+   Feature 11: Dark / Light Mode Theme System
+   ========================================================= */
+
+/* Smooth Theme Switch Transition */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+	transition: background-color 0.25s ease, border-color 0.25s ease, color 0.15s ease, box-shadow 0.25s ease !important;
+}
+
+/* Theme Toggle Button Styling */
+.theme_toggle_btn {
+	cursor: pointer;
+	transition: transform 0.2s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.theme_toggle_btn:hover {
+	transform: rotate(15deg) scale(1.08);
+}
+
+[data-theme="dark"] .theme_toggle_btn .theme_icon {
+	color: #f59e0b;
+}
+
+/* Dark Mode Fine-Tuning for Feature Components */
+[data-theme="dark"] .emoji_picker_popover {
+	background: var(--bg-card);
+	border-color: var(--border-subtle);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] #emoji_search_input {
+	background: var(--bg-card-subtle);
+	border-color: var(--border-subtle);
+	color: var(--text-main);
+}
+
+[data-theme="dark"] .emoji_tab {
+	background: transparent;
+	border-color: transparent;
+}
+
+[data-theme="dark"] .emoji_tab:hover,
+[data-theme="dark"] .emoji_tab.active {
+	background: var(--bg-card-hover);
+}
+
+[data-theme="dark"] .poll_opt_card {
+	background: var(--bg-card-subtle);
+	border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .poll_result_bar_track {
+	background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .message.incoming,
+[data-theme="dark"] .message#green {
+	background: var(--bg-card);
+	border-color: var(--border-subtle);
+	color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .messages_sidebar,
+[data-theme="dark"] .chat_window {
+	background: var(--bg-card);
+	border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .chat_header,
+[data-theme="dark"] .message_post_area,
+[data-theme="dark"] .messages_sidebar_header,
+[data-theme="dark"] .convo_search_wrap {
+	background: var(--bg-card);
+	border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .convo_search_wrap #convo_search_input {
+	background: var(--bg-card-subtle);
+	border-color: var(--border-subtle);
+	color: var(--text-main);
+}
+
+[data-theme="dark"] .message_form {
+	background: var(--bg-card-subtle);
+	border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .message_form #message_textarea {
+	color: var(--text-main);
+}
+
+[data-theme="dark"] .typing_bubble_box {
+	background: var(--bg-card) !important;
+	border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .shared_post_card {
+	background: var(--bg-card-subtle);
+	border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .shared_post_card:hover {
+	background: #172238;
+}
+
+[data-theme="dark"] .share_modal_dialog {
+	background: var(--bg-card);
+	border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .share_commentary_input {
+	background: var(--bg-card-subtle);
+	border-color: var(--border-subtle);
+	color: var(--text-main);
+}
+
+[data-theme="dark"] .share_post_preview {
+	background: #0d131f;
+	border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .edit_post_textarea {
+	background: var(--bg-card-subtle);
+	border-color: var(--border-subtle);
+	color: var(--text-main);
+}
+
+[data-theme="dark"] .edit_actions_bar {
+	background: var(--bg-card-subtle);
+	border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .quick_nav_card .nav_pill:hover {
+	background: var(--bg-card-hover);
+}

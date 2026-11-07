@@ -1266,3 +1266,47 @@ $(document).on("keydown", function(e) {
 		closeShareModal();
 	}
 });
+
+/* =========================================================
+   Feature 11: Dark / Light Mode Theme Switcher
+   ========================================================= */
+function updateThemeToggleUI(theme) {
+	var $btn = $("#theme_toggle_btn");
+	if (!$btn.length) return;
+	var $icon = $btn.find(".theme_icon");
+	if (theme === "dark") {
+		$icon.removeClass("fa-moon-o").addClass("fa-sun-o");
+		$btn.attr("title", "Switch to Light Mode");
+	} else {
+		$icon.removeClass("fa-sun-o").addClass("fa-moon-o");
+		$btn.attr("title", "Switch to Dark Mode");
+	}
+}
+
+function toggleTheme() {
+	var currentTheme = document.documentElement.getAttribute("data-theme") || "light";
+	var newTheme = (currentTheme === "dark") ? "light" : "dark";
+
+	// Enable smooth transition
+	$("html").addClass("theme-transitioning");
+
+	document.documentElement.setAttribute("data-theme", newTheme);
+	localStorage.setItem("hapify_theme", newTheme);
+	updateThemeToggleUI(newTheme);
+
+	setTimeout(function() {
+		$("html").removeClass("theme-transitioning");
+	}, 300);
+
+	if (typeof showPinToast === "function") {
+		var toastMsg = (newTheme === "dark") 
+			? "<i class='fa fa-moon-o' style='color:#818cf8;'></i> Switched to Dark Mode" 
+			: "<i class='fa fa-sun-o' style='color:#f59e0b;'></i> Switched to Light Mode";
+		showPinToast(toastMsg);
+	}
+}
+
+$(document).ready(function() {
+	var activeTheme = document.documentElement.getAttribute("data-theme") || localStorage.getItem("hapify_theme") || "light";
+	updateThemeToggleUI(activeTheme);
+});

@@ -19,6 +19,17 @@ else {
 
 <html>
 <head>
+	<!-- Early Theme Initialization (Prevents FOUC) -->
+	<script>
+		(function() {
+			var savedTheme = localStorage.getItem('hapify_theme');
+			if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+				document.documentElement.setAttribute('data-theme', 'dark');
+			} else {
+				document.documentElement.setAttribute('data-theme', 'light');
+			}
+		})();
+	</script>
 	<title>Welcome to hapifyMe!</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon_io/favicon-128x128.png">
