@@ -63,7 +63,8 @@ export const PostDetailScreen = ({ route }: any) => {
         setComments(prev => [addedComment, ...prev]);
         setNewComment('');
         if (post) {
-          setPost({ ...post, comments: post.comments + 1 });
+          const currentCount = post.comments_count ?? post.comments ?? 0;
+          setPost({ ...post, comments_count: currentCount + 1, comments: currentCount + 1 });
         }
       }
     } catch (e) {

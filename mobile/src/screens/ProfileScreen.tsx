@@ -95,7 +95,7 @@ export const ProfileScreen = ({ navigation }: any) => {
             <View style={styles.empty}>
               <Text style={styles.emptyText}>You haven't posted anything yet.</Text>
             </View>
-          ) : null
+          ) : undefined
         }
       />
     </View>

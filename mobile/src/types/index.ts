@@ -50,18 +50,29 @@ export interface Post {
     name: string;
     avatar: string;
   };
-  user_to: string;
+  user_to?: string | null;
   date_added: string;
   time_ago: string;
-  is_edited: boolean;
-  image?: string;
-  likes: number;
-  comments: number;
-  shares: number;
-  views: number;
-  is_liked: boolean;
+  is_edited?: boolean;
+  image?: string | null;
+  image_url?: string | null;
+  likes?: number;
+  likes_count?: number;
+  comments?: number;
+  comments_count?: number;
+  shares?: number;
+  shares_count?: number;
+  views?: number;
+  views_count?: number;
+  is_liked?: boolean;
   user_reaction?: 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry' | null;
-  is_saved: boolean;
+  user_context?: {
+    has_liked?: boolean;
+    user_reaction?: 'like' | 'love' | 'haha' | 'wow' | 'sad' | 'angry' | null;
+    is_saved?: boolean;
+    is_author?: boolean;
+  };
+  is_saved?: boolean;
   is_pinned?: boolean;
   poll?: Poll | null;
   shared_post?: {
@@ -73,7 +84,8 @@ export interface Post {
     };
     body: string;
     date_added: string;
-    image?: string;
+    image?: string | null;
+    image_url?: string | null;
   } | null;
 }
 

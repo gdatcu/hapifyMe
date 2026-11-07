@@ -12,10 +12,19 @@ interface PostCardProps {
 }
 
 export const PostCard: React.FC<PostCardProps> = ({ post, onPress, onCommentPress }) => {
-  const [likesCount, setLikesCount] = useState(post.likes);
-  const [isLiked, setIsLiked] = useState(post.is_liked);
-  const [isSaved, setIsSaved] = useState(post.is_saved);
+  const initialLikes = post.likes_count ?? post.likes ?? 0;
+  const initialLiked = post.user_context?.has_liked ?? post.is_liked ?? false;
+  const initialSaved = post.user_context?.is_saved ?? post.is_saved ?? false;
+
+  const [likesCount, setLikesCount] = useState<number>(initialLikes);
+  const [isLiked, setIsLiked] = useState<boolean>(initialLiked);
+  const [isSaved, setIsSaved] = useState<boolean>(initialSaved);
   const [poll, setPoll] = useState(post.poll);
+
+  const postImage = post.image_url || post.image;
+  const commentsCount = post.comments_count ?? post.comments ?? 0;
+  const sharesCount = post.shares_count ?? post.shares ?? 0;
+  const viewsCount = post.views_count ?? post.views ?? 0;
 
   const handleLikeToggle = async () => {
     const nextState = !isLiked;
@@ -91,10 +100,10 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPress, onCommentPres
       </TouchableOpacity>
 
       {/* Attached Image */}
-      {post.image ? (
+      {postImage ? (
         <TouchableOpacity activeOpacity={0.9} onPress={onPress}>
           <Image
-            source={{ uri: getFullImageUrl(post.image) }}
+            source={{ uri: getFullImageUrl(postImage) }}
             style={styles.postImage}
             resizeMode="cover"
           />
@@ -151,17 +160,17 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onPress, onCommentPres
 
         <TouchableOpacity style={styles.actionBtn} onPress={onCommentPress || onPress}>
           <Ionicons name="chatbubble-outline" size={18} color={colors.textMuted} />
-          <Text style={styles.actionText}>{post.comments}</Text>
+          <Text style={styles.actionText}>{commentsCount}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.actionBtn}>
           <Ionicons name="repeat-outline" size={20} color={colors.textMuted} />
-          <Text style={styles.actionText}>{post.shares}</Text>
+          <Text style={styles.actionText}>{sharesCount}</Text>
         </TouchableOpacity>
 
         <View style={styles.actionBtn}>
           <Ionicons name="eye-outline" size={18} color={colors.textLight} />
-          <Text style={[styles.actionText, { color: colors.textLight }]}>{post.views}</Text>
+          <Text style={[styles.actionText, { color: colors.textLight }]}>{viewsCount}</Text>
         </View>
       </View>
     </View>
