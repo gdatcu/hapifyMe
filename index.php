@@ -188,8 +188,6 @@ if(isset($_POST['post'])){
 									<div class="emoji_picker_grid" id="emoji_picker_grid"></div>
 								</div>
 							</div>
-						</div>
-						
 							<button type="button" id="poll_toggle_btn" class="composer_action_btn" title="Create a Poll">
 								<i class="fa fa-bar-chart"></i> <span>Poll</span>
 							</button>
