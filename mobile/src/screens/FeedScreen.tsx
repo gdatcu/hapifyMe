@@ -2,20 +2,34 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
+  TextInput,
   FlatList,
   ScrollView,
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
   TouchableOpacity,
+  Image,
+  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { Post } from '../types';
 import { colors } from '../theme/colors';
-import { api } from '../services/api';
+import { api, getFullImageUrl } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { PostCard } from '../components/PostCard';
 
+const EMOJI_LIST = [
+  '😀', '😂', '😍', '🔥', '🎉', '👍', '🙌', '😎',
+  '❤️', '✨', '👏', '🚀', '💯', '😊', '🤔', '🥳',
+  '💪', '🙏', '💡', '🌟', '🎯', '👌', '🤩', '☕',
+  '🍕', '🏆', '🎵', '⚡', '🌈', '💬', '👀', '🤝'
+];
+
 export const FeedScreen = ({ navigation }: any) => {
+  const { user } = useAuth();
+
   const [posts, setPosts] = useState<Post[]>([]);
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -26,6 +40,15 @@ export const FeedScreen = ({ navigation }: any) => {
   const [trends, setTrends] = useState<{ word: string; count: number }[]>([]);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
 
+  // Embedded Composer state
+  const [composerText, setComposerText] = useState('');
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [isPosting, setIsPosting] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showPoll, setShowPoll] = useState(false);
+  const [pollQuestion, setPollQuestion] = useState('');
+  const [pollOptions, setPollOptions] = useState(['', '']);
+
   const fetchTrends = async () => {
     try {
       const res = await api.get('/trends');
@@ -33,7 +56,7 @@ export const FeedScreen = ({ navigation }: any) => {
         setTrends(res.data.data);
       }
     } catch (e) {
-      // silent
+      // silent fallback
     }
   };
 
@@ -86,25 +109,260 @@ export const FeedScreen = ({ navigation }: any) => {
     }
   };
 
-  const renderTrendingBar = () => {
+  const pickImage = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert('Permission Required', 'Photo access permission is required.');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      quality: 0.7,
+      base64: true,
+    });
+
+    if (!result.canceled && result.assets && result.assets[0]) {
+      const asset = result.assets[0];
+      if (asset.base64) {
+        const fullBase64 = asset.base64.startsWith('data:')
+          ? asset.base64
+          : `data:image/jpeg;base64,${asset.base64}`;
+        setSelectedImage(fullBase64);
+      } else {
+        setSelectedImage(asset.uri);
+      }
+    }
+  };
+
+  const handlePublishPost = async () => {
+    if (!composerText.trim() && !selectedImage) {
+      Alert.alert('Empty Post', 'Please write something or attach a photo before posting.');
+      return;
+    }
+
+    setIsPosting(true);
+    try {
+      let uploadedUrl: string | null = null;
+
+      // 1. If image is selected, upload via media endpoint first for reliability
+      if (selectedImage) {
+        try {
+          const uploadRes = await api.post('/upload/media', {
+            base64: selectedImage,
+          });
+          if (uploadRes.data?.success && uploadRes.data?.data?.url) {
+            uploadedUrl = uploadRes.data.data.url;
+          }
+        } catch (uploadErr) {
+          console.warn('Upload endpoint fallback:', uploadErr);
+        }
+      }
+
+      // 2. Submit post
+      const payload: any = {
+        body: composerText.trim(),
+      };
+
+      if (uploadedUrl) {
+        payload.image_url = uploadedUrl;
+      }
+      if (selectedImage) {
+        payload.image_base64 = selectedImage;
+      }
+
+      if (showPoll && pollQuestion.trim()) {
+        const cleanOptions = pollOptions.map(o => o.trim()).filter(o => o.length > 0);
+        if (cleanOptions.length >= 2) {
+          payload.poll = {
+            question: pollQuestion.trim(),
+            options: cleanOptions,
+          };
+        }
+      }
+
+      const res = await api.post('/posts', payload);
+      if (res.data?.success) {
+        setComposerText('');
+        setSelectedImage(null);
+        setShowEmojiPicker(false);
+        setShowPoll(false);
+        setPollQuestion('');
+        setPollOptions(['', '']);
+        fetchPosts(1, true);
+        fetchTrends();
+        Alert.alert('Success', 'Your post was published!');
+      } else {
+        Alert.alert('Error', res.data?.message || 'Failed to publish post');
+      }
+    } catch (e: any) {
+      Alert.alert('Error', e.response?.data?.message || e.message || 'Post failed');
+    } finally {
+      setIsPosting(false);
+    }
+  };
+
+  const renderComposer = () => (
+    <View style={styles.composerCard}>
+      <View style={styles.composerHeader}>
+        <Image
+          source={{ uri: getFullImageUrl(user?.profile_pic) }}
+          style={styles.composerAvatar}
+        />
+        <TextInput
+          style={styles.composerInput}
+          placeholder={`What's happening, ${user?.first_name || 'friend'}?`}
+          placeholderTextColor={colors.textLight}
+          value={composerText}
+          onChangeText={setComposerText}
+          maxLength={280}
+          multiline
+        />
+      </View>
+
+      {/* Selected Image Preview */}
+      {selectedImage && (
+        <View style={styles.previewWrap}>
+          <Image source={{ uri: selectedImage }} style={styles.previewImg} />
+          <TouchableOpacity
+            style={styles.removeImgBtn}
+            onPress={() => setSelectedImage(null)}
+          >
+            <Ionicons name="close" size={16} color="#ffffff" />
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Expandable Poll Section */}
+      {showPoll && (
+        <View style={styles.pollBox}>
+          <View style={styles.pollHeader}>
+            <Text style={styles.pollTitle}>Create an Interactive Poll</Text>
+            <TouchableOpacity onPress={() => setShowPoll(false)}>
+              <Ionicons name="close-circle" size={18} color={colors.textLight} />
+            </TouchableOpacity>
+          </View>
+          <TextInput
+            style={styles.pollInput}
+            placeholder="Ask a question..."
+            placeholderTextColor={colors.textLight}
+            value={pollQuestion}
+            onChangeText={setPollQuestion}
+          />
+          {pollOptions.map((opt, idx) => (
+            <TextInput
+              key={idx}
+              style={styles.pollOptInput}
+              placeholder={`Option ${idx + 1}`}
+              placeholderTextColor={colors.textLight}
+              value={opt}
+              onChangeText={(txt) => {
+                const n = [...pollOptions];
+                n[idx] = txt;
+                setPollOptions(n);
+              }}
+            />
+          ))}
+          {pollOptions.length < 4 && (
+            <TouchableOpacity
+              onPress={() => setPollOptions([...pollOptions, ''])}
+              style={styles.addOptBtn}
+            >
+              <Text style={styles.addOptText}>+ Add another option</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+
+      {/* Emoji Picker Popover */}
+      {showEmojiPicker && (
+        <View style={styles.emojiPicker}>
+          <View style={styles.emojiGrid}>
+            {EMOJI_LIST.map((emoji, idx) => (
+              <TouchableOpacity
+                key={idx}
+                style={styles.emojiBtn}
+                onPress={() => setComposerText(prev => prev + emoji)}
+              >
+                <Text style={styles.emojiText}>{emoji}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      )}
+
+      {/* Composer Action Bar (Photo, Emoji, Poll, Counter, Post) */}
+      <View style={styles.composerActions}>
+        <View style={styles.leftActions}>
+          <TouchableOpacity
+            style={[styles.actionBtn, selectedImage && styles.actionBtnActive]}
+            onPress={pickImage}
+          >
+            <Ionicons name="image-outline" size={18} color={colors.primary} />
+            <Text style={styles.actionBtnText}>Photo</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.actionBtn, showEmojiPicker && styles.actionBtnActive]}
+            onPress={() => setShowEmojiPicker(!showEmojiPicker)}
+          >
+            <Ionicons name="happy-outline" size={18} color="#f59e0b" />
+            <Text style={styles.actionBtnText}>Emoji</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.actionBtn, showPoll && styles.actionBtnActive]}
+            onPress={() => setShowPoll(!showPoll)}
+          >
+            <Ionicons name="bar-chart-outline" size={18} color={colors.secondary} />
+            <Text style={styles.actionBtnText}>Poll</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.rightActions}>
+          <Text style={[styles.charCount, composerText.length > 250 && { color: colors.warning }]}>
+            {composerText.length}/280
+          </Text>
+
+          <TouchableOpacity
+            style={[styles.postBtn, isPosting && styles.postBtnDisabled]}
+            disabled={isPosting}
+            onPress={handlePublishPost}
+          >
+            {isPosting ? (
+              <ActivityIndicator size="small" color="#0f172a" />
+            ) : (
+              <>
+                <Ionicons name="send" size={14} color="#0f172a" style={{ marginRight: 4 }} />
+                <Text style={styles.postBtnText}>Post</Text>
+              </>
+            )}
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
+
+  const renderTrendingSection = () => {
     if (trends.length === 0) return null;
 
     return (
-      <View style={styles.trendingContainer}>
-        <View style={styles.trendingHeader}>
-          <Ionicons name="flash" size={14} color="#f59e0b" />
-          <Text style={styles.trendingTitle}>Trending Topics</Text>
+      <View style={styles.trendsCard}>
+        <View style={styles.trendsHeader}>
+          <Ionicons name="flash" size={15} color="#f59e0b" />
+          <Text style={styles.trendsTitle}>⚡ Trending Topics</Text>
         </View>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.trendingScroll}
+          contentContainerStyle={styles.trendsScroll}
         >
           <TouchableOpacity
-            style={[styles.trendChip, selectedTag === null && styles.trendChipActive]}
+            style={[styles.tagChip, selectedTag === null && styles.tagChipActive]}
             onPress={() => handleSelectTag(null)}
           >
-            <Text style={[styles.trendChipText, selectedTag === null && styles.trendChipTextActive]}>
+            <Text style={[styles.tagChipText, selectedTag === null && styles.tagChipTextActive]}>
               All Posts
             </Text>
           </TouchableOpacity>
@@ -114,13 +372,13 @@ export const FeedScreen = ({ navigation }: any) => {
             return (
               <TouchableOpacity
                 key={idx}
-                style={[styles.trendChip, isSelected && styles.trendChipActive]}
+                style={[styles.tagChip, isSelected && styles.tagChipActive]}
                 onPress={() => handleSelectTag(isSelected ? null : t.word)}
               >
-                <Text style={[styles.trendChipText, isSelected && styles.trendChipTextActive]}>
+                <Text style={[styles.tagChipText, isSelected && styles.tagChipTextActive]}>
                   #{t.word}
                 </Text>
-                <Text style={[styles.trendCount, isSelected && styles.trendCountActive]}>
+                <Text style={[styles.tagChipCount, isSelected && styles.tagChipCountActive]}>
                   {t.count}
                 </Text>
               </TouchableOpacity>
@@ -133,44 +391,55 @@ export const FeedScreen = ({ navigation }: any) => {
 
   return (
     <View style={styles.container}>
-      {/* Top Header Bar Icons */}
-      <View style={styles.topNavRow}>
-        <Text style={styles.brandTitle}>hapifyMe <Text style={styles.brandBadge}>v2.0</Text></Text>
-        <View style={styles.topNavActions}>
+      {/* Top Header Bar */}
+      <View style={styles.headerBar}>
+        <View style={styles.brandRow}>
+          <Text style={styles.brandName}>hapifyMe</Text>
+          <View style={styles.versionBadge}>
+            <Text style={styles.versionText}>v2.0</Text>
+          </View>
+        </View>
+
+        <View style={styles.headerIcons}>
           <TouchableOpacity
-            style={styles.navIconBtn}
-            onPress={() => navigation.navigate('Friends')}
+            style={styles.headerIconBtn}
+            onPress={() => navigation.navigate('SearchTab')}
           >
-            <Ionicons name="people-outline" size={20} color={colors.text} />
+            <Ionicons name="search" size={20} color={colors.text} />
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.navIconBtn}
+            style={styles.headerIconBtn}
             onPress={() => navigation.navigate('SavedPosts')}
           >
             <Ionicons name="bookmark-outline" size={20} color={colors.text} />
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.navIconBtn}
-            onPress={() => navigation.navigate('Notifications')}
+            style={styles.headerIconBtn}
+            onPress={() => navigation.navigate('Settings')}
           >
-            <Ionicons name="notifications-outline" size={20} color={colors.text} />
+            <Ionicons name="settings-outline" size={20} color={colors.text} />
           </TouchableOpacity>
         </View>
       </View>
 
-      {renderTrendingBar()}
-
+      {/* Main Feed with Composer and Trending as ListHeader */}
       {isLoading && posts.length === 0 ? (
-        <View style={styles.loadingContainer}>
+        <View style={styles.centerLoading}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Loading feed...</Text>
+          <Text style={styles.loadingText}>Loading timeline...</Text>
         </View>
       ) : (
         <FlatList
           data={posts}
           keyExtractor={(item) => item.id.toString()}
+          ListHeaderComponent={
+            <View>
+              {renderComposer()}
+              {renderTrendingSection()}
+            </View>
+          }
           renderItem={({ item }) => (
             <PostCard
               post={item}
@@ -179,7 +448,7 @@ export const FeedScreen = ({ navigation }: any) => {
               onTagPress={(tag) => handleSelectTag(tag)}
             />
           )}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={{ paddingBottom: 30 }}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
@@ -201,15 +470,6 @@ export const FeedScreen = ({ navigation }: any) => {
           }
         />
       )}
-
-      {/* Floating Action Button (Compose Post) */}
-      <TouchableOpacity
-        style={styles.fab}
-        activeOpacity={0.85}
-        onPress={() => navigation.navigate('CreatePost', { onPostCreated: () => fetchPosts(1, true) })}
-      >
-        <Ionicons name="pencil" size={24} color="#0f172a" />
-      </TouchableOpacity>
     </View>
   );
 };
@@ -219,62 +479,257 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  topNavRow: {
+  headerBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingTop: 14,
+    paddingBottom: 12,
     backgroundColor: colors.cardBackground,
     borderBottomWidth: 1,
     borderBottomColor: colors.borderSubtle,
   },
-  brandTitle: {
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  brandName: {
     color: colors.text,
-    fontSize: 20,
+    fontSize: 22,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+  },
+  versionBadge: {
+    backgroundColor: 'rgba(56, 189, 248, 0.15)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  versionText: {
+    color: colors.primary,
+    fontSize: 10,
     fontWeight: '800',
   },
-  brandBadge: {
-    fontSize: 11,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  topNavActions: {
+  headerIcons: {
     flexDirection: 'row',
     gap: 8,
   },
-  navIconBtn: {
+  headerIconBtn: {
     backgroundColor: colors.inputBackground,
     padding: 8,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
   },
-  trendingContainer: {
+  composerCard: {
     backgroundColor: colors.cardBackground,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle,
+    borderRadius: 16,
+    padding: 16,
+    marginHorizontal: 16,
+    marginTop: 14,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
   },
-  trendingHeader: {
+  composerHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  composerAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.borderSubtle,
+  },
+  composerInput: {
+    flex: 1,
+    color: colors.text,
+    fontSize: 15,
+    minHeight: 60,
+    textAlignVertical: 'top',
+    paddingTop: 4,
+  },
+  previewWrap: {
+    position: 'relative',
+    marginTop: 12,
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+  previewImg: {
+    width: '100%',
+    height: 180,
+    borderRadius: 10,
+  },
+  removeImgBtn: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  pollBox: {
+    backgroundColor: colors.inputBackground,
+    borderRadius: 10,
+    padding: 12,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+  },
+  pollHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  pollTitle: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  pollInput: {
+    backgroundColor: colors.cardBackground,
+    color: colors.text,
+    borderRadius: 6,
+    padding: 8,
+    fontSize: 13,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+  },
+  pollOptInput: {
+    backgroundColor: colors.cardBackground,
+    color: colors.text,
+    borderRadius: 6,
+    padding: 8,
+    fontSize: 13,
+    marginBottom: 6,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+  },
+  addOptBtn: {
+    alignItems: 'center',
+    paddingVertical: 6,
+  },
+  addOptText: {
+    color: colors.primary,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  emojiPicker: {
+    backgroundColor: colors.inputBackground,
+    borderRadius: 10,
+    padding: 10,
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+  },
+  emojiGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  emojiBtn: {
+    width: '12%',
+    paddingVertical: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emojiText: {
+    fontSize: 20,
+  },
+  composerActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderSubtle,
+  },
+  leftActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    marginBottom: 6,
-    gap: 5,
+    backgroundColor: colors.inputBackground,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    gap: 4,
   },
-  trendingTitle: {
+  actionBtnActive: {
+    borderColor: colors.primary,
+    backgroundColor: 'rgba(56, 189, 248, 0.1)',
+  },
+  actionBtnText: {
+    color: colors.text,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  rightActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  charCount: {
+    color: colors.textLight,
+    fontSize: 12,
+  },
+  postBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  postBtnDisabled: {
+    opacity: 0.6,
+  },
+  postBtnText: {
+    color: '#0f172a',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  trendsCard: {
+    backgroundColor: colors.cardBackground,
+    borderRadius: 14,
+    paddingVertical: 10,
+    marginHorizontal: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+  },
+  trendsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    marginBottom: 8,
+    gap: 6,
+  },
+  trendsTitle: {
     color: colors.textMuted,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
-  trendingScroll: {
-    paddingHorizontal: 16,
+  trendsScroll: {
+    paddingHorizontal: 14,
     gap: 8,
   },
-  trendChip: {
+  tagChip: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.inputBackground,
@@ -283,49 +738,46 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
-    gap: 5,
+    gap: 6,
   },
-  trendChipActive: {
+  tagChipActive: {
     backgroundColor: colors.primary,
     borderColor: colors.primary,
   },
-  trendChipText: {
+  tagChipText: {
     color: colors.textMuted,
     fontSize: 13,
     fontWeight: '600',
   },
-  trendChipTextActive: {
+  tagChipTextActive: {
     color: '#0f172a',
     fontWeight: '800',
   },
-  trendCount: {
+  tagChipCount: {
     color: colors.textLight,
     fontSize: 11,
   },
-  trendCountActive: {
+  tagChipCountActive: {
     color: '#0f172a',
   },
-  listContent: {
-    paddingVertical: 14,
-  },
-  loadingContainer: {
+  centerLoading: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
   loadingText: {
     color: colors.textMuted,
-    fontSize: 15,
+    fontSize: 14,
     marginTop: 12,
   },
   emptyContainer: {
-    paddingTop: 80,
+    paddingTop: 60,
     alignItems: 'center',
     paddingHorizontal: 32,
   },
   emptyTitle: {
     color: colors.text,
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '700',
     marginTop: 16,
   },
@@ -334,21 +786,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: 'center',
     marginTop: 6,
-  },
-  fab: {
-    position: 'absolute',
-    bottom: 24,
-    right: 20,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
-    elevation: 6,
   },
 });

@@ -56,7 +56,7 @@ const MainTabs = () => {
         name="FeedTab"
         component={FeedScreen}
         options={{
-          title: 'Feed',
+          headerShown: false,
           tabBarLabel: 'Feed',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home" color={color} size={size} />
@@ -64,13 +64,13 @@ const MainTabs = () => {
         }}
       />
       <Tab.Screen
-        name="SearchTab"
-        component={SearchScreen}
+        name="FriendsTab"
+        component={FriendsScreen}
         options={{
-          title: 'Search & Explore',
-          tabBarLabel: 'Search',
+          title: 'Friends & Requests',
+          tabBarLabel: 'Friends',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="search" color={color} size={size} />
+            <Ionicons name="people" color={color} size={size} />
           ),
         }}
       />
@@ -86,10 +86,21 @@ const MainTabs = () => {
         }}
       />
       <Tab.Screen
+        name="NotificationsTab"
+        component={NotificationsScreen}
+        options={{
+          title: 'Notifications',
+          tabBarLabel: 'Alerts',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="notifications" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
         name="ProfileTab"
         component={ProfileScreen}
         options={{
-          title: 'Profile',
+          headerShown: false,
           tabBarLabel: 'Profile',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" color={color} size={size} />
@@ -144,7 +155,14 @@ export const RootNavigator = () => {
               name="PostDetail"
               component={PostDetailScreen}
               options={{
-                title: 'Post',
+                title: 'Post Details',
+              }}
+            />
+            <Stack.Screen
+              name="SearchTab"
+              component={SearchScreen}
+              options={{
+                title: 'Search & Explore',
               }}
             />
             <Stack.Screen

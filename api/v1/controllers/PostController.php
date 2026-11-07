@@ -224,7 +224,7 @@ class PostController {
             }
         }
 
-        // Image upload handling (multipart or base64)
+        // Image upload handling (pre-uploaded url, multipart or base64)
         $imageName = "";
         $rootDir = dirname(__DIR__, 3);
         $postsUploadDir = $rootDir . "/assets/images/posts/";
@@ -232,7 +232,9 @@ class PostController {
             @mkdir($postsUploadDir, 0777, true);
         }
 
-        if (!empty($_FILES['fileToUpload']['name'])) {
+        if (!empty($body['image_url']) || !empty($body['image'])) {
+            $imageName = trim($body['image_url'] ?? $body['image']);
+        } elseif (!empty($_FILES['fileToUpload']['name'])) {
             $imageFileType = strtolower(pathinfo($_FILES['fileToUpload']['name'], PATHINFO_EXTENSION));
             if (in_array($imageFileType, ['jpg', 'jpeg', 'png', 'webp'])) {
                 $uniqueName = "assets/images/posts/" . uniqid() . "." . $imageFileType;
