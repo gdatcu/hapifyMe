@@ -45,9 +45,9 @@ try {
             'docs_url'=> '/api/v1/docs/',
             'endpoints' => [
                 'auth'          => ['POST /auth/login', 'POST /auth/register', 'GET /auth/me'],
-                'posts'         => ['GET /posts', 'POST /posts', 'GET /posts/:id', 'DELETE /posts/:id', 'POST /posts/:id/react', 'POST /posts/:id/save', 'POST /posts/:id/repost', 'POST /posts/:id/poll/vote', 'POST /posts/views'],
+                'posts'         => ['GET /posts', 'POST /posts', 'GET /posts/:id', 'PUT /posts/:id', 'DELETE /posts/:id', 'POST /posts/:id/react', 'POST /posts/:id/save', 'GET /posts/saved', 'POST /posts/:id/repost', 'POST /posts/:id/poll/vote', 'POST /posts/:id/pin', 'POST /posts/views'],
                 'comments'      => ['GET /posts/:id/comments', 'POST /posts/:id/comments', 'DELETE /comments/:id'],
-                'messages'      => ['GET /messages/conversations', 'GET /messages/:username', 'POST /messages/:username', 'POST /messages/typing'],
+                'messages'      => ['GET /messages/conversations', 'GET /messages/:username', 'POST /messages/:username', 'POST /messages/:username/seen', 'POST /messages/typing'],
                 'users'         => ['GET /users/:username', 'GET /users/:username/posts', 'GET /users/:username/friends', 'PUT /users/profile', 'POST /users/profile/picture', 'POST /users/close-account'],
                 'friends'       => ['GET /friends/requests', 'POST /friends/request/:username', 'POST /friends/cancel/:username', 'POST /friends/respond', 'POST /friends/remove/:username'],
                 'discovery'     => ['GET /notifications', 'POST /notifications/mark-read', 'GET /search', 'GET /trends', 'GET /hashtags/:tag'],
@@ -70,6 +70,10 @@ try {
     }
 
     // --- Posts & Feed ---
+    if ($path === '/posts/saved' && $method === 'GET') {
+        $user = AuthMiddleware::authenticate($con);
+        PostController::getSavedPosts($con, $user);
+    }
     if ($path === '/posts' && $method === 'GET') {
         $user = AuthMiddleware::authenticate($con);
         PostController::getFeed($con, $user);
@@ -86,9 +90,14 @@ try {
         $postId = (int)$m[1];
         if ($method === 'GET') {
             PostController::getPost($con, $postId, AuthMiddleware::optionalUser($con));
+        } elseif ($method === 'PUT') {
+            PostController::editPost($con, $postId, AuthMiddleware::authenticate($con));
         } elseif ($method === 'DELETE') {
             PostController::deletePost($con, $postId, AuthMiddleware::authenticate($con));
         }
+    }
+    if (preg_match('#^/posts/([0-9]+)/pin$#', $path, $m) && $method === 'POST') {
+        PostController::togglePin($con, (int)$m[1], AuthMiddleware::authenticate($con));
     }
     if (preg_match('#^/posts/([0-9]+)/react$#', $path, $m) && $method === 'POST') {
         PostController::react($con, (int)$m[1], AuthMiddleware::authenticate($con));
@@ -130,6 +139,9 @@ try {
     }
     if ($path === '/messages/typing' && $method === 'POST') {
         MessageController::setTyping($con, AuthMiddleware::authenticate($con));
+    }
+    if (preg_match('#^/messages/([a-zA-Z0-9_.-]+)/seen$#', $path, $m) && $method === 'POST') {
+        MessageController::markAsSeen($con, $m[1], AuthMiddleware::authenticate($con));
     }
     if (preg_match('#^/messages/([a-zA-Z0-9_.-]+)$#', $path, $m)) {
         $otherUser = $m[1];

@@ -176,4 +176,22 @@ class MessageController {
 
         Response::json(['status' => 'success'], 200);
     }
+
+    /**
+     * POST /api/v1/messages/:username/seen
+     * Mark all incoming messages from a user as read / seen
+     */
+    public static function markAsSeen(mysqli $con, string $otherUsername, array $currentUser): void {
+        $username = $currentUser['username'];
+        $otherUsername = mysqli_real_escape_string($con, $otherUsername);
+
+        mysqli_query($con, "UPDATE messages SET opened='yes' WHERE user_to='$username' AND user_from='$otherUsername' AND opened='no'");
+        $affected = mysqli_affected_rows($con);
+
+        Response::json([
+            'partner'       => $otherUsername,
+            'messages_seen' => $affected,
+            'status'        => 'seen'
+        ], 200);
+    }
 }

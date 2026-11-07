@@ -324,6 +324,49 @@
             "description": "Forbidden"
           }
         }
+      },
+      "put": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Edit post content (Author only)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "example": "Updated post content with #trending tags!"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Post updated successfully"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
       }
     },
     "/posts/{id}/react": {
@@ -1280,6 +1323,86 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/posts/saved": {
+      "get": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Get paginated list of user's saved / bookmarked posts",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated saved posts"
+          }
+        }
+      }
+    },
+    "/posts/{id}/pin": {
+      "post": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Toggle pinned post on user's profile wall (Author only)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Post pin state toggled"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/messages/{username}/seen": {
+      "post": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "Mark all incoming messages in conversation as read / seen",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Messages marked as seen"
           }
         }
       }

@@ -132,7 +132,7 @@ class PostController {
             'views_count'    => (int)($row['views'] ?? 0),
             'comments_count' => $commentsCount,
             'is_pinned'      => (!empty($row['pinned']) && (int)$row['pinned'] === 1),
-            'is_edited'      => (!empty($row['edited']) && (int)$row['edited'] === 1),
+            'is_edited'      => (!empty($row['edited']) && ($row['edited'] === 'yes' || (int)$row['edited'] === 1)),
             'user_context'   => [
                 'has_liked'     => $hasLiked,
                 'user_reaction' => $userReaction,
@@ -441,5 +441,121 @@ class PostController {
         }
 
         Response::json(['post_id' => $postId, 'deleted' => true], 200);
+    }
+
+    /**
+     * PUT /api/v1/posts/:id
+     * Edit an existing post (author only)
+     */
+    public static function editPost(mysqli $con, int $postId, array $currentUser): void {
+        $username = $currentUser['username'];
+        $body = Response::getBody();
+        $text = trim($body['post_text'] ?? $body['body'] ?? '');
+
+        if (empty($text)) {
+            Response::error('Post body cannot be empty', 422);
+        }
+
+        $q = mysqli_query($con, "SELECT * FROM posts WHERE id='$postId' AND deleted='no'");
+        $post = mysqli_fetch_assoc($q);
+
+        if (!$post) {
+            Response::error('Post not found', 404);
+        }
+
+        if ($post['added_by'] !== $username) {
+            Response::error('Forbidden: You can only edit your own posts', 403);
+        }
+
+        $escaped = mysqli_real_escape_string($con, strip_tags($text));
+        $escaped = nl2br($escaped);
+
+        $update = mysqli_query($con, "UPDATE posts SET body='$escaped', edited='yes', date_edited=NOW() WHERE id='$postId'");
+        if (!$update) {
+            Response::error('Database error while updating post', 500);
+        }
+
+        // Re-index hashtags
+        preg_match_all('/#([a-zA-Z0-9_]{2,50})/u', $escaped, $hashMatches);
+        if (!empty($hashMatches[1])) {
+            $postObj = new Post($con, $username);
+            foreach ($hashMatches[1] as $htag) {
+                $postObj->calculateTrend($htag);
+            }
+        }
+
+        // Fetch refreshed post
+        $refQ = mysqli_query($con, "SELECT * FROM posts WHERE id='$postId'");
+        $refRow = mysqli_fetch_assoc($refQ);
+
+        Response::json(self::formatPostRow($con, $refRow, $username), 200);
+    }
+
+    /**
+     * GET /api/v1/posts/saved
+     * Get paginated saved / bookmarked posts for authenticated user
+     */
+    public static function getSavedPosts(mysqli $con, array $currentUser): void {
+        $username = $currentUser['username'];
+        $page  = max(1, (int)($_GET['page'] ?? 1));
+        $limit = min(50, max(1, (int)($_GET['limit'] ?? 10)));
+        $offset = ($page - 1) * $limit;
+
+        $q = mysqli_query($con, "
+            SELECT p.* FROM saved_posts sp 
+            JOIN posts p ON sp.post_id = p.id 
+            WHERE sp.username='$username' AND p.deleted='no' 
+            ORDER BY sp.id DESC 
+            LIMIT $offset, $limit
+        ");
+
+        $posts = [];
+        while ($row = mysqli_fetch_assoc($q)) {
+            $posts[] = self::formatPostRow($con, $row, $username);
+        }
+
+        $hasMore = count($posts) === $limit;
+        Response::paginate($posts, $page, $limit, null, $hasMore);
+    }
+
+    /**
+     * POST /api/v1/posts/:id/pin
+     * Toggle pinned status on author profile wall (author only)
+     */
+    public static function togglePin(mysqli $con, int $postId, array $currentUser): void {
+        $username = $currentUser['username'];
+        $q = mysqli_query($con, "SELECT id, added_by, pinned FROM posts WHERE id='$postId' AND deleted='no'");
+        $post = mysqli_fetch_assoc($q);
+
+        if (!$post) {
+            Response::error('Post not found', 404);
+        }
+
+        if ($post['added_by'] !== $username) {
+            Response::error('Forbidden: You can only pin your own posts to your profile', 403);
+        }
+
+        $isCurrentlyPinned = ($post['pinned'] === 'yes' || $post['pinned'] === 1 || $post['pinned'] === '1');
+
+        if ($isCurrentlyPinned) {
+            mysqli_query($con, "UPDATE posts SET pinned='no' WHERE id='$postId'");
+            Response::json([
+                'post_id'   => $postId,
+                'is_pinned' => false,
+                'action'    => 'unpinned',
+                'message'   => 'Post unpinned from profile'
+            ], 200);
+        } else {
+            // Unpin any previously pinned post by author
+            mysqli_query($con, "UPDATE posts SET pinned='no' WHERE added_by='$username' AND (pinned='yes' OR pinned=1)");
+            // Pin this post
+            mysqli_query($con, "UPDATE posts SET pinned='yes' WHERE id='$postId'");
+            Response::json([
+                'post_id'   => $postId,
+                'is_pinned' => true,
+                'action'    => 'pinned',
+                'message'   => 'Post pinned to top of profile'
+            ], 200);
+        }
     }
 }
