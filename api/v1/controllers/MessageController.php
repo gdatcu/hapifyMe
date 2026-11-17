@@ -156,7 +156,7 @@ class MessageController {
      */
     public static function setTyping(mysqli $con, array $currentUser): void {
         $body = Response::getBody();
-        $userTo = mysqli_real_escape_string($con, trim($body['user_to'] ?? ''));
+        $userTo = mysqli_real_escape_string($con, trim($body['user_to'] ?? $body['other_user'] ?? ''));
         $isTyping = !empty($body['is_typing']) ? 1 : 0;
         $username = $currentUser['username'];
 

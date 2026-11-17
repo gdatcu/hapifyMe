@@ -352,14 +352,20 @@ class PostController {
      * POST /api/v1/posts/:id/repost
      */
     public static function repost(mysqli $con, int $postId, array $currentUser): void {
+        $origQ = mysqli_query($con, "SELECT id FROM posts WHERE id='$postId' AND deleted='no' LIMIT 1");
+        if (!$origQ || mysqli_num_rows($origQ) === 0) {
+            Response::error('Post not found', 404);
+        }
+
         $body = Response::getBody();
-        $commentary = trim($body['commentary'] ?? '');
+        $commentary = trim($body['commentary'] ?? $body['comment'] ?? $body['body'] ?? '');
         $username = $currentUser['username'];
 
         $postObj = new Post($con, $username);
         $newPostId = $postObj->submitSharePost($postId, $commentary);
 
         if ($newPostId) {
+            mysqli_query($con, "UPDATE posts SET shares = shares + 1 WHERE id='$postId'");
             $newQ = mysqli_query($con, "SELECT * FROM posts WHERE id='$newPostId'");
             $newRow = mysqli_fetch_assoc($newQ);
             Response::json(self::formatPostRow($con, $newRow, $username), 201);
@@ -387,6 +393,12 @@ class PostController {
             Response::error('Poll not found on this post', 404);
         }
         $pollId = (int)$poll['id'];
+
+        // Verify option_id belongs to this poll
+        $optQ = mysqli_query($con, "SELECT id FROM poll_options WHERE id='$optionId' AND poll_id='$pollId' LIMIT 1");
+        if (!$optQ || mysqli_num_rows($optQ) === 0) {
+            Response::error('Invalid poll option for this poll', 422);
+        }
 
         // Check if already voted
         $chk = mysqli_query($con, "SELECT id FROM poll_votes WHERE poll_id='$pollId' AND username='$username'");

@@ -11,14 +11,14 @@ class DeviceController {
         $body = Response::getBody();
 
         $token = trim($body['token'] ?? $body['device_token'] ?? '');
-        $platform = strtolower(trim($body['platform'] ?? 'android'));
+        $platform = strtolower(trim((string)($body['platform'] ?? 'android')));
 
         if (empty($token)) {
             Response::error('Device token is required', 422);
         }
 
         if (!in_array($platform, ['ios', 'android', 'web'], true)) {
-            $platform = 'android';
+            Response::error('Invalid platform. Allowed: ios, android, web', 422);
         }
 
         $tokenEscaped = mysqli_real_escape_string($con, $token);

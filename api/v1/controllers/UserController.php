@@ -124,7 +124,30 @@ class UserController {
      */
     public static function sendFriendRequest(mysqli $con, string $targetUsername, array $currentUser): void {
         $username = $currentUser['username'];
+        $targetUsername = trim($targetUsername);
+
+        if ($targetUsername === $username) {
+            Response::error('You cannot send a friend request to yourself', 422);
+        }
+
+        $targetEscaped = mysqli_real_escape_string($con, $targetUsername);
+        $targetQ = mysqli_query($con, "SELECT id, user_closed FROM users WHERE username='$targetEscaped' LIMIT 1");
+        $targetRow = $targetQ ? mysqli_fetch_assoc($targetQ) : null;
+        if (!$targetRow || $targetRow['user_closed'] === 'yes') {
+            Response::error('User not found', 404);
+        }
+
         $userObj = new User($con, $username);
+        if ($userObj->isFriend($targetUsername)) {
+            Response::error('You are already friends with this user', 409);
+        }
+        if ($userObj->didSendRequest($targetUsername)) {
+            Response::error('Friend request already sent', 409);
+        }
+        if ($userObj->didReceiveRequest($targetUsername)) {
+            Response::error('This user has already sent you a friend request', 409);
+        }
+
         $userObj->sendRequest($targetUsername);
 
         Response::json(['message' => 'Friend request sent successfully', 'status' => 'sent'], 200);
@@ -136,30 +159,43 @@ class UserController {
     public static function respondFriendRequest(mysqli $con, array $currentUser): void {
         $body = Response::getBody();
         $fromUser = mysqli_real_escape_string($con, trim($body['from_user'] ?? ''));
-        $action = strtolower(trim($body['action'] ?? 'accept')); // accept or reject
+        $action = strtolower(trim((string)($body['action'] ?? 'accept')));
 
         if (empty($fromUser)) {
             Response::error('from_user is required', 422);
         }
 
+        if (!in_array($action, ['accept', 'reject', 'decline'], true)) {
+            Response::error('Invalid action. Allowed: accept, decline, reject', 422);
+        }
+
         $username = $currentUser['username'];
-        $userObj = new User($con, $username);
+        $reqQ = mysqli_query($con, "SELECT id FROM friend_requests WHERE user_to='$username' AND user_from='$fromUser' LIMIT 1");
+        if (!$reqQ || mysqli_num_rows($reqQ) === 0) {
+            Response::error('No pending friend request from this user', 404);
+        }
 
         if ($action === 'accept') {
             // Delete request and add friends to both lists
             mysqli_query($con, "DELETE FROM friend_requests WHERE user_to='$username' AND user_from='$fromUser'");
             
-            // Add friend to user
+            // Add friend to user if not already present
             $q1 = mysqli_query($con, "SELECT friend_array FROM users WHERE username='$username'");
             $r1 = mysqli_fetch_assoc($q1);
-            $newArr1 = $r1['friend_array'] . $fromUser . ",";
-            mysqli_query($con, "UPDATE users SET friend_array='$newArr1' WHERE username='$username'");
+            $arr1 = $r1['friend_array'] ?? ',';
+            if (strpos($arr1, ',' . $fromUser . ',') === false) {
+                $newArr1 = mysqli_real_escape_string($con, $arr1 . $fromUser . ",");
+                mysqli_query($con, "UPDATE users SET friend_array='$newArr1' WHERE username='$username'");
+            }
 
-            // Add user to friend
+            // Add user to friend if not already present
             $q2 = mysqli_query($con, "SELECT friend_array FROM users WHERE username='$fromUser'");
             $r2 = mysqli_fetch_assoc($q2);
-            $newArr2 = $r2['friend_array'] . $username . ",";
-            mysqli_query($con, "UPDATE users SET friend_array='$newArr2' WHERE username='$fromUser'");
+            $arr2 = $r2['friend_array'] ?? ',';
+            if (strpos($arr2, ',' . $username . ',') === false) {
+                $newArr2 = mysqli_real_escape_string($con, $arr2 . $username . ",");
+                mysqli_query($con, "UPDATE users SET friend_array='$newArr2' WHERE username='$fromUser'");
+            }
 
             Response::json(['message' => 'Friend request accepted', 'status' => 'friends'], 200);
         } else {
@@ -217,13 +253,17 @@ class UserController {
             }
             $pwQ = mysqli_query($con, "SELECT password FROM users WHERE username='$username'");
             $pwRow = mysqli_fetch_assoc($pwQ);
-            if (md5($oldPassword) !== ($pwRow['password'] ?? '')) {
+            $storedHash = $pwRow['password'] ?? '';
+            $matches = password_verify((string)$oldPassword, $storedHash)
+                || md5((string)$oldPassword) === $storedHash
+                || (string)$oldPassword === $storedHash;
+            if (!$matches) {
                 Response::error('Current password is incorrect', 401);
             }
-            if (strlen($newPassword) < 5) {
+            if (strlen((string)$newPassword) < 5) {
                 Response::error('New password must be at least 5 characters', 422);
             }
-            $newHash = md5($newPassword);
+            $newHash = mysqli_real_escape_string($con, password_hash((string)$newPassword, PASSWORD_BCRYPT));
             $updates[] = "password='$newHash'";
         }
 

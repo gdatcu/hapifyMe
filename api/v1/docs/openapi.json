@@ -175,6 +175,50 @@
             }
           }
         }
+      },
+      "Conversation": {
+        "type": "object",
+        "properties": {
+          "partner": {
+            "type": "object",
+            "properties": {
+              "username": { "type": "string" },
+              "name": { "type": "string" },
+              "avatar": { "type": "string" }
+            }
+          },
+          "latest_message": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "integer" },
+              "body": { "type": "string" },
+              "date": { "type": "string" },
+              "is_mine": { "type": "boolean" },
+              "opened": { "type": "boolean" }
+            }
+          },
+          "unread_count": { "type": "integer" },
+          "is_typing": { "type": "boolean" }
+        }
+      },
+      "MutualFriendsResponse": {
+        "type": "object",
+        "properties": {
+          "target_username": { "type": "string" },
+          "mutual_count": { "type": "integer" },
+          "mutual_friends": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "integer" },
+                "username": { "type": "string" },
+                "name": { "type": "string" },
+                "profile_pic": { "type": "string" }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -958,7 +1002,17 @@
         "summary": "Get list of conversation threads with latest message & unread badge",
         "responses": {
           "200": {
-            "description": "Conversations array"
+            "description": "Conversations array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Conversation"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1059,12 +1113,13 @@
               "schema": {
                 "type": "object",
                 "required": [
-                  "other_user",
+                  "user_to",
                   "is_typing"
                 ],
                 "properties": {
-                  "other_user": {
+                  "user_to": {
                     "type": "string",
+                    "description": "Recipient username (alias `other_user` also accepted)",
                     "example": "test_automat"
                   },
                   "is_typing": {
@@ -1821,6 +1876,9 @@
         "responses": {
           "200": {
             "description": "Device registered for push notifications"
+          },
+          "422": {
+            "description": "Invalid device token or unsupported platform"
           }
         }
       }
@@ -1985,7 +2043,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Mutual friends list"
+            "description": "Mutual friends list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MutualFriendsResponse"
+                }
+              }
+            }
           }
         }
       }
