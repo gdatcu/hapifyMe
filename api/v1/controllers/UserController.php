@@ -34,7 +34,7 @@ class UserController {
 
         // Check for pinned post
         $pinnedPost = null;
-        $pinQ = mysqli_query($con, "SELECT * FROM posts WHERE added_by='$username' AND pinned=1 AND deleted='no' LIMIT 1");
+        $pinQ = mysqli_query($con, "SELECT * FROM posts WHERE added_by='$username' AND (pinned='yes' OR pinned=1) AND deleted='no' LIMIT 1");
         if ($pinRow = mysqli_fetch_assoc($pinQ)) {
             $pinnedPost = PostController::formatPostRow($con, $pinRow, $loggedUser);
         }
@@ -75,8 +75,8 @@ class UserController {
 
         $q = mysqli_query($con, "
             SELECT * FROM posts 
-            WHERE (added_by='$username' AND user_to='none') 
-               OR user_to='$username' 
+            WHERE ((added_by='$username' AND user_to='none') 
+               OR user_to='$username') 
                AND deleted='no' 
             ORDER BY pinned DESC, id DESC LIMIT $offset, $limit
         ");

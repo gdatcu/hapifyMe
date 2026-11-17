@@ -131,7 +131,7 @@ class PostController {
             'shares_count'   => (int)($row['shares'] ?? 0),
             'views_count'    => (int)($row['views'] ?? 0),
             'comments_count' => $commentsCount,
-            'is_pinned'      => (!empty($row['pinned']) && (int)$row['pinned'] === 1),
+            'is_pinned'      => (!empty($row['pinned']) && ($row['pinned'] === 'yes' || (int)$row['pinned'] === 1)),
             'is_edited'      => (!empty($row['edited']) && ($row['edited'] === 'yes' || (int)$row['edited'] === 1)),
             'user_context'   => [
                 'has_liked'     => $hasLiked,
@@ -279,11 +279,17 @@ class PostController {
      * POST /api/v1/posts/:id/react
      */
     public static function react(mysqli $con, int $postId, array $currentUser): void {
+        $postCheck = mysqli_query($con, "SELECT id FROM posts WHERE id='$postId' AND deleted='no'");
+        if (!$postCheck || mysqli_num_rows($postCheck) === 0) {
+            Response::error('Post not found', 404);
+        }
+
         $body = Response::getBody();
-        $reaction = strtolower(trim($body['reaction'] ?? 'like'));
+        $rawReaction = $body['reaction'] ?? null;
+        $reaction = $rawReaction === null ? 'like' : strtolower(trim((string)$rawReaction));
         $validTypes = ['like', 'love', 'haha', 'wow', 'sad', 'angry'];
-        if (!in_array($reaction, $validTypes)) {
-            $reaction = 'like';
+        if (!in_array($reaction, $validTypes, true)) {
+            Response::error('Invalid reaction type. Allowed: like, love, haha, wow, sad, angry', 422);
         }
 
         $username = $currentUser['username'];

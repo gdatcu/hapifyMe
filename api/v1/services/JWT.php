@@ -33,6 +33,9 @@ class JWT {
         if (!isset($payload['exp'])) {
             $payload['exp'] = $issuedAt + $ttlSeconds;
         }
+        if (!isset($payload['jti'])) {
+            $payload['jti'] = bin2hex(random_bytes(16));
+        }
 
         $headerJson = json_encode($header);
         $payloadJson = json_encode($payload);

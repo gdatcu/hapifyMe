@@ -7,12 +7,12 @@
   },
   "servers": [
     {
-      "url": "/api/v1",
-      "description": "Current Host API v1"
-    },
-    {
       "url": "https://apps.qualiadept.eu/hapifyme/api/v1",
       "description": "Production Server"
+    },
+    {
+      "url": "/api/v1",
+      "description": "Current Host API v1"
     },
     {
       "url": "http://localhost:8000/api/v1",
@@ -26,6 +26,155 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "description": "Enter your JWT token obtained from POST /auth/login or POST /auth/register"
+      }
+    },
+    "schemas": {
+      "AuthTokenResponse": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string" },
+          "token_type": { "type": "string", "example": "Bearer" },
+          "expires_in": { "type": "integer", "example": 2592000, "description": "Token TTL in seconds (30 days)" },
+          "user": { "type": "object" }
+        }
+      },
+      "UserMeResponse": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "integer", "example": 93 },
+              "username": { "type": "string", "example": "john_doe" },
+              "first_name": { "type": "string", "example": "John" },
+              "last_name": { "type": "string", "example": "Doe" },
+              "email": { "type": "string", "example": "john@example.com" },
+              "profile_pic": { "type": "string" },
+              "num_posts": { "type": "integer", "example": 18 },
+              "num_likes": { "type": "integer", "example": 64 },
+              "friends_count": { "type": "integer", "example": 5 },
+              "counts": {
+                "type": "object",
+                "properties": {
+                  "unread_messages": { "type": "integer", "example": 2 },
+                  "unread_notifications": { "type": "integer", "example": 3 },
+                  "pending_requests": { "type": "integer", "example": 1 }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Post": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 45 },
+          "body": { "type": "string" },
+          "added_by": {
+            "type": "object",
+            "properties": {
+              "username": { "type": "string", "example": "john_doe" },
+              "name": { "type": "string", "example": "John Doe" },
+              "avatar": { "type": "string" }
+            }
+          },
+          "user_to": { "type": "string", "nullable": true },
+          "date_added": { "type": "string", "example": "2026-11-17 11:04:05" },
+          "time_ago": { "type": "string", "example": "Just now" },
+          "image_url": { "type": "string", "nullable": true },
+          "likes_count": { "type": "integer", "example": 0 },
+          "shares_count": { "type": "integer", "example": 0 },
+          "views_count": { "type": "integer", "example": 0 },
+          "comments_count": { "type": "integer", "example": 0 },
+          "is_pinned": { "type": "boolean", "example": false },
+          "is_edited": { "type": "boolean", "example": false },
+          "user_context": {
+            "type": "object",
+            "properties": {
+              "has_liked": { "type": "boolean" },
+              "user_reaction": { "type": "string", "nullable": true },
+              "is_saved": { "type": "boolean" },
+              "is_author": { "type": "boolean" }
+            }
+          },
+          "poll": { "type": "object", "nullable": true },
+          "shared_post": { "type": "object", "nullable": true }
+        }
+      },
+      "ReactResponse": {
+        "type": "object",
+        "properties": {
+          "post_id": { "type": "integer", "example": 45 },
+          "reacted": { "type": "boolean", "example": true },
+          "user_reaction": { "type": "string", "nullable": true, "example": "love" },
+          "likes_count": { "type": "integer", "example": 1 }
+        }
+      },
+      "PostReactionsResponse": {
+        "type": "object",
+        "properties": {
+          "post_id": { "type": "integer", "example": 45 },
+          "total_reactions": { "type": "integer", "example": 1 },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "like": { "type": "integer" },
+              "love": { "type": "integer" },
+              "haha": { "type": "integer" },
+              "wow": { "type": "integer" },
+              "sad": { "type": "integer" },
+              "angry": { "type": "integer" }
+            }
+          },
+          "reactors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "username": { "type": "string" },
+                "name": { "type": "string" },
+                "avatar": { "type": "string" },
+                "reaction_type": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "Trend": {
+        "type": "object",
+        "properties": {
+          "tag": { "type": "string", "example": "qaschool" },
+          "title": { "type": "string", "example": "#qaschool" },
+          "hits": { "type": "integer", "example": 12 }
+        }
+      },
+      "NotificationsResponse": {
+        "type": "object",
+        "properties": {
+          "unread_count": { "type": "integer", "example": 3 },
+          "notifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "integer" },
+                "user_from": {
+                  "type": "object",
+                  "properties": {
+                    "username": { "type": "string" },
+                    "name": { "type": "string" },
+                    "avatar": { "type": "string" }
+                  }
+                },
+                "message": { "type": "string" },
+                "link": { "type": "string" },
+                "date_added": { "type": "string" },
+                "opened": { "type": "boolean" },
+                "viewed": { "type": "boolean" }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -110,7 +259,14 @@
         },
         "responses": {
           "200": {
-            "description": "Login successful, returns JWT token and user profile"
+            "description": "Login successful, returns JWT token (expires_in: 2592000s / 30 days) and user profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponse"
+                }
+              }
+            }
           },
           "401": {
             "description": "Invalid credentials or account closed"
@@ -124,6 +280,7 @@
           "Auth"
         ],
         "summary": "Register a new user account",
+        "description": "Accepts standard fields (`first_name`, `last_name`, `email`, `password`) as well as legacy `reg_fname`, `reg_lname`, `reg_email`, `reg_email2`, `reg_password`, `reg_password2` aliases.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -132,35 +289,25 @@
               "schema": {
                 "type": "object",
                 "required": [
-                  "reg_fname",
-                  "reg_lname",
-                  "reg_email",
-                  "reg_email2",
-                  "reg_password",
-                  "reg_password2"
+                  "first_name",
+                  "last_name",
+                  "email",
+                  "password"
                 ],
                 "properties": {
-                  "reg_fname": {
+                  "first_name": {
                     "type": "string",
                     "example": "John"
                   },
-                  "reg_lname": {
+                  "last_name": {
                     "type": "string",
                     "example": "Doe"
                   },
-                  "reg_email": {
+                  "email": {
                     "type": "string",
                     "example": "john@example.com"
                   },
-                  "reg_email2": {
-                    "type": "string",
-                    "example": "john@example.com"
-                  },
-                  "reg_password": {
-                    "type": "string",
-                    "example": "secret123"
-                  },
-                  "reg_password2": {
+                  "password": {
                     "type": "string",
                     "example": "secret123"
                   }
@@ -171,7 +318,10 @@
         },
         "responses": {
           "201": {
-            "description": "Account created successfully, returns JWT token and user profile"
+            "description": "Account created successfully, returns JWT token (expires_in: 2592000s / 30 days) and user profile"
+          },
+          "409": {
+            "description": "Email is already registered"
           },
           "422": {
             "description": "Validation error"
@@ -187,7 +337,14 @@
         "summary": "Get current authenticated user profile & counters",
         "responses": {
           "200": {
-            "description": "Current user profile, unread message and notification counts"
+            "description": "Current user profile, unread message and notification counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserMeResponse"
+                }
+              }
+            }
           },
           "401": {
             "description": "Unauthorized"
@@ -221,7 +378,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated list of posts"
+            "description": "Paginated list of posts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Post"
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -275,7 +442,14 @@
         },
         "responses": {
           "201": {
-            "description": "Post created successfully"
+            "description": "Post created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Post"
+                }
+              }
+            }
           }
         }
       }
@@ -378,7 +552,7 @@
         "tags": [
           "Posts"
         ],
-        "summary": "React to a post (like, love, haha, wow, sad, angry)",
+        "summary": "React to a post (toggle: sending the same reaction again removes it)",
         "parameters": [
           {
             "name": "id",
@@ -414,7 +588,20 @@
         },
         "responses": {
           "200": {
-            "description": "Reaction toggled"
+            "description": "Reaction toggled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReactResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Post not found"
+          },
+          "422": {
+            "description": "Invalid reaction type"
           }
         }
       }
@@ -1176,7 +1363,14 @@
         "summary": "Get notifications for authenticated user",
         "responses": {
           "200": {
-            "description": "Notifications array"
+            "description": "Notifications object with unread_count and notifications array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1226,7 +1420,17 @@
         "summary": "Get trending hashtags and usage counts",
         "responses": {
           "200": {
-            "description": "Trending tags array"
+            "description": "Trending tags array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Trend"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1419,7 +1623,7 @@
         "summary": "Refresh active JWT token without re-entering credentials",
         "responses": {
           "200": {
-            "description": "Fresh JWT token issued"
+            "description": "Fresh JWT token issued (expires_in: 2592000s / 30 days)"
           },
           "401": {
             "description": "Unauthorized"
@@ -1432,7 +1636,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Log out current device session and remove push token",
+        "summary": "Log out current device session, revoke JWT token, and remove optional push token",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1748,7 +1952,14 @@
         ],
         "responses": {
           "200": {
-            "description": "Reactions summary and reactors list"
+            "description": "Reactions summary and reactors list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostReactionsResponse"
+                }
+              }
+            }
           },
           "404": {
             "description": "Post not found"

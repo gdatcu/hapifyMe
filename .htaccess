@@ -1,7 +1,9 @@
-DirectoryIndex index.php
-
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Dacă cineva accesează rădăcina folderului, trimite-l la login
+    RewriteCond %{REQUEST_URI} ^(.*?)/?$
+    RewriteRule ^$ %1/login_register.php [L,R=301]
 
     # Ignoră fișierele și directoarele existente
     RewriteCond %{REQUEST_FILENAME} -f [OR]

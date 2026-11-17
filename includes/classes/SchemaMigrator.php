@@ -12,7 +12,7 @@ class SchemaMigrator {
             return;
         }
 
-        $markerFile = __DIR__ . '/../../.migrated_v2';
+        $markerFile = __DIR__ . '/../../.migrated_v3';
         if (file_exists($markerFile)) {
             self::$migrated = true;
             return;
@@ -147,6 +147,16 @@ class SchemaMigrator {
                 PRIMARY KEY (`id`),
                 KEY `idx_token` (`token`),
                 KEY `idx_email` (`email`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ");
+
+        // 9. revoked_tokens (JWT revocation on logout)
+        mysqli_query($con, "
+            CREATE TABLE IF NOT EXISTS `revoked_tokens` (
+                `jti` varchar(64) NOT NULL,
+                `expires_at` datetime NOT NULL,
+                PRIMARY KEY (`jti`),
+                KEY `idx_expires_at` (`expires_at`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
         ");
 

@@ -137,7 +137,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"token_type\": \"Bearer\",\n    \"expires_in\": 604800,\n    \"user\": {\n      \"id\": 12,\n      \"username\": \"john_doe\",\n      \"first_name\": \"John\",\n      \"last_name\": \"Doe\",\n      \"email\": \"john@example.com\",\n      \"profile_pic\": \"assets/images/profile_pics/defaults/head_deep_blue.png\"\n    }\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"token_type\": \"Bearer\",\n    \"expires_in\": 2592000,\n    \"user\": {\n      \"id\": 12,\n      \"username\": \"john_doe\",\n      \"first_name\": \"John\",\n      \"last_name\": \"Doe\",\n      \"email\": \"john@example.com\",\n      \"profile_pic\": \"assets/images/profile_pics/defaults/head_deep_blue.png\"\n    }\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -227,13 +227,13 @@
                 "register"
               ]
             },
-            "description": "### `POST /auth/register`\n\nRegister a new user account\n\n**Authentication:** Public endpoint (no authentication required)\n\n#### Request Body (`application/json`)\n| Field | Type | Required | Description |\n|---|---|---|---|\n| `reg_fname` | `string` | Yes |  |\n| `reg_lname` | `string` | Yes |  |\n| `reg_email` | `string` | Yes |  |\n| `reg_email2` | `string` | Yes |  |\n| `reg_password` | `string` | Yes |  |\n| `reg_password2` | `string` | Yes |  |\n\n#### Responses\n| Status | Description |\n|---|---|\n| `201` | Account created successfully, returns JWT token and user profile |\n| `422` | Validation error |",
+            "description": "### `POST /auth/register`\n\nRegister a new user account\n\n**Authentication:** Public endpoint (no authentication required)\n\n#### Request Body (`application/json`)\n| Field | Type | Required | Description |\n|---|---|---|---|\n| `first_name` | `string` | Yes | (alias `reg_fname`) |\n| `last_name` | `string` | Yes | (alias `reg_lname`) |\n| `email` | `string` | Yes | (alias `reg_email`) |\n| `password` | `string` | Yes | (alias `reg_password`) |\n\n#### Responses\n| Status | Description |\n|---|---|\n| `201` | Account created successfully, returns JWT token and user profile |\n| `409` | Email is already registered |\n| `422` | Validation error |",
             "auth": {
               "type": "noauth"
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"reg_fname\": \"John\",\n  \"reg_lname\": \"Doe\",\n  \"reg_email\": \"john@example.com\",\n  \"reg_email2\": \"john@example.com\",\n  \"reg_password\": \"secret123\",\n  \"reg_password2\": \"secret123\"\n}",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"secret123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -263,13 +263,13 @@
                     "register"
                   ]
                 },
-                "description": "### `POST /auth/register`\n\nRegister a new user account\n\n**Authentication:** Public endpoint (no authentication required)\n\n#### Request Body (`application/json`)\n| Field | Type | Required | Description |\n|---|---|---|---|\n| `reg_fname` | `string` | Yes |  |\n| `reg_lname` | `string` | Yes |  |\n| `reg_email` | `string` | Yes |  |\n| `reg_email2` | `string` | Yes |  |\n| `reg_password` | `string` | Yes |  |\n| `reg_password2` | `string` | Yes |  |\n\n#### Responses\n| Status | Description |\n|---|---|\n| `201` | Account created successfully, returns JWT token and user profile |\n| `422` | Validation error |",
+                "description": "### `POST /auth/register`\n\nRegister a new user account\n\n**Authentication:** Public endpoint (no authentication required)\n\n#### Request Body (`application/json`)\n| Field | Type | Required | Description |\n|---|---|---|---|\n| `first_name` | `string` | Yes | (alias `reg_fname`) |\n| `last_name` | `string` | Yes | (alias `reg_lname`) |\n| `email` | `string` | Yes | (alias `reg_email`) |\n| `password` | `string` | Yes | (alias `reg_password`) |\n\n#### Responses\n| Status | Description |\n|---|---|\n| `201` | Account created successfully, returns JWT token and user profile |\n| `409` | Email is already registered |\n| `422` | Validation error |",
                 "auth": {
                   "type": "noauth"
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"reg_fname\": \"John\",\n  \"reg_lname\": \"Doe\",\n  \"reg_email\": \"john@example.com\",\n  \"reg_email2\": \"john@example.com\",\n  \"reg_password\": \"secret123\",\n  \"reg_password2\": \"secret123\"\n}",
+                  "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"secret123\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -287,7 +287,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"status\": 201,\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"token_type\": \"Bearer\",\n    \"expires_in\": 604800,\n    \"user\": {\n      \"id\": 42,\n      \"username\": \"john_doe\",\n      \"first_name\": \"John\",\n      \"last_name\": \"Doe\",\n      \"email\": \"john@example.com\",\n      \"profile_pic\": \"assets/images/profile_pics/defaults/head_deep_blue.png\"\n    }\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"status\": 201,\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"token_type\": \"Bearer\",\n    \"expires_in\": 2592000,\n    \"user\": {\n      \"id\": 42,\n      \"username\": \"john_doe\",\n      \"first_name\": \"John\",\n      \"last_name\": \"Doe\",\n      \"email\": \"john@example.com\",\n      \"profile_pic\": \"assets/images/profile_pics/defaults/head_deep_blue.png\"\n    }\n  }\n}"
             },
             {
               "name": "422 Unprocessable Entity",
@@ -310,13 +310,13 @@
                     "register"
                   ]
                 },
-                "description": "### `POST /auth/register`\n\nRegister a new user account\n\n**Authentication:** Public endpoint (no authentication required)\n\n#### Request Body (`application/json`)\n| Field | Type | Required | Description |\n|---|---|---|---|\n| `reg_fname` | `string` | Yes |  |\n| `reg_lname` | `string` | Yes |  |\n| `reg_email` | `string` | Yes |  |\n| `reg_email2` | `string` | Yes |  |\n| `reg_password` | `string` | Yes |  |\n| `reg_password2` | `string` | Yes |  |\n\n#### Responses\n| Status | Description |\n|---|---|\n| `201` | Account created successfully, returns JWT token and user profile |\n| `422` | Validation error |",
+                "description": "### `POST /auth/register`\n\nRegister a new user account\n\n**Authentication:** Public endpoint (no authentication required)\n\n#### Request Body (`application/json`)\n| Field | Type | Required | Description |\n|---|---|---|---|\n| `first_name` | `string` | Yes | (alias `reg_fname`) |\n| `last_name` | `string` | Yes | (alias `reg_lname`) |\n| `email` | `string` | Yes | (alias `reg_email`) |\n| `password` | `string` | Yes | (alias `reg_password`) |\n\n#### Responses\n| Status | Description |\n|---|---|\n| `201` | Account created successfully, returns JWT token and user profile |\n| `409` | Email is already registered |\n| `422` | Validation error |",
                 "auth": {
                   "type": "noauth"
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"reg_fname\": \"John\",\n  \"reg_lname\": \"Doe\",\n  \"reg_email\": \"john@example.com\",\n  \"reg_email2\": \"john@example.com\",\n  \"reg_password\": \"secret123\",\n  \"reg_password2\": \"secret123\"\n}",
+                  "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"secret123\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -413,7 +413,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"data\": {\n    \"id\": 12,\n    \"username\": \"john_doe\",\n    \"first_name\": \"John\",\n    \"last_name\": \"Doe\",\n    \"email\": \"john@example.com\",\n    \"profile_pic\": \"assets/images/profile_pics/defaults/head_deep_blue.png\",\n    \"num_posts\": 18,\n    \"num_likes\": 64,\n    \"unread_notifications\": 3,\n    \"unread_messages\": 2,\n    \"friend_requests\": 1\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"data\": {\n    \"user\": {\n      \"id\": 12,\n      \"username\": \"john_doe\",\n      \"first_name\": \"John\",\n      \"last_name\": \"Doe\",\n      \"email\": \"john@example.com\",\n      \"profile_pic\": \"assets/images/profile_pics/defaults/head_deep_blue.png\",\n      \"num_posts\": 18,\n      \"num_likes\": 64,\n      \"friends_count\": 5,\n      \"counts\": {\n        \"unread_messages\": 2,\n        \"unread_notifications\": 3,\n        \"pending_requests\": 1\n      }\n    }\n  }\n}"
             },
             {
               "name": "401 Unauthorized",

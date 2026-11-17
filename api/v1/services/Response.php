@@ -77,11 +77,16 @@ class Response {
      */
     public static function getBody(): array {
         $raw = file_get_contents('php://input');
-        if (!empty($raw)) {
-            $json = json_decode($raw, true);
-            if (is_array($json)) {
-                return $json;
+        $contentType = $_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '';
+        if ($raw !== '' && $raw !== false) {
+            if (stripos($contentType, 'application/x-www-form-urlencoded') !== false || stripos($contentType, 'multipart/form-data') !== false) {
+                return $_POST;
             }
+            $json = json_decode($raw, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                self::error('Malformed JSON body', 400);
+            }
+            return is_array($json) ? $json : [];
         }
         return $_POST;
     }

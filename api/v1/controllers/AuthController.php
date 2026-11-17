@@ -33,9 +33,10 @@ class AuthController {
         if (!$passwordMatches && (md5($password) === $hashedPassword || $password === $hashedPassword)) {
             $passwordMatches = true;
             $newHash = password_hash($password, PASSWORD_BCRYPT);
-            $upgradeStmt = $con->prepare('UPDATE users SET password = ? WHERE email = ?');
+            $upgradeStmt = $con->prepare('UPDATE users SET password = ? WHERE id = ?');
             if ($upgradeStmt) {
-                $upgradeStmt->bind_param('ss', $newHash, $email);
+                $userId = (int)$user['id'];
+                $upgradeStmt->bind_param('si', $newHash, $userId);
                 $upgradeStmt->execute();
                 $upgradeStmt->close();
             }
@@ -45,20 +46,14 @@ class AuthController {
             Response::error('Invalid email or password', 401);
         }
 
-        // Reopen closed accounts automatically upon login
         if ($user['user_closed'] === 'yes') {
-            $reopenStmt = $con->prepare("UPDATE users SET user_closed = 'no' WHERE email = ?");
-            $reopenStmt->bind_param("s", $email);
-            $reopenStmt->execute();
-            $reopenStmt->close();
-            $user['user_closed'] = 'no';
+            Response::error('Invalid credentials or account closed', 401);
         }
 
         $username = $user['username'];
         $token = JWT::encode([
             'sub'       => $username,
-            'user_id'   => (int)$user['id'],
-            'email'     => $user['email']
+            'user_id'   => (int)$user['id']
         ]);
 
         Response::json([
@@ -84,10 +79,14 @@ class AuthController {
     public static function register(mysqli $con): void {
         $body = Response::getBody();
 
-        $firstName = strip_tags(trim($body['first_name'] ?? ''));
-        $lastName  = strip_tags(trim($body['last_name'] ?? ''));
-        $email     = filter_var(trim($body['email'] ?? ''), FILTER_VALIDATE_EMAIL);
-        $password  = (string)($body['password'] ?? '');
+        $firstName = strip_tags(trim($body['first_name'] ?? $body['reg_fname'] ?? ''));
+        $lastName  = strip_tags(trim($body['last_name'] ?? $body['reg_lname'] ?? ''));
+        $rawEmail  = trim($body['email'] ?? $body['reg_email'] ?? '');
+        $email     = filter_var($rawEmail, FILTER_VALIDATE_EMAIL);
+        $password  = (string)($body['password'] ?? $body['reg_password'] ?? '');
+
+        $emailConfirm    = $body['reg_email2'] ?? $body['email_confirmation'] ?? null;
+        $passwordConfirm = $body['reg_password2'] ?? $body['password_confirmation'] ?? null;
 
         $errors = [];
         if (strlen($firstName) < 2 || strlen($firstName) > 25) {
@@ -98,9 +97,13 @@ class AuthController {
         }
         if (!$email) {
             $errors['email'] = 'Invalid email address';
+        } elseif ($emailConfirm !== null && trim((string)$emailConfirm) !== $rawEmail) {
+            $errors['email_confirmation'] = 'Emails do not match';
         }
         if (strlen($password) < 5) {
             $errors['password'] = 'Password must be at least 5 characters long';
+        } elseif ($passwordConfirm !== null && (string)$passwordConfirm !== $password) {
+            $errors['password_confirmation'] = 'Passwords do not match';
         }
 
         if (!empty($errors)) {
@@ -161,8 +164,7 @@ class AuthController {
 
         $token = JWT::encode([
             'sub'     => $username,
-            'user_id' => $newId,
-            'email'   => $email
+            'user_id' => $newId
         ]);
 
         Response::json([
@@ -239,10 +241,7 @@ class AuthController {
         $token = JWT::encode([
             'sub'      => $user['username'],
             'user_id'  => (int)$user['id'],
-            'username' => $user['username'],
-            'email'    => $user['email'],
-            'iat'      => time(),
-            'exp'      => time() + (30 * 24 * 60 * 60)
+            'username' => $user['username']
         ]);
 
         Response::json([
@@ -270,6 +269,23 @@ class AuthController {
         if (!empty($deviceToken)) {
             $escaped = mysqli_real_escape_string($con, $deviceToken);
             mysqli_query($con, "DELETE FROM device_tokens WHERE username='$username' AND token='$escaped'");
+        }
+
+        // Revoke current JWT token
+        $bearer = AuthMiddleware::getBearerToken();
+        if ($bearer) {
+            $payload = JWT::decode($bearer);
+            if ($payload && !empty($payload['jti'])) {
+                $jti = (string)$payload['jti'];
+                $expiresAt = date('Y-m-d H:i:s', (int)($payload['exp'] ?? (time() + 2592000)));
+                $stmt = @$con->prepare("INSERT IGNORE INTO revoked_tokens (jti, expires_at) VALUES (?, ?)");
+                if ($stmt) {
+                    $stmt->bind_param("ss", $jti, $expiresAt);
+                    $stmt->execute();
+                    $stmt->close();
+                }
+                @mysqli_query($con, "DELETE FROM revoked_tokens WHERE expires_at < NOW()");
+            }
         }
 
         Response::json([
