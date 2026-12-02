@@ -58,6 +58,7 @@ const MainTabs = () => {
         options={{
           headerShown: false,
           tabBarLabel: 'Feed',
+          tabBarButtonTestID: 'tab-feed',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home" color={color} size={size} />
           ),
@@ -69,6 +70,7 @@ const MainTabs = () => {
         options={{
           title: 'Friends & Requests',
           tabBarLabel: 'Friends',
+          tabBarButtonTestID: 'tab-friends',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="people" color={color} size={size} />
           ),
@@ -80,6 +82,7 @@ const MainTabs = () => {
         options={{
           title: 'Messages',
           tabBarLabel: 'Messages',
+          tabBarButtonTestID: 'tab-messages',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="chatbubbles" color={color} size={size} />
           ),
@@ -91,6 +94,7 @@ const MainTabs = () => {
         options={{
           title: 'Notifications',
           tabBarLabel: 'Alerts',
+          tabBarButtonTestID: 'tab-alerts',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="notifications" color={color} size={size} />
           ),
@@ -102,6 +106,7 @@ const MainTabs = () => {
         options={{
           headerShown: false,
           tabBarLabel: 'Profile',
+          tabBarButtonTestID: 'tab-profile',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" color={color} size={size} />
           ),
