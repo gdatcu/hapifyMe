@@ -16,3 +16,10 @@ cypress/screenshots/
 dist/
 web-build/
 *.tsbuildinfo
+mobile/android/
+mobile/ios/
+mobile/releases/
+mobile/credentials/
+*.keystore
+*.jks
+keystore.properties

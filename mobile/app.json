@@ -13,14 +13,16 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.qualiadept.hapifyme"
+      "bundleIdentifier": "com.qualiadept.hapifyme",
+      "buildNumber": "1"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0f172a"
       },
-      "package": "com.qualiadept.hapifyme"
+      "package": "com.qualiadept.hapifyme",
+      "versionCode": 1
     },
     "plugins": [
       [
@@ -30,7 +32,8 @@
         }
       ],
       "expo-asset",
-      "expo-font"
+      "expo-font",
+      "./plugins/withAndroidReleaseSigning"
     ]
   }
 }

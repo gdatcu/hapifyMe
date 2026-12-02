@@ -3,10 +3,15 @@
   "version": "1.0.0",
   "scripts": {
     "start": "expo start -c",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
-    "tunnel": "expo start --tunnel ngrok -c"
+    "tunnel": "expo start --tunnel ngrok -c",
+    "typecheck": "tsc --noEmit",
+    "version:bump": "node scripts/bump-version.js",
+    "android:keygen": "bash scripts/generate-keystore.sh",
+    "build:apk": "bash scripts/build-apk.sh",
+    "release:apk": "bash scripts/release-apk.sh"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

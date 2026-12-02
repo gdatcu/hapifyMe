@@ -1,0 +1,32 @@
+// Redirects Maven Central to Google's official Maven Central mirror across
+// root builds, included builds, pluginManagement, and buildscript blocks
+// to avoid HTTP 429 rate limits on shared CI/cloud runners.
+def MIRROR_URL = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+def patchRepos = { RepositoryHandler repos ->
+    repos.all { ArtifactRepository repo ->
+        if (repo instanceof MavenArtifactRepository) {
+            def urlStr = repo.url.toString()
+            if (urlStr.startsWith("https://repo.maven.apache.org/maven2") ||
+                urlStr.startsWith("https://repo1.maven.org/maven2") ||
+                urlStr.startsWith("http://repo.maven.apache.org/maven2") ||
+                urlStr.startsWith("http://repo1.maven.org/maven2")) {
+                repo.setUrl(MIRROR_URL)
+            }
+        }
+    }
+}
+
+beforeSettings { settings ->
+    patchRepos(settings.buildscript.repositories)
+    patchRepos(settings.pluginManagement.repositories)
+    patchRepos(settings.dependencyResolutionManagement.repositories)
+    settings.pluginManagement.repositories.maven { url = MIRROR_URL }
+}
+
+beforeProject { project ->
+    patchRepos(project.buildscript.repositories)
+    patchRepos(project.repositories)
+    project.buildscript.repositories.maven { url = MIRROR_URL }
+    project.repositories.maven { url = MIRROR_URL }
+}

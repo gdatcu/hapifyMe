@@ -1,111 +1,127 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <title>hapifyMe REST API Documentation</title>
+  <title>hapifyMe REST API v1 — Interactive Documentation</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui.min.css" />
-  <link rel="icon" type="image/png" href="../../assets/images/icons/favicon.png" />
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background: #0f172a;
-      color: #e2e8f0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    .topbar {
-      display: none !important;
-    }
-    .hapifyme-header {
-      background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 100%);
-      padding: 24px 32px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .hapifyme-brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      text-decoration: none;
-    }
-    .hapifyme-brand h1 {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 800;
-      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      letter-spacing: -0.5px;
-    }
-    .hapifyme-badge {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      background: rgba(56, 189, 248, 0.15);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-    .hapifyme-links a {
-      color: #94a3b8;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-      transition: color 0.15s ease;
-      margin-left: 20px;
-    }
-    .hapifyme-links a:hover {
-      color: #38bdf8;
-    }
-    /* Dark Theme adjustments for Swagger UI */
-    .swagger-ui {
-      filter: invert(88%) hue-rotate(180deg);
-    }
-    .swagger-ui .scheme-container {
-      background: #fafafa !important;
-    }
-    .swagger-ui img {
-      filter: invert(100%) hue-rotate(180deg);
-    }
-  </style>
+  <meta name="description" content="Complete interactive REST API v1 documentation for hapifyMe with verified request examples, all status code response schemas & examples, multi-language code snippets, and a live playground.">
+  <link rel="icon" type="image/png" href="../../../assets/images/icons/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="docs.css">
 </head>
 <body>
-  <div class="hapifyme-header">
-    <a href="../../index.php" class="hapifyme-brand">
-      <h1>hapifyMe.</h1>
-      <span class="hapifyme-badge">REST API v1</span>
-    </a>
-    <div class="hapifyme-links">
-      <a href="../../index.php">&larr; Back to App</a>
-      <a href="openapi.json" target="_blank">Raw OpenAPI JSON</a>
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation">☰</button>
+      <a href="#overview" class="brand">
+        <span class="brand-mark">h</span>
+        <span class="brand-title">hapifyMe API</span>
+      </a>
+      <span class="version-pill">v1.0.0</span>
+      <button class="health-badge" id="health-badge" type="button" title="Click to re-check API /health">
+        <span class="health-dot"></span>
+        <span>Checking…</span>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <select class="server-select" id="server-select" aria-label="Target API server"></select>
+
+      <div class="view-tabs" role="tablist" aria-label="Documentation view">
+        <button class="view-tab active" data-view-mode="docs" type="button">Reference</button>
+        <button class="view-tab" data-view-mode="swagger" type="button">Swagger UI</button>
+      </div>
+
+      <button class="btn btn-primary" id="auth-btn" type="button">Authorize</button>
+      <a class="btn" href="../../../index.php" title="Back to hapifyMe web app">← App</a>
+      <button class="btn btn-icon" id="theme-btn" type="button" aria-label="Toggle theme">☀</button>
+    </div>
+  </header>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="API Endpoints Navigation">
+      <div class="sidebar-controls">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input type="search" id="search-input" placeholder="Search endpoints…" autocomplete="off" aria-label="Search endpoints">
+          <span class="search-kbd">⌘K</span>
+        </div>
+
+        <div class="filter-row" role="group" aria-label="Filter by HTTP method">
+          <button class="filter-chip active" data-method-filter="ALL" type="button">ALL</button>
+          <button class="filter-chip" data-method-filter="GET" type="button">GET</button>
+          <button class="filter-chip" data-method-filter="POST" type="button">POST</button>
+          <button class="filter-chip" data-method-filter="PUT" type="button">PUT</button>
+          <button class="filter-chip" data-method-filter="DELETE" type="button">DELETE</button>
+        </div>
+
+        <div class="filter-row" role="group" aria-label="Filter by authentication">
+          <button class="filter-chip active" data-auth-filter="ALL" type="button">All Auth</button>
+          <button class="filter-chip" data-auth-filter="PUBLIC" type="button">Public / Optional</button>
+          <button class="filter-chip" data-auth-filter="PROTECTED" type="button">Bearer Only</button>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    </aside>
+
+    <!-- Main Content Canvas -->
+    <main class="main-area">
+      <div id="docs-root">
+        <div class="overview-container">
+          <p style="color: var(--text-secondary);">Loading OpenAPI 3.0.3 specification…</p>
+        </div>
+      </div>
+
+      <div id="swagger-wrapper" class="swagger-wrapper">
+        <div id="swagger-ui"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Authorize / Quick Login Modal -->
+  <div class="modal-backdrop" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="auth-modal-title">JWT Bearer Authorization</h2>
+        <button class="btn btn-icon btn-sm" id="auth-modal-close" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-msg" id="auth-modal-msg"></div>
+
+        <form id="quick-login-form" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="font-size:12.5px; font-weight:700; color:var(--text-primary);">Quick Sign In (calls POST /auth/login)</div>
+          <div class="field-group">
+            <label class="field-label" for="login-identifier"><span>Email or Username</span></label>
+            <input class="field-input" id="login-identifier" type="text" placeholder="john_doe or john@example.com" autocomplete="username">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="login-password"><span>Password</span></label>
+            <input class="field-input" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password">
+          </div>
+          <button class="btn btn-primary" id="quick-login-submit" type="submit">Sign In &amp; Save Token</button>
+        </form>
+
+        <div class="divider-text">or paste existing token</div>
+
+        <div class="field-group">
+          <label class="field-label" for="jwt-input"><span>JWT Bearer Token</span></label>
+          <textarea class="field-textarea" id="jwt-input" style="min-height: 76px;" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <button class="btn" id="clear-jwt-btn" type="button">Clear Token</button>
+          <button class="btn btn-primary" id="save-jwt-btn" type="button">Save Token</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div id="swagger-ui"></div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui-bundle.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.11.0/swagger-ui-standalone-preset.min.js"></script>
-  <script>
-    window.onload = function() {
-      SwaggerUIBundle({
-        url: "openapi.json",
-        dom_id: '#swagger-ui',
-        deepLinking: true,
-        presets: [
-          SwaggerUIBundle.presets.apis,
-          SwaggerUIStandalonePreset
-        ],
-        plugins: [
-          SwaggerUIBundle.plugins.DownloadUrl
-        ],
-        layout: "BaseLayout",
-        persistAuthorization: true
-      });
-    };
-  </script>
+  <script src="docs.js"></script>
 </body>
 </html>

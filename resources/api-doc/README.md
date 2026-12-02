@@ -1,6 +1,6 @@
 # hapifyMe API v1 — Usage & Testing Guide
 
-This guide explains how to authenticate, work with, and test all **53 REST API v1 endpoints** powering the hapifyMe web and mobile applications.
+This guide explains how to authenticate, work with, and test all **54 REST API v1 endpoints** powering the hapifyMe web and mobile applications.
 
 ---
 
@@ -10,8 +10,8 @@ This guide explains how to authenticate, work with, and test all **53 REST API v
 |---|---|
 | **Production Base URL** | `https://apps.qualiadept.eu/hapifyme/api/v1` |
 | **Local Dev Base URL** | `http://localhost:8000/api/v1` |
-| **Swagger UI** | `https://apps.qualiadept.eu/hapifyme/api/v1/docs/index.html` |
-| **OpenAPI 3.0 Spec** | [`api/v1/docs/openapi.json`](../../api/v1/docs/openapi.json) |
+| **Interactive API Docs Portal (+ Swagger UI)** | `https://apps.qualiadept.eu/hapifyme/api/v1/docs/index.html` |
+| **OpenAPI 3.0.3 Spec (Full Schemas & Examples)** | [`api/v1/docs/openapi.json`](../../api/v1/docs/openapi.json) |
 | **Postman Collection (v2.1)** | [`hapifyMe-v1.postman_collection.json`](./hapifyMe-v1.postman_collection.json) |
 
 ---
