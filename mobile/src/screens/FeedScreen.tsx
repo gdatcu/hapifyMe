@@ -211,6 +211,8 @@ export const FeedScreen = ({ navigation }: any) => {
           style={styles.composerAvatar}
         />
         <TextInput
+          testID="feed-composer-input"
+          accessibilityLabel="Post text"
           style={styles.composerInput}
           placeholder={`What's happening, ${user?.first_name || 'friend'}?`}
           placeholderTextColor={colors.textLight}
@@ -296,6 +298,8 @@ export const FeedScreen = ({ navigation }: any) => {
       <View style={styles.composerActions}>
         <View style={styles.leftActions}>
           <TouchableOpacity
+            testID="feed-composer-photo"
+            accessibilityRole="button"
             style={[styles.actionBtn, selectedImage && styles.actionBtnActive]}
             onPress={pickImage}
           >
@@ -304,6 +308,8 @@ export const FeedScreen = ({ navigation }: any) => {
           </TouchableOpacity>
 
           <TouchableOpacity
+            testID="feed-composer-emoji"
+            accessibilityRole="button"
             style={[styles.actionBtn, showEmojiPicker && styles.actionBtnActive]}
             onPress={() => setShowEmojiPicker(!showEmojiPicker)}
           >
@@ -312,6 +318,8 @@ export const FeedScreen = ({ navigation }: any) => {
           </TouchableOpacity>
 
           <TouchableOpacity
+            testID="feed-composer-poll"
+            accessibilityRole="button"
             style={[styles.actionBtn, showPoll && styles.actionBtnActive]}
             onPress={() => setShowPoll(!showPoll)}
           >
@@ -321,11 +329,17 @@ export const FeedScreen = ({ navigation }: any) => {
         </View>
 
         <View style={styles.rightActions}>
-          <Text style={[styles.charCount, composerText.length > 250 && { color: colors.warning }]}>
+          <Text
+            testID="feed-composer-counter"
+            style={[styles.charCount, composerText.length > 250 && { color: colors.warning }]}
+          >
             {composerText.length}/280
           </Text>
 
           <TouchableOpacity
+            testID="feed-post-submit"
+            accessibilityRole="button"
+            accessibilityLabel="Publish post"
             style={[styles.postBtn, isPosting && styles.postBtnDisabled]}
             disabled={isPosting}
             onPress={handlePublishPost}
@@ -402,6 +416,9 @@ export const FeedScreen = ({ navigation }: any) => {
 
         <View style={styles.headerIcons}>
           <TouchableOpacity
+            testID="feed-header-search"
+            accessibilityRole="button"
+            accessibilityLabel="Search"
             style={styles.headerIconBtn}
             onPress={() => navigation.navigate('SearchTab')}
           >
@@ -409,6 +426,9 @@ export const FeedScreen = ({ navigation }: any) => {
           </TouchableOpacity>
 
           <TouchableOpacity
+            testID="feed-header-saved"
+            accessibilityRole="button"
+            accessibilityLabel="Saved posts"
             style={styles.headerIconBtn}
             onPress={() => navigation.navigate('SavedPosts')}
           >
@@ -416,6 +436,9 @@ export const FeedScreen = ({ navigation }: any) => {
           </TouchableOpacity>
 
           <TouchableOpacity
+            testID="feed-header-settings"
+            accessibilityRole="button"
+            accessibilityLabel="Settings"
             style={styles.headerIconBtn}
             onPress={() => navigation.navigate('Settings')}
           >
@@ -432,6 +455,7 @@ export const FeedScreen = ({ navigation }: any) => {
         </View>
       ) : (
         <FlatList
+          testID="feed-list"
           data={posts}
           keyExtractor={(item) => item.id.toString()}
           ListHeaderComponent={
