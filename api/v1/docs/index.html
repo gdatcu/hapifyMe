@@ -36,16 +36,24 @@
       </div>
 
       <button class="btn btn-primary" id="auth-btn" type="button">Authorize</button>
-      <a class="btn" href="../../../index.php" title="Back to hapifyMe web app">← App</a>
+      <a class="btn" href="../../../login_register.php" title="Go to hapifyMe Login / Register">← App</a>
       <button class="btn btn-icon" id="theme-btn" type="button" aria-label="Toggle theme">☀</button>
     </div>
   </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
   <!-- App Shell -->
   <div class="app-shell">
     <!-- Left Navigation Sidebar -->
     <aside class="sidebar" id="sidebar" aria-label="API Endpoints Navigation">
       <div class="sidebar-controls">
+        <div class="mobile-view-tabs" role="tablist" aria-label="Documentation view (mobile)">
+          <button class="view-tab active" data-view-mode="docs" type="button">Reference</button>
+          <button class="view-tab" data-view-mode="swagger" type="button">Swagger UI</button>
+        </div>
+
         <div class="search-box">
           <span class="search-icon">⌕</span>
           <input type="search" id="search-input" placeholder="Search endpoints…" autocomplete="off" aria-label="Search endpoints">

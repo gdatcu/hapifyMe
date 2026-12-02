@@ -699,6 +699,7 @@ code, pre {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 20px 22px;
+  min-width: 0;
 }
 
 .panel-card h2, .panel-card h3 {
@@ -1381,6 +1382,42 @@ code, pre {
   background: var(--border-subtle);
 }
 
+.mobile-view-tabs {
+  display: none;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+.mobile-view-tabs .view-tab {
+  flex: 1;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: var(--header-h) 0 0 0;
+  background: rgba(2, 6, 23, 0.6);
+  z-index: 25;
+}
+
+.sidebar-backdrop.open {
+  display: block;
+}
+
+body.swagger-mode .sidebar {
+  display: none;
+}
+
+body.swagger-mode .main-area {
+  margin-left: 0;
+}
+
+body.swagger-mode .mobile-menu-btn {
+  display: none;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1180px) {
   .endpoint-layout {
@@ -1396,21 +1433,59 @@ code, pre {
 }
 
 @media (max-width: 900px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .topbar-left {
+    gap: 8px;
+  }
+  .topbar-right {
+    gap: 6px;
+  }
   .mobile-menu-btn {
     display: inline-flex;
   }
   .sidebar {
-    transform: translateX(-100%);
+    transform: translateX(-105%);
+    visibility: hidden;
+    pointer-events: none;
     box-shadow: var(--shadow-lg);
   }
   .sidebar.open {
     transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .mobile-view-tabs {
+    display: flex;
   }
   .main-area {
     margin-left: 0;
+    overflow-x: hidden;
   }
-  .server-select, .health-badge {
+  .server-select,
+  .health-badge,
+  .version-pill,
+  .topbar .view-tabs {
     display: none;
+  }
+  body.swagger-mode .topbar .view-tabs {
+    display: inline-flex;
+  }
+  body.swagger-mode .brand-title {
+    display: none;
+  }
+  .brand-title {
+    font-size: 14.5px;
+  }
+  .btn {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .btn-icon {
+    width: 32px;
+    padding: 0;
   }
   .stats-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1418,7 +1493,12 @@ code, pre {
   .overview-grid {
     grid-template-columns: 1fr;
   }
-  .overview-container, .endpoint-docs, .endpoint-playground {
-    padding: 20px 18px 48px;
+  .overview-container, .endpoint-docs, .endpoint-playground, .schemas-container {
+    padding: 20px 16px 48px;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .swagger-wrapper {
+    padding: 12px 10px 48px;
   }
 }
