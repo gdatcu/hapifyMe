@@ -54,13 +54,15 @@ export const LoginScreen = ({ navigation }: any) => {
 
           {errorMessage ? (
             <View style={styles.errorBox}>
-              <Text style={styles.errorText}>{errorMessage}</Text>
+              <Text style={styles.errorText} testID="login-error">{errorMessage}</Text>
             </View>
           ) : null}
 
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Email or Username</Text>
             <TextInput
+              testID="login-email"
+              accessibilityLabel="Email or username"
               style={styles.input}
               placeholder="e.g. test_automat"
               placeholderTextColor={colors.textLight}
@@ -74,6 +76,8 @@ export const LoginScreen = ({ navigation }: any) => {
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Password</Text>
             <TextInput
+              testID="login-password"
+              accessibilityLabel="Password"
               style={styles.input}
               placeholder="Enter your password"
               placeholderTextColor={colors.textLight}
@@ -84,6 +88,9 @@ export const LoginScreen = ({ navigation }: any) => {
           </View>
 
           <TouchableOpacity
+            testID="login-submit"
+            accessibilityRole="button"
+            accessibilityLabel="Sign in"
             style={[styles.loginBtn, isSubmitting && styles.btnDisabled]}
             onPress={handleLogin}
             disabled={isSubmitting}
@@ -97,7 +104,11 @@ export const LoginScreen = ({ navigation }: any) => {
 
           <View style={styles.footerRow}>
             <Text style={styles.footerText}>Don't have an account? </Text>
-            <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+            <TouchableOpacity
+              testID="login-go-register"
+              accessibilityRole="link"
+              onPress={() => navigation.navigate('Register')}
+            >
               <Text style={styles.linkText}>Sign Up</Text>
             </TouchableOpacity>
           </View>
