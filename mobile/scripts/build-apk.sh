@@ -8,7 +8,8 @@ cd "$MOBILE_DIR"
 BUILD_TYPE="release"
 CLEAN_PREBUILD="true"
 SKIP_PREBUILD="false"
-ANDROID_ARCHS="${REACT_NATIVE_ARCHITECTURES:-arm64-v8a,armeabi-v7a}"
+# x86_64 = emulatoarele Android de pe PC / runner-ele CI (fără traducere ARM -> pornire rapidă)
+ANDROID_ARCHS="${REACT_NATIVE_ARCHITECTURES:-arm64-v8a,armeabi-v7a,x86_64}"
 
 for arg in "$@"; do
   case "$arg" in
@@ -18,7 +19,7 @@ for arg in "$@"; do
     --skip-prebuild) SKIP_PREBUILD="true" ;;
     -h|--help)
       echo "Usage: ./scripts/build-apk.sh [--release|--debug] [--no-clean] [--skip-prebuild]"
-      echo "Env:   REACT_NATIVE_ARCHITECTURES (default: arm64-v8a,armeabi-v7a)"
+      echo "Env:   REACT_NATIVE_ARCHITECTURES (default: arm64-v8a,armeabi-v7a,x86_64)"
       exit 0
       ;;
   esac
