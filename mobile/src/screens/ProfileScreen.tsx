@@ -90,6 +90,9 @@ export const ProfileScreen = ({ navigation }: any) => {
       {/* Avatar & Main Meta */}
       <View style={styles.avatarRow}>
         <TouchableOpacity
+          testID="profile-avatar"
+          accessibilityRole="button"
+          accessibilityLabel="Change profile picture"
           style={styles.avatarWrap}
           onPress={handleChangeProfilePic}
           disabled={isUploadingPhoto}
@@ -109,35 +112,44 @@ export const ProfileScreen = ({ navigation }: any) => {
 
         <View style={styles.topActions}>
           <TouchableOpacity
+            testID="profile-settings"
+            accessibilityRole="button"
+            accessibilityLabel="Settings"
             style={styles.actionIconButton}
             onPress={() => navigation.navigate('Settings')}
           >
             <Ionicons name="settings-outline" size={20} color={colors.text} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
+          <TouchableOpacity
+            testID="profile-logout"
+            accessibilityRole="button"
+            accessibilityLabel="Log out"
+            style={styles.logoutBtn}
+            onPress={logout}
+          >
             <Ionicons name="log-out-outline" size={18} color="#ef4444" />
           </TouchableOpacity>
         </View>
       </View>
 
-      <Text style={styles.fullName}>{user?.first_name} {user?.last_name}</Text>
-      <Text style={styles.handle}>@{user?.username}</Text>
+      <Text style={styles.fullName} testID="profile-full-name">{user?.first_name} {user?.last_name}</Text>
+      <Text style={styles.handle} testID="profile-handle">@{user?.username}</Text>
 
       {/* Stats Chips */}
       <View style={styles.statsContainer}>
         <View style={styles.statBox}>
-          <Text style={styles.statNumber}>{user?.num_posts ?? 0}</Text>
+          <Text style={styles.statNumber} testID="profile-stat-posts">{user?.num_posts ?? 0}</Text>
           <Text style={styles.statLabel}>POSTS</Text>
         </View>
         <View style={styles.statBox}>
-          <Text style={styles.statNumber}>{user?.num_likes ?? 0}</Text>
+          <Text style={styles.statNumber} testID="profile-stat-likes">{user?.num_likes ?? 0}</Text>
           <Text style={styles.statLabel}>LIKES</Text>
         </View>
         <TouchableOpacity
           style={styles.statBox}
           onPress={() => navigation.navigate('Friends')}
         >
-          <Text style={styles.statNumber}>{user?.friends_count ?? 0}</Text>
+          <Text style={styles.statNumber} testID="profile-stat-friends">{user?.friends_count ?? 0}</Text>
           <Text style={styles.statLabel}>FRIENDS</Text>
         </TouchableOpacity>
       </View>
