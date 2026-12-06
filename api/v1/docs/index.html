@@ -31,8 +31,8 @@
       <select class="server-select" id="server-select" aria-label="Target API server"></select>
 
       <div class="view-tabs" role="tablist" aria-label="Documentation view">
-        <button class="view-tab active" data-view-mode="docs" type="button">Reference</button>
-        <button class="view-tab" data-view-mode="swagger" type="button">Swagger UI</button>
+        <button class="view-tab active" role="tab" aria-selected="true" data-view-mode="docs" type="button">Reference</button>
+        <button class="view-tab" role="tab" aria-selected="false" data-view-mode="swagger" type="button">Swagger UI</button>
       </div>
 
       <button class="btn btn-primary" id="auth-btn" type="button">Authorize</button>
@@ -50,8 +50,8 @@
     <aside class="sidebar" id="sidebar" aria-label="API Endpoints Navigation">
       <div class="sidebar-controls">
         <div class="mobile-view-tabs" role="tablist" aria-label="Documentation view (mobile)">
-          <button class="view-tab active" data-view-mode="docs" type="button">Reference</button>
-          <button class="view-tab" data-view-mode="swagger" type="button">Swagger UI</button>
+          <button class="view-tab active" role="tab" aria-selected="true" data-view-mode="docs" type="button">Reference</button>
+          <button class="view-tab" role="tab" aria-selected="false" data-view-mode="swagger" type="button">Swagger UI</button>
         </div>
 
         <div class="search-box">

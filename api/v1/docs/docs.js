@@ -449,14 +449,14 @@
             <h2>Standard Success &amp; Pagination Envelope</h2>
             <p>Every successful <code>2xx</code> endpoint returns a uniform envelope with <code>success</code>, <code>status</code>, and <code>data</code>. Paginated collections also include <code>meta</code>.</p>
             <div class="code-card">
-              <pre class="code-pre">${highlightJson(successEnvelope)}</pre>
+              <pre class="code-pre" tabindex="0">${highlightJson(successEnvelope)}</pre>
             </div>
           </div>
           <div class="panel-card">
             <h2>Standard Error &amp; Validation Envelope</h2>
             <p>All <code>4xx</code> and <code>5xx</code> errors return <code>success: false</code> with a human-readable <code>message</code> and optional field-level <code>errors</code> map.</p>
             <div class="code-card">
-              <pre class="code-pre">${highlightJson(errorEnvelope)}</pre>
+              <pre class="code-pre" tabindex="0">${highlightJson(errorEnvelope)}</pre>
             </div>
           </div>
         </div>
@@ -817,7 +817,7 @@
                   <button class="code-copy-btn" data-copy-req-ex="1">Copy JSON</button>
                 </div>
               </div>
-              <pre class="code-pre">${highlightJson(examples[activeExKey].value)}</pre>
+              <pre class="code-pre" tabindex="0">${highlightJson(examples[activeExKey].value)}</pre>
             </div>
           ` : renderSchemaTree(ctObj.schema)}
         </div>
@@ -871,7 +871,7 @@
               <span>${escapeHtml(respExamples[activeRespExKey].summary || activeRespExKey)} · application/json</span>
               <button class="code-copy-btn" data-copy-resp-ex="1">Copy JSON</button>
             </div>
-            <pre class="code-pre">${highlightJson(respExamples[activeRespExKey].value)}</pre>
+            <pre class="code-pre" tabindex="0">${highlightJson(respExamples[activeRespExKey].value)}</pre>
           </div>
         ` : renderSchemaTree(respJson.schema)}
       </div>
@@ -961,7 +961,7 @@
                 </div>
                 <button class="code-copy-btn" id="copy-code-btn">Copy</button>
               </div>
-              <pre class="code-pre" id="code-snippet-pre">${escapeHtml(generateCodeSnippet(item, state.codeLang))}</pre>
+              <pre class="code-pre" tabindex="0" id="code-snippet-pre">${escapeHtml(generateCodeSnippet(item, state.codeLang))}</pre>
             </div>
 
             <div class="try-card">
@@ -1194,7 +1194,7 @@
               <span>Live Response Body</span>
               <button class="code-copy-btn" id="pg-copy-live">Copy</button>
             </div>
-            <pre class="code-pre">${parsed ? highlightJson(parsed) : escapeHtml(rawText || '(empty response)')}</pre>
+            <pre class="code-pre" tabindex="0">${parsed ? highlightJson(parsed) : escapeHtml(rawText || '(empty response)')}</pre>
           </div>
         </div>
       `;
@@ -1374,7 +1374,8 @@
   // Bootstrap
   // --------------------------------------------------------------------------
   async function init() {
-    const savedTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'dark';
+    const rawTheme = localStorage.getItem(STORAGE_THEME_KEY);
+    const savedTheme = rawTheme === 'light' || rawTheme === 'dark' ? rawTheme : 'dark';
     applyTheme(savedTheme);
     updateAuthButton();
 
@@ -1516,6 +1517,12 @@
     window.addEventListener('hashchange', handleHash);
     handleHash();
     checkApiHealth();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {
+        // Service Worker registration is best-effort
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
